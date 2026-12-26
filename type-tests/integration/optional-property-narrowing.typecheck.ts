@@ -105,14 +105,28 @@ const _matchByTuplePath = matchBy(tracked, ['geo', 'kind'])
   .otherwise(() => 0)
 type _matchByTuplePathReturn = Expect<Equal<typeof _matchByTuplePath, number>>
 
-const _matchByUndefinedTag = matchBy(tracked, 'geo.kind')
+type Sensor = { id: string; readonly geo?: { kind?: 'gps' | 'ip'; lat: number } }
+declare const sensor: Sensor
+declare function takesSensor(value: Sensor): void
+
+const _matchByUndefinedTag = matchBy(sensor, 'geo.kind')
   .with(undefined, (value) => {
-    // Reading through an absent `geo` yields `undefined`, so the undefined tag keeps it.
-    type _geoKept = Expect<Equal<undefined extends typeof value.geo ? true : false, true>>
+    // An absent `geo` or `kind` reads as `undefined`, so both stay optional and the value stays a Sensor.
+    type _value = Expect<Equal<typeof value, { id: string; readonly geo?: { lat: number; kind?: never } }>>
+    takesSensor(value)
     return value.id
   })
   .otherwise(() => '')
 type _matchByUndefinedTagReturn = Expect<Equal<typeof _matchByUndefinedTag, string>>
+
+const _matchByTupleUndefinedTag = matchBy(sensor, ['geo', 'kind'])
+  .with(undefined, (value) => {
+    type _value = Expect<Equal<typeof value, { id: string; readonly geo?: { lat: number; kind?: never } }>>
+    takesSensor(value)
+    return value.id
+  })
+  .otherwise(() => '')
+type _matchByTupleUndefinedTagReturn = Expect<Equal<typeof _matchByTupleUndefinedTag, string>>
 
 if (isMatching({ geo: { lat: P.number } }, place)) {
   const lat: number = place.geo.lat
