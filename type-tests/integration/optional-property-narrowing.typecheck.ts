@@ -128,6 +128,28 @@ const _matchByTupleUndefinedTag = matchBy(sensor, ['geo', 'kind'])
   .otherwise(() => '')
 type _matchByTupleUndefinedTagReturn = Expect<Equal<typeof _matchByTupleUndefinedTag, string>>
 
+type Basket = { items?: string[] }
+declare const basket: Basket
+
+const _matchArrayProperty = match(basket)
+  .with({ items: [P.string] }, (value) => {
+    type _value = Expect<Equal<typeof value, { items: string[] }>>
+    return value.items.length
+  })
+  .otherwise(() => 0)
+type _matchArrayPropertyReturn = Expect<Equal<typeof _matchArrayProperty, number>>
+
+declare const names: readonly string[]
+
+// An object pattern on an array input keeps the array type.
+const _matchArrayInput = match(names)
+  .with({ length: 0 }, (value) => {
+    type _value = Expect<Equal<typeof value, readonly string[]>>
+    return value.length
+  })
+  .otherwise(() => -1)
+type _matchArrayInputReturn = Expect<Equal<typeof _matchArrayInput, number>>
+
 if (isMatching({ geo: { lat: P.number } }, place)) {
   const lat: number = place.geo.lat
   void lat
