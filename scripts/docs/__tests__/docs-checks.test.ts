@@ -1,3 +1,5 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -148,10 +150,21 @@ describe('headingAnchors and missingAnchors', () => {
     ])
   })
 
-  it('reports a fragment with no heading in the same file or another markdown file', () => {
-    const file = path.join(ROOT, 'docs/guides/promises.md')
-    const content =
-      '# Top\n[a](#top) [b](#gone) [c](match-by.md#choose-a-path) [d](match-by.md#nope) [e](https://x.dev#y)'
-    expect(missingAnchors(content, file)).toEqual(['#gone', 'match-by.md#nope'])
+  it('reports a fragment with no heading in the same file or another markdown file, ignoring fenced code', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'ts-match-anchors-'))
+    try {
+      writeFileSync(path.join(directory, 'other.md'), '# Choose a path\n## Use [`group`](x.md) here\n')
+      const content = [
+        '# Top',
+        '[a](#top) [b](#gone) [c](other.md#choose-a-path) [d](other.md#nope) [e](https://x.dev#y)',
+        '[f](other.md#use-group-here)',
+        '```md',
+        '[g](#inside-a-fence)',
+        '```',
+      ].join('\n')
+      expect(missingAnchors(content, path.join(directory, 'page.md'))).toEqual(['#gone', 'other.md#nope'])
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 })

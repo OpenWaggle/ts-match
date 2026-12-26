@@ -24,9 +24,13 @@ export function missingLocalLinks(content: string, baseDir: string) {
 
 const FENCE = /^\s*(?:```|~~~)/u
 const HEADING = /^#{1,6}\s+(.+?)\s*#*\s*$/u
-const NOT_SLUG_CHARACTER = /[^\p{L}\p{N}\s_-]/gu
+const NOT_SLUG_CHARACTER = /[^\p{L}\p{M}\p{N}\s_-]/gu
+const INLINE_LINK = /\[([^\]]*)\]\([^)]*\)/gu
 
-/** GitHub's anchor for each heading of a markdown file, `-1`, `-2` suffixes for repeats included. */
+/**
+ * GitHub's anchor for each ATX (`#`) heading of a markdown file, `-1`, `-2` suffixes for repeats
+ * included. Setext headings and HTML anchors are not read; the docs do not use them.
+ */
 export function headingAnchors(markdown: string) {
   const anchors = new Set<string>()
   const seen = new Map<string, number>()
@@ -35,7 +39,7 @@ export function headingAnchors(markdown: string) {
     if (FENCE.test(line)) inFence = !inFence
     const text = inFence ? undefined : HEADING.exec(line)?.[1]
     if (text === undefined) continue
-    const slug = text.toLowerCase().replace(NOT_SLUG_CHARACTER, '').replace(/\s/gu, '-')
+    const slug = text.replace(INLINE_LINK, '$1').toLowerCase().replace(NOT_SLUG_CHARACTER, '').replace(/\s/gu, '-')
     const count = seen.get(slug) ?? 0
     seen.set(slug, count + 1)
     anchors.add(count === 0 ? slug : `${slug}-${String(count)}`)
@@ -43,10 +47,21 @@ export function headingAnchors(markdown: string) {
   return anchors
 }
 
+function withoutFencedCode(markdown: string) {
+  let inFence = false
+  return markdown
+    .split('\n')
+    .filter((line) => {
+      if (FENCE.test(line)) inFence = !inFence
+      return !inFence && !FENCE.test(line)
+    })
+    .join('\n')
+}
+
 /** `#fragment` links in `content` (a markdown file at `file`) to a markdown heading that does not exist. */
 export function missingAnchors(content: string, file: string) {
   const missing: string[] = []
-  for (const match of content.matchAll(linkPattern)) {
+  for (const match of withoutFencedCode(content).matchAll(linkPattern)) {
     const link = match[1]?.trim().split(/\s+/u)[0] ?? ''
     const [target = '', fragment] = link.split('#')
     if (fragment === undefined || /^(?:https?:|mailto:)/u.test(target)) continue
