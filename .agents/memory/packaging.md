@@ -11,9 +11,23 @@ Measured minified and tree-shaken with `Bun.build`, gzip, when the bundle budget
 | `{ match }`            | 8.0 KB   | 1.8 KB     |
 | Everything in the root | 13.2 KB  | 2.8 KB     |
 
-ts-match is about four times bigger for `match` alone. ADR 0004 freezes the current sizes as budgets that only go down, and asks for an investigation of what makes up `match`'s 8 KB before a size target is set, because size and dispatch speed may trade against each other. `bun run bench:bundle` prints the current numbers.
+ts-match is about four times bigger for `match` alone. ADR 0004 freezes the current sizes as budgets that only go down. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
 
-`{ assertMatching }` costs about 2.4 kB gzip more than `{ isMatching }`, likely the error formatting.
+## What `match` is made of
+
+ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Gzip per part comes from stubbing that part out of a copy of `dist/` and rebuilding with the `bench:bundle` settings, because gzip compresses across modules and Bun's metafile gives minified bytes only. After the cuts of #53, `{ match }` is 28.6 kB minified, 7.6 kB gzip:
+
+| Part                                                        | Modules                                                                                      | Minified | Gzip   | Follow-up |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------ | --------- |
+| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.1 kB  | 2.9 kB | #62       |
+| Built-in `P.*` kinds, an if-chain over every kind           | `runtime/built-ins`, `primitive-built-ins`, `map-set-structures`, `record-built-ins`, `core` | 7.6 kB   | 1.7 kB | #61       |
+| `NonExhaustiveMatchError` preview                           | `errors/preview`                                                                             | 3.5 kB   | 1.1 kB | #63       |
+| `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                           | 2.3 kB   | 0.5 kB | #64       |
+| Sync builder, object, tuple and literal matching, the error | the rest                                                                                     | 2.9 kB   | 1.1 kB |           |
+
+ts-pattern's `match` is small because each `P.*` object carries its own matcher, so `match` only knows literals, objects and arrays. Each follow-up needs a product, API or dispatch-speed decision. #53 itself took only cuts without one: promise terminals reuse the sync clause loop (inside `.then` a throwing handler already rejects), the preview prints patterns from a table instead of an if-chain, and one container validator replaces six copies.
+
+`{ assertMatching }` costs about 2.2 kB gzip more than `{ isMatching }`: `runtime/mismatch` (3.7 kB minified), the error preview and `PatternMismatchError`.
 
 ## Named `p*` helpers tree-shake
 
