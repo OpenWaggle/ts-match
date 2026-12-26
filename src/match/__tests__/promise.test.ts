@@ -125,6 +125,7 @@ describe('match terminal behavior', () => {
         )
         .otherwise(() => 0),
     ).rejects.toBe(whenError)
+    await expect(match.promise(unknownTag).otherwise(() => Promise.reject(fallbackError))).rejects.toBe(fallbackError)
   })
 
   it('rejects invalid match.promise fallback handlers through the returned promise', async () => {
