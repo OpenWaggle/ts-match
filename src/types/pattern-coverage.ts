@@ -46,6 +46,7 @@ import type {
   TupleCompatible,
 } from './collection-inference.js'
 import type { CoveredExactValue, CoveredObject, RemainingAfterObjectPattern } from './object-coverage.js'
+import type { CoveredTuple, RemainingAfterTuplePattern } from './tuple-coverage.js'
 
 export type AllItemsCovered<TValue, TPattern> = [TValue] extends [CoveredValue<TValue, TPattern>] ? true : false
 
@@ -75,9 +76,11 @@ export type RemainingAfterPattern<TValue, TPattern> = TValue extends unknown
   : never
 
 export type RemainingAfterUncoveredPattern<TValue, TPattern> = TPattern extends BuiltInPattern
-  ? TValue
+  ? TPattern extends TuplePattern<infer TItems>
+    ? RemainingAfterTuplePattern<TValue, TItems>
+    : TValue
   : TPattern extends readonly unknown[]
-    ? TValue
+    ? RemainingAfterTuplePattern<TValue, TPattern>
     : TPattern extends object
       ? RemainingAfterObjectPattern<TValue, TPattern>
       : TValue
@@ -127,7 +130,7 @@ export type CoveredValue<TValue, TPattern> =
                                   : TPattern extends NonEmptyArrayPattern<infer TItem>
                                     ? CoveredNonEmptyArray<TValue, TItem>
                                     : TPattern extends TuplePattern<infer TItems>
-                                      ? MatchedTuple<TValue, TItems>
+                                      ? CoveredTuple<TValue, TItems>
                                       : TPattern extends ExactPattern<infer TInner>
                                         ? CoveredExactValue<TValue, TInner>
                                         : TPattern extends RecordPattern<infer TKey, infer TValuePattern>
@@ -143,7 +146,7 @@ export type CoveredValue<TValue, TPattern> =
                                                   : TPattern extends CollectPattern<PropertyKey, infer TInner>
                                                     ? CoveredValue<TValue, TInner>
                                                     : TPattern extends readonly unknown[]
-                                                      ? MatchedTuple<TValue, TPattern>
+                                                      ? CoveredTuple<TValue, TPattern>
                                                       : TPattern extends BuiltInPattern
                                                         ? MatchedValue<TValue, TPattern>
                                                         : TPattern extends object
