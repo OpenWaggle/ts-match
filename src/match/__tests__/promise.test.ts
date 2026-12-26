@@ -90,6 +90,43 @@ describe('match terminal behavior', () => {
     }).toThrow('match.promise(...).with(...) handler must be a function.')
   })
 
+  it('settles match.promise handler results inside the promise chain', async () => {
+    const fallbackError = new Error('fallback failed')
+    const whenError = new Error('when handler failed')
+    const thenable: PromiseLike<number> = {
+      then<TResult1 = number, TResult2 = never>(
+        onfulfilled?: ((value: number) => TResult1 | PromiseLike<TResult1>) | null,
+        onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+      ): PromiseLike<TResult1 | TResult2> {
+        return Promise.resolve(7).then(onfulfilled, onrejected)
+      },
+    }
+
+    await expect(
+      match
+        .promise(Promise.resolve('x' as const))
+        .with('x', () => thenable)
+        .exhaustive(),
+    ).resolves.toBe(7)
+    const unknownTag: string = 'y'
+    await expect(
+      match.promise(unknownTag).otherwise(() => {
+        throw fallbackError
+      }),
+    ).rejects.toBe(fallbackError)
+    await expect(
+      match
+        .promise('x')
+        .when(
+          (value) => value === 'x',
+          () => {
+            throw whenError
+          },
+        )
+        .otherwise(() => 0),
+    ).rejects.toBe(whenError)
+  })
+
   it('rejects invalid match.promise fallback handlers through the returned promise', async () => {
     // @ts-expect-error runtime validation rejects non-function promise fallback handlers
     const terminal = match.promise(Promise.resolve('x' as const)).otherwise('not a handler')
