@@ -1,6 +1,6 @@
 /**
- * Generated files edited by hand (`generated-file`): the committed benchmark results and the README
- * comparison tables between their markers come from `bun run docs:benchmarks` (ADR 0004). When one
+ * Generated files edited by hand (`generated-file`): the committed benchmark results and the
+ * `docs/benchmarks.md` comparison tables between their markers come from `bun run docs:benchmarks` (ADR 0004). When one
  * of them changed and the generator exists, `bun run docs:benchmarks --check` must pass; it writes
  * nothing and exits 1 when anything is stale.
  */
@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import type { Finding } from './findings.js'
 
 export const GENERATOR_SCRIPT = 'docs:benchmarks'
-const GENERATED = /^(?:README\.md|benchmarks\/results\/[\w-]+\.json)$/u
+const GENERATED = /^(?:docs\/benchmarks\.md|benchmarks\/results\/[\w-]+\.json)$/u
 const OUTPUT_LIMIT_BYTES = 16 * 1024 * 1024
 
 export interface GeneratorRun {
