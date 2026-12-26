@@ -122,7 +122,7 @@ Pick the bound from what users write: a `matchBy` path deeper than four or five 
 
 ### Keep computed parameter types out of inference
 
-When a call infers a type parameter, TypeScript also infers into every parameter type that mentions one. Inferring into a conditional type walks both of its branches, instantiated with the type parameter still generic. For a handler typed `HandlerInput<TRemaining, TPattern>` that meant every branch of `HandlerInput` and `MatchedValue`, against the remaining union, on every `.with(...)`: 1.14M / 4.0M instantiations at 25 variants and TS2589 at 100 on TypeScript 6 (issue #51). Wrapping only the pattern (`HandlerInput<TRemaining, NoInfer<TPattern>>`) does not help, because inference still enters the outer conditional. Wrap the whole parameter type:
+When a call infers a type parameter, TypeScript also infers into every parameter type that mentions one. Inferring into a conditional type walks both of its branches, instantiated with the type parameter still generic. For a handler typed `HandlerInput<TRemaining, TPattern>` that meant every branch of `HandlerInput` and `MatchedValue`, against the remaining union, on every `.with(...)`: 1.14M / 4.0M instantiations (TS 7 / TS 6) at 25 variants, and TS2589 at 100 variants on TS 6 (issue #51). Wrapping only the pattern (`HandlerInput<TRemaining, NoInfer<TPattern>>`) does not help, because inference still enters the outer conditional. Wrap the whole parameter type:
 
 ```ts
 // Inference walks HandlerInput's branches with TPattern generic.
