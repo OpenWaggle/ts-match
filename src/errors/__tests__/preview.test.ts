@@ -24,6 +24,12 @@ describe('preview and mismatch diagnostics', () => {
     expect(preview(P.array(P.collect('ids', P.string)))).toBe('P.array(P.collect("ids", P.string))')
     expect(preview(P.select())).toBe('P.select()')
     expect(preview(P.select('name', P.string))).toBe('P.select("name", P.string)')
+    expect(preview(P.set(P.string))).toBe('P.set(P.string)')
+  })
+
+  it('names a pattern kind it does not know by the kind, for a pattern from another ts-match version', () => {
+    const future = { [Symbol.for('@openwaggle/ts-match.pattern')]: 'future-kind' }
+    expect(preview(future)).toBe('P.future-kind')
   })
 
   it('formats Map, Set, Date, RegExp, Error, special numbers, undefined, and shared vs circular references', () => {

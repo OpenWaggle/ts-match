@@ -34,67 +34,44 @@ function formatKey(key: PropertyKey) {
   return typeof key === 'symbol' ? String(key) : JSON.stringify(key)
 }
 
-function formatSimpleLeafPattern(kind: BuiltInPattern[typeof PATTERN_TOKEN]): string | undefined {
-  if (kind === 'wildcard') return 'P._'
-  if (kind === 'nan') return 'P.nan'
-  if (kind === 'finite') return 'P.finite'
-  if (kind === 'integer') return 'P.integer'
-  if (kind === 'date') return 'P.date'
-  if (kind === 'error') return 'P.error'
-  if (kind === 'regexp') return 'P.regexp'
-  if (kind === 'nullish') return 'P.nullish'
-  if (kind === 'falsy') return 'P.falsy'
-  if (kind === 'truthy') return 'P.truthy'
+/** `P.*` helper names that differ from the pattern kind. */
+const HELPER_NAMES: Partial<Record<BuiltInPattern[typeof PATTERN_TOKEN], string>> = {
+  wildcard: '_',
+  'non-empty-array': 'nonEmptyArray',
+  'non-empty-record': 'nonEmptyRecord',
+}
+
+/** Formats the arguments of a `P.*` helper call, or `undefined` for helpers written without a call. */
+function formatPatternArguments(pattern: BuiltInPattern, nested: NestedFormatter): string | undefined {
+  const kind = pattern[PATTERN_TOKEN]
+  const list = (items: readonly unknown[]) => items.map(nested).join(', ')
+  if (kind === 'regex') return String(pattern.regex)
+  if (kind === 'literal') return nested(pattern.literal)
+  if (kind === 'select' || kind === 'collect') {
+    return pattern.name === undefined ? '' : `${formatKey(pattern.name)}, ${nested(pattern.pattern)}`
+  }
+  if (kind === 'tuple') return `[${list(pattern.items)}]`
+  if (kind === 'map' && pattern.mode === 'entries') {
+    return pattern.entries.map(([k, v]) => `[${nested(k)}, ${nested(v)}]`).join(', ')
+  }
+  if ('pattern' in pattern) return nested(pattern.pattern)
+  if ('patterns' in pattern) return list(pattern.patterns)
+  if ('item' in pattern) return nested(pattern.item)
+  if ('key' in pattern) return `${nested(pattern.key)}, ${nested(pattern.value)}`
+  if ('values' in pattern) return list(pattern.values)
   return undefined
 }
 
-function formatLeafPattern(pattern: BuiltInPattern): string | undefined {
+/** Formats a `P.*` pattern as the helper call that builds it, for example `P.array(P.string)`. */
+function formatPattern(pattern: BuiltInPattern, nested: NestedFormatter): string {
   const kind = pattern[PATTERN_TOKEN]
-  const simple = formatSimpleLeafPattern(kind)
-  if (simple !== undefined) return simple
   if (kind === 'primitive') return `P.${pattern.primitive}`
-  if (kind === 'regex') return `P.regex(${String(pattern.regex)})`
   if (kind === 'temporal') return pattern.temporal === 'any' ? 'P.temporal' : `P.temporal${pattern.temporal}`
   if (kind === 'when') return `P.when(${pattern.predicate.name || '[Function]'})`
   if (kind === 'instance-of') return `P.instanceOf(${pattern.constructor.name || 'Function'})`
-  return undefined
-}
-
-function formatUnaryOrListPattern(pattern: BuiltInPattern, nested: NestedFormatter): string | undefined {
-  const kind = pattern[PATTERN_TOKEN]
-  if (kind === 'literal') return `P.literal(${nested(pattern.literal)})`
-  if (kind === 'union') return `P.union(${pattern.patterns.map(nested).join(', ')})`
-  if (kind === 'intersection') return `P.intersection(${pattern.patterns.map(nested).join(', ')})`
-  if (kind === 'exclude') return `P.exclude(${nested(pattern.pattern)})`
-  if (kind === 'optional') return `P.optional(${nested(pattern.pattern)})`
-  if (kind === 'array') return `P.array(${nested(pattern.item)})`
-  if (kind === 'non-empty-array') return `P.nonEmptyArray(${nested(pattern.item)})`
-  if (kind === 'tuple') return `P.tuple([${pattern.items.map(nested).join(', ')}])`
-  if (kind === 'rest') return `P.rest(${nested(pattern.item)})`
-  if (kind === 'exact') return `P.exact(${nested(pattern.pattern)})`
-  return undefined
-}
-
-function formatCompoundPattern(pattern: BuiltInPattern, nested: NestedFormatter) {
-  const unaryOrList = formatUnaryOrListPattern(pattern, nested)
-  if (unaryOrList !== undefined) return unaryOrList
-
-  const kind = pattern[PATTERN_TOKEN]
-  if (kind === 'select') {
-    return pattern.name === undefined
-      ? 'P.select()'
-      : `P.select(${formatKey(pattern.name)}, ${nested(pattern.pattern)})`
-  }
-  if (kind === 'collect') return `P.collect(${formatKey(pattern.name)}, ${nested(pattern.pattern)})`
-  if (kind === 'record') return `P.record(${nested(pattern.key)}, ${nested(pattern.value)})`
-  if (kind === 'non-empty-record') return `P.nonEmptyRecord(${nested(pattern.key)}, ${nested(pattern.value)})`
-  if (kind === 'map') {
-    if (pattern.mode === 'homogeneous') return `P.map(${nested(pattern.key)}, ${nested(pattern.value)})`
-    const clauses = pattern.entries.map(([k, v]) => `[${nested(k)}, ${nested(v)}]`)
-    return `P.map(${clauses.join(', ')})`
-  }
-  if (kind === 'set') return `P.set(${pattern.values.map(nested).join(', ')})`
-  return 'P._'
+  const name = `P.${HELPER_NAMES[kind] ?? kind}`
+  const args = formatPatternArguments(pattern, nested)
+  return args === undefined ? name : `${name}(${args})`
 }
 
 function formatMapObject(value: Map<unknown, unknown>, nested: NestedFormatter, budget: PreviewBudget) {
@@ -226,7 +203,7 @@ function formatValue(value: unknown, ancestors: Set<object>, depth: number, budg
   ancestors.add(value)
   try {
     if (isBuiltInPattern(value)) {
-      return formatLeafPattern(value) ?? formatCompoundPattern(value, nested)
+      return formatPattern(value, nested)
     }
     const builtIn = formatBuiltInObject(value, nested, budget)
     if (builtIn !== undefined) return builtIn
