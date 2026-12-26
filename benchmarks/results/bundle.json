@@ -549,9 +549,9 @@
       "name": "ts-match subpath ./eslint",
       "library": "ts-match",
       "entry": "subpath ./eslint",
-      "minified": 18626,
-      "gzip": 5472,
-      "brotli": 4967
+      "minified": 18792,
+      "gzip": 5487,
+      "brotli": 4976
     },
     {
       "name": "ts-match require()",
