@@ -1450,15 +1450,15 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 | Import                  | ts-match minified | ts-match gzip | ts-match brotli | ts-pattern gzip |
 | ----------------------- | ----------------- | ------------- | --------------- | --------------- |
-| `{ match }`             | 30.7 kB           | 7.9 kB        | 7.3 kB          | 1.8 kB          |
-| `{ matchBy }`           | 17.4 kB           | 4.9 kB        | 4.5 kB          | —               |
+| `{ match }`             | 28.6 kB           | 7.6 kB        | 7.0 kB          | 1.8 kB          |
+| `{ matchBy }`           | 16.4 kB           | 4.7 kB        | 4.3 kB          | —               |
 | `{ P }`                 | 3.6 kB            | 1.3 kB        | 1.2 kB          | 2.3 kB          |
-| `{ isMatching }`        | 21.4 kB           | 5.4 kB        | 4.9 kB          | 1.5 kB          |
-| `{ assertMatching }`    | 30.4 kB           | 7.8 kB        | 7.1 kB          | —               |
-| `{ match, P }`          | 34.4 kB           | 9.0 kB        | 8.2 kB          | 2.7 kB          |
-| `{ match, matchBy, P }` | 46.0 kB           | 11.4 kB       | 10.4 kB         | —               |
-| Everything (`export *`) | 52.6 kB           | 13.0 kB       | 11.8 kB         | 2.7 kB          |
-| `require()`             | 77.7 kB           | 17.1 kB       | 15.2 kB         | —               |
+| `{ isMatching }`        | 20.7 kB           | 5.3 kB        | 4.9 kB          | 1.5 kB          |
+| `{ assertMatching }`    | 28.8 kB           | 7.6 kB        | 6.9 kB          | —               |
+| `{ match, P }`          | 32.3 kB           | 8.7 kB        | 8.0 kB          | 2.7 kB          |
+| `{ match, matchBy, P }` | 43.9 kB           | 11.1 kB       | 10.1 kB         | —               |
+| Everything (`export *`) | 50.5 kB           | 12.6 kB       | 11.5 kB         | 2.7 kB          |
+| `require()`             | 74.8 kB           | 16.7 kB       | 14.9 kB         | —               |
 
 <!-- benchmarks:bundle:end -->
 
