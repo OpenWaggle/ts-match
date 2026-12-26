@@ -2,7 +2,7 @@
 // A literal such as `404` on a `number` field matches one value, so the branch
 // must not remove the member from the remaining union: `.exhaustive()` keeps
 // reporting it until a later branch covers the whole field.
-import { match } from '../../index.js'
+import { match, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -131,3 +131,85 @@ const _promiseFixed = match
   .with({ status: 'error' }, () => 'error')
   .exhaustive()
 type _promiseFixed = Expect<Equal<typeof _promiseFixed, Promise<'not found' | 'loading' | 'error'>>>
+
+// A literal in a tuple pattern covers only that value at its position.
+declare const pair: readonly [number, string]
+
+// @ts-expect-error not exhaustive: pairs other than [1, 'a'] are not handled
+match(pair)
+  .with([1, 'a'], () => 'one-a')
+  .exhaustive()
+
+const _pairFixed = match(pair)
+  .with([1, 'a'], () => 'one-a')
+  .with([P.number, P.string], () => 'other')
+  .exhaustive()
+type _pairFixed = Expect<Equal<typeof _pairFixed, 'one-a' | 'other'>>
+
+// A tuple pattern narrows the positions it leaves uncovered.
+declare const tagged: ['add' | 'remove', number]
+
+// @ts-expect-error not exhaustive: 'remove' is not handled
+match(tagged)
+  .with(['add', P.number], () => 'add')
+  .exhaustive()
+
+const _taggedFixed = match(tagged)
+  .with(['add', P.number], () => 'add')
+  .with(['remove', P.number], (value) => {
+    type _value = Expect<Equal<typeof value, ['remove', number]>>
+    return value[0]
+  })
+  .exhaustive()
+type _taggedFixed = Expect<Equal<typeof _taggedFixed, 'add' | 'remove'>>
+
+// @ts-expect-error not exhaustive: 'remove' is not handled
+match(tagged)
+  .with(P.tuple(['add', P.number]), () => 'add')
+  .exhaustive()
+
+const _taggedHelperFixed = match(tagged)
+  .with(P.tuple(['add', P.number]), () => 'add')
+  .with(P.tuple(['remove', P.number]), () => 'remove')
+  .exhaustive()
+type _taggedHelperFixed = Expect<Equal<typeof _taggedHelperFixed, 'add' | 'remove'>>
+
+// A fixed-length tuple pattern never covers a variable-length array.
+declare const tags: string[]
+
+// @ts-expect-error not exhaustive: arrays other than ['x'] are not handled
+match(tags)
+  .with(['x'], () => 'x')
+  .exhaustive()
+
+// @ts-expect-error not exhaustive: arrays of other lengths are not handled
+match(tags)
+  .with([P.string], () => 'one')
+  .exhaustive()
+
+// The empty tuple and a head with P.rest(...) cover every length.
+const _tagsFixed = match(tags)
+  .with([], () => 'none')
+  .with([P.string, P.rest(P.string)], (value) => {
+    type _value = Expect<Equal<typeof value, [string, ...string[]]>>
+    return value[0]
+  })
+  .exhaustive()
+type _tagsFixed = Expect<Equal<typeof _tagsFixed, string>>
+
+// The same holds for an array field of an object member.
+type Tagged = { kind: 'tagged'; tags: string[] } | { kind: 'plain' }
+declare const taggedObject: Tagged
+
+// @ts-expect-error not exhaustive: tags other than ['x'] are not handled
+match(taggedObject)
+  .with({ kind: 'tagged', tags: ['x'] }, () => 'x')
+  .with({ kind: 'plain' }, () => 'plain')
+  .exhaustive()
+
+const _taggedObjectFixed = match(taggedObject)
+  .with({ kind: 'tagged', tags: ['x'] }, () => 'x')
+  .with({ kind: 'plain' }, () => 'plain')
+  .with({ kind: 'tagged' }, () => 'tagged')
+  .exhaustive()
+type _taggedObjectFixed = Expect<Equal<typeof _taggedObjectFixed, 'x' | 'plain' | 'tagged'>>
