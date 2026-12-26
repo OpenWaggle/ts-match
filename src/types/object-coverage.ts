@@ -36,13 +36,8 @@ import type { Simplify } from './pattern-utilities.js'
 import type { MatchedValue } from './pattern-inference.js'
 import type { CoveredHomogeneousMap, CoveredLiteral, CoveredRecord, CoveredSet } from './collection-inference.js'
 import type { ExactObjectCompatible, MatchedExactValue } from './exact-selection.js'
-import type {
-  CoveredArray,
-  CoveredNonEmptyArray,
-  CoveredValue,
-  MatchedTuple,
-  RemainingAfterPattern,
-} from './pattern-coverage.js'
+import type { CoveredArray, CoveredNonEmptyArray, CoveredValue, RemainingAfterPattern } from './pattern-coverage.js'
+import type { CoveredTuple } from './tuple-coverage.js'
 
 export type ObjectPatternCompatible<TValue extends object, TPattern extends object> = false extends {
   [K in keyof TPattern]: K extends keyof TValue
@@ -186,7 +181,7 @@ export type CoveredExactValue<TValue, TPattern> = TPattern extends WildcardPatte
                 : TPattern extends NonEmptyArrayPattern<infer TItem>
                   ? CoveredNonEmptyArray<TValue, TItem>
                   : TPattern extends TuplePattern<infer TItems>
-                    ? MatchedTuple<TValue, TItems>
+                    ? CoveredTuple<TValue, TItems>
                     : TPattern extends RestPattern<unknown>
                       ? never
                       : TPattern extends RecordPattern<infer TKey, infer TRecordValue>
@@ -202,7 +197,7 @@ export type CoveredExactValue<TValue, TPattern> = TPattern extends WildcardPatte
                                 : TPattern extends CollectPattern<PropertyKey, infer TInner>
                                   ? CoveredExactValue<TValue, TInner>
                                   : TPattern extends readonly unknown[]
-                                    ? MatchedTuple<TValue, TPattern>
+                                    ? CoveredTuple<TValue, TPattern>
                                     : TPattern extends object
                                       ? CoveredExactObject<TValue, TPattern>
                                       : CoveredValue<TValue, TPattern>

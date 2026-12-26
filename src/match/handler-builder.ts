@@ -1,7 +1,7 @@
 import type {
   BuiltInPattern,
   ExpectedBranchReturn,
-  HandlerInput,
+  HandlerParameter,
   MatchPatternArgument,
   MatchPatternSuggestion,
   NextBranchOutput,
@@ -13,12 +13,17 @@ import type {
   UnsetReturnType,
 } from '../types/index.js'
 
-type NoInferValue<T> = [T][T extends unknown ? 0 : never]
-
 type MatchPatternArgs<TValue, TPatterns extends readonly unknown[]> = {
   readonly [K in keyof TPatterns]: TPatterns[K] & MatchPatternArgument<TValue, TPatterns[K]>
 }
 
+/**
+ * Keeps `P.*` helpers out of the autocomplete overload. A single pattern is typed
+ * `TPattern & SuggestedPattern<TPattern>`: inferred through this conditional alone,
+ * `TPattern` loses its const context, so a literal on a wider field (`code: 404` on
+ * a `number` field) widens to the field type and the branch looks like it covers
+ * the whole member.
+ */
 type SuggestedPattern<TPattern> = TPattern extends BuiltInPattern ? never : TPattern
 
 type SuggestedPatternArgs<TPatterns extends readonly unknown[]> = {
@@ -45,8 +50,8 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
 
   /** Adds one structural pattern branch to the compiled matcher. */
   with<const TPattern extends MatchPatternSuggestion<TRemaining>, const TResult = never>(
-    pattern: SuggestedPattern<TPattern>,
-    handler: (value: HandlerInput<TRemaining, NoInferValue<TPattern>>) => ExpectedBranchReturn<TExpected, TResult>,
+    pattern: TPattern & SuggestedPattern<TPattern>,
+    handler: (value: HandlerParameter<TRemaining, TPattern>) => ExpectedBranchReturn<TExpected, TResult>,
   ): SyncMatchHandlerBuilder<
     TValue,
     RemainingAfterPattern<TRemaining, TPattern>,
@@ -57,7 +62,7 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
   /** Adds one validated structural pattern branch, including `P.*` helpers. */
   with<const TPattern, const TResult = never>(
     pattern: TPattern & MatchPatternArgument<TRemaining, TPattern>,
-    handler: (value: HandlerInput<TRemaining, NoInferValue<TPattern>>) => ExpectedBranchReturn<TExpected, TResult>,
+    handler: (value: HandlerParameter<TRemaining, TPattern>) => ExpectedBranchReturn<TExpected, TResult>,
   ): SyncMatchHandlerBuilder<
     TValue,
     RemainingAfterPattern<TRemaining, TPattern>,
@@ -76,9 +81,7 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
   >(
     ...args: [
       ...patterns: SuggestedPatternArgs<TPatterns>,
-      handler: (
-        value: HandlerInput<TRemaining, NoInferValue<TPatterns[number]>>,
-      ) => ExpectedBranchReturn<TExpected, TResult>,
+      handler: (value: HandlerParameter<TRemaining, TPatterns[number]>) => ExpectedBranchReturn<TExpected, TResult>,
     ]
   ): SyncMatchHandlerBuilder<
     TValue,
@@ -91,9 +94,7 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
   with<const TPatterns extends readonly [unknown, unknown, ...unknown[]], const TResult = never>(
     ...args: [
       ...patterns: MatchPatternArgs<TRemaining, TPatterns>,
-      handler: (
-        value: HandlerInput<TRemaining, NoInferValue<TPatterns[number]>>,
-      ) => ExpectedBranchReturn<TExpected, TResult>,
+      handler: (value: HandlerParameter<TRemaining, TPatterns[number]>) => ExpectedBranchReturn<TExpected, TResult>,
     ]
   ): SyncMatchHandlerBuilder<
     TValue,
