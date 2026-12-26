@@ -55,19 +55,7 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 `bun run bench:runtime` times each scenario in `benchmarks/runtime/` against a hand-written native version and against ts-pattern, then `bench:runtime:check` compares the ratios with `benchmarks/runtime-budgets.json`. CI gates the Node 24 lane and reports the others. ts-match must stay within 5% of ts-pattern, except for the scenarios in [`benchmarks/runtime-exceptions.json`](https://github.com/OpenWaggle/ts-match/blob/main/benchmarks/runtime-exceptions.json), each with a cap and a tracking issue. That file is the current list of scenarios where ts-match is slower than ts-pattern.
 
-`matchBy` case shapes differ a lot. One run of `bun benchmarks/native.ts` (Bun 1.5.0, Apple silicon, noisy: the spread between rounds was larger than some differences) measured per call:
-
-| Shape                                       | Time per call |
-| ------------------------------------------- | ------------- |
-| native `switch`                             | 1.5 ns        |
-| `.cases(caseMap)` with a hoisted map        | 21.4 ns       |
-| nested path `.with(...)`                    | 55.6 ns       |
-| `.partial(caseMap)` with a hoisted map      | 63.1 ns       |
-| chained `.with(...).exhaustive()`           | 141.7 ns      |
-| `.cases({...})` with an inline map          | 163.0 ns      |
-| callback grouped `.cases((group) => [...])` | 206.8 ns      |
-
-Run it yourself before relying on a ratio: the order holds between runs, the exact numbers do not.
+To compare `matchBy` case shapes (chained `.with(...)`, inline and hoisted `.cases(...)`, `.partial(...)`, grouped callbacks, nested paths) on your machine, run `bun benchmarks/native.ts` in a clone of the repository. It prints the time per call of each shape next to a native `switch`. The numbers move a lot between machines and runs, so this page does not quote them; the budgets above are the checked contract.
 
 ## Write fast matchers
 
@@ -89,6 +77,6 @@ These run in a clone of the repository. The package has zero runtime dependencie
 | `bun run bench:types`     | type instantiations per scenario; `bench:types:check` gates the budgets   |
 | `bun run bench:bundle`    | bundle sizes per import; `bench:bundle:check` gates the budgets           |
 | `bun run bench:runtime`   | runtime ratios to native and ts-pattern; `bench:runtime:check` gates them |
-| `bun run bench:native`    | time per call of each scenario, as in the table above                     |
+| `bun run bench:native`    | time per call of each scenario next to a native `switch`                  |
 | `bun run bench:dispatch`  | internal dispatch strategies; development only                            |
 | `bun run docs:benchmarks` | regenerates the tables on this page and `benchmarks/results/`             |

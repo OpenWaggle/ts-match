@@ -91,7 +91,7 @@ Reference:
 - [Patterns](docs/reference/patterns.md): every `P` helper and its named export.
 - [Diagnostics](docs/reference/diagnostics.md): every `ts-match:` compiler error and its fix.
 - [Limitations and tradeoffs](docs/reference/limitations.md).
-- [Examples](docs/reference/examples.md): 17 files that compile and run in CI.
+- [Examples](docs/reference/examples.md): files that compile and run in CI.
 - [Benchmarks](docs/benchmarks.md): type cost, bundle size and runtime, next to ts-pattern.
 
 ## Agent skill

@@ -77,7 +77,7 @@ const failures = lanes.flatMap(runLane)
 if (failures.length > 0) {
   console.error(`\nTypeScript compatibility failed: ${failures.join(', ')}`)
   console.error(
-    `Fix the types for that version, or raise TYPESCRIPT_FLOOR in scripts/bench/type-compat.ts and the README.`,
+    `Fix the types for that version, or raise TYPESCRIPT_FLOOR in scripts/bench/type-compat.ts and every doc that names the floor (grep for it).`,
   )
   process.exitCode = 1
 } else {

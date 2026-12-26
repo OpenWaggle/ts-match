@@ -185,4 +185,4 @@ function ProductPreview({ result }: { result: ProductResult }) {
 - [Discriminated unions](discriminated-unions.md): the most common case, one key decides the branch.
 - [Structural patterns](structural-patterns.md): objects, tuples, collections and selections.
 - [Runtime boundaries](runtime-boundaries.md): validate data you did not type yourself.
-- [Examples](../../examples/): 17 files that compile and run in CI.
+- [Examples](../reference/examples.md): files that compile and run in CI.

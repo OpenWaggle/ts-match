@@ -138,9 +138,9 @@ const STATIC_STEPS: readonly CheckStep[] = [
   },
   {
     id: 'docs',
-    summary: 'README and docs links',
+    summary: 'docs links, code blocks and the API reference',
     commands: [bunScript('scripts/validate-docs.ts')],
-    // The skill's code blocks compile against dist/index.d.ts.
+    // The docs' code blocks compile against dist/, and the API reference reads its exports.
     dependsOn: ['build'],
     inputs: ['**/*.md', 'scripts/validate-docs.ts'],
     findings: 'generic',

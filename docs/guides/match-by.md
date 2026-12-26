@@ -147,7 +147,7 @@ function auditCartActionHot(action: CartAction) {
 }
 ```
 
-The [benchmarks page](../benchmarks.md#runtime) has the measured cost of each shape.
+The [benchmarks page](../benchmarks.md#runtime) explains how to measure each shape.
 
 Two keys need care. `1` and `'1'` (or `true` and `'true'`) become the same object key, so the map cannot tell them apart; use grouped cases or entries. A bare `__proto__:` key is special JavaScript syntax; write `['__proto__']`, or use grouped cases or entries.
 

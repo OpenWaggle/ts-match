@@ -14,27 +14,27 @@ import { isMatching, match, P } from '@openwaggle/ts-match'
 
 ## API that changes
 
-| ts-pattern                                            | ts-match                                                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `.with(pattern, guard, handler)`                      | `.with(P.intersection(pattern, P.when(guard)), handler)`                                    |
-| handler `(selections, value)`                         | one argument: the selections, or the value when nothing is selected                         |
-| `.exhaustive(unexpectedValueHandler)`                 | `.exhaustive()`, then catch `NonExhaustiveMatchError`                                       |
-| `.run()`                                              | end with `.exhaustive()` or `.otherwise(...)`                                               |
-| `.narrow()`                                           | not needed: `.otherwise(...)` already receives the remaining type                           |
-| `NonExhaustiveError`                                  | `NonExhaustiveMatchError`                                                                   |
-| `P.infer<typeof pattern>`                             | `InferPattern<typeof pattern>`                                                              |
-| `P.unknown`                                           | `P._` or `P.any`                                                                            |
-| `P.not(pattern)`                                      | `P.exclude(pattern)`                                                                        |
-| `P.nonNullable`                                       | `P.exclude(P.nullish)`                                                                      |
-| `P.shape(pattern)`                                    | the plain pattern, wrapped in `P.optional`, `P.union` or `P.select` as needed               |
-| `P.select(subpattern)`                                | `P.select('name', subpattern)`                                                              |
-| `P.string.optional()`, `.select()`, `.and()`, `.or()` | `P.optional(P.string)`, `P.select('name', P.string)`, `P.intersection(...)`, `P.union(...)` |
-| `P.string.startsWith('a')`, `.regex(/a/)`             | `P.regex(/^a/)`, `P.regex(/a/)`                                                             |
-| `P.string.minLength(2)` and other string checks       | `P.when((value: string) => value.length >= 2)`                                              |
-| `P.number.int()`, `P.number.finite()`                 | `P.integer`, `P.finite`                                                                     |
-| `P.number.between(1, 5)` and other comparisons        | `P.when((value: number) => value >= 1 && value <= 5)`                                       |
-| `[P.string, ...P.array(P.number)]`                    | `P.tuple([P.string, P.rest(P.number)])`                                                     |
-| `P.array(P.select())`                                 | `P.array(P.collect('items', P._))`                                                          |
+| ts-pattern                                            | ts-match                                                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `.with(pattern, guard, handler)`                      | `.with(P.intersection(pattern, P.when(guard)), handler)`                                                                  |
+| handler `(selections, value)`                         | one argument: the selections, or the value when nothing is selected                                                       |
+| `.exhaustive(unexpectedValueHandler)`                 | `.exhaustive()`, then catch `NonExhaustiveMatchError`                                                                     |
+| `.run()`                                              | end with `.exhaustive()` or `.otherwise(...)`                                                                             |
+| `.narrow()`                                           | not needed: `.otherwise(...)` already receives the remaining type                                                         |
+| `NonExhaustiveError`                                  | `NonExhaustiveMatchError`                                                                                                 |
+| `P.infer<typeof pattern>`                             | `InferPattern<typeof pattern>`                                                                                            |
+| `P.unknown`                                           | `P._` or `P.any`                                                                                                          |
+| `P.not(pattern)`                                      | `P.exclude(pattern)`                                                                                                      |
+| `P.nonNullable`                                       | `P.exclude(P.nullish)`                                                                                                    |
+| `P.shape(pattern)`                                    | the plain pattern, wrapped in `P.optional`, `P.union` or `P.select` as needed                                             |
+| `P.select(subpattern)`                                | `P.intersection(subpattern, P.select())` keeps the value as the payload; `P.select('name', subpattern)` passes `{ name }` |
+| `P.string.optional()`, `.select()`, `.and()`, `.or()` | `P.optional(P.string)`, `P.select('name', P.string)`, `P.intersection(...)`, `P.union(...)`                               |
+| `P.string.startsWith('a')`, `.regex(/a/)`             | `P.regex(/^a/)`, `P.regex(/a/)`                                                                                           |
+| `P.string.minLength(2)` and other string checks       | `P.when((value: string) => value.length >= 2)`                                                                            |
+| `P.number.int()`, `P.number.finite()`                 | `P.integer`, `P.finite`                                                                                                   |
+| `P.number.between(1, 5)` and other comparisons        | `P.when((value: number) => value >= 1 && value <= 5)`                                                                     |
+| `[P.string, ...P.array(P.number)]`                    | `P.tuple([P.string, P.rest(P.number)])`                                                                                   |
+| `P.array(P.select())`                                 | `P.array(P.collect('items', P._))`                                                                                        |
 
 `P._`, `P.any`, `P.string`, `P.number`, `P.boolean`, `P.bigint`, `P.symbol`, `P.nullish`, `P.union`, `P.intersection`, `P.optional`, `P.array`, `P.map`, `P.set`, `P.record`, `P.when`, `P.select`, `P.instanceOf` and `isMatching` keep their names. Read the [patterns reference](../reference/patterns.md) for the details that differ, such as `P.record` rejecting arrays and class instances.
 
