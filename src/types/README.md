@@ -8,7 +8,7 @@ Start here:
 
 - `index.ts` re-exports public module-scoped type aliases from the type engine without global namespace augmentation.
 - `pattern-core.ts` and `pattern-collections.ts` define Pattern helper shapes and the shared `LeafPattern` union.
-- `pattern-inference.ts`, `pattern-coverage.ts`, `object-coverage.ts`, and `collection-inference.ts` model type-level matching.
+- `pattern-inference.ts`, `pattern-coverage.ts`, `object-coverage.ts`, `tuple-coverage.ts`, and `collection-inference.ts` model type-level matching.
 - `exact-selection.ts`, `capture-detection.ts`, and `selection-payloads.ts` model Selection and Collection capture behavior.
 - `pattern-arguments.ts` and `match-by-arguments.ts` model diagnostic argument constraints.
 - `match-by-paths.ts` models Property path suggestions, path values, and Case maps.
