@@ -211,6 +211,14 @@ const _tagsWithFallback = match(tags)
   .otherwise(() => 2)
 type _tagsWithFallback = Expect<Equal<typeof _tagsWithFallback, 0 | 1 | 2>>
 
+// A fixed-length pattern leaves the array in the remaining union for later branches.
+declare const numbers: readonly number[]
+const _numbersAfterPair = match(numbers)
+  .with([P.number, P.number], () => 'pair')
+  .with(P.tuple([P.number, P.rest(P.number)]), () => 'some')
+  .otherwise(() => 'none')
+type _numbersAfterPair = Expect<Equal<typeof _numbersAfterPair, 'pair' | 'some' | 'none'>>
+
 // @ts-expect-error not exhaustive: the empty tuple must come before the head with P.rest(...)
 match(tags)
   .with([P.string, P.rest(P.string)], () => 'some')
@@ -239,4 +247,11 @@ const _taggedObjectByLength = match(taggedObject)
   .with({ kind: 'tagged', tags: [P.string] }, () => 'one')
   .with({ kind: 'plain' }, () => 'plain')
   .otherwise(() => 'many')
+const _taggedObjectArrayAfterEmpty = match(taggedObject)
+  .with({ kind: 'tagged', tags: [] }, () => 'none')
+  .with({ kind: 'tagged', tags: P.array(P.string) }, () => 'some')
+  .with({ kind: 'plain' }, () => 'plain')
+  .exhaustive()
+type _taggedObjectArrayAfterEmpty = Expect<Equal<typeof _taggedObjectArrayAfterEmpty, 'none' | 'some' | 'plain'>>
+
 type _taggedObjectByLength = Expect<Equal<typeof _taggedObjectByLength, 'none' | 'one' | 'plain' | 'many'>>

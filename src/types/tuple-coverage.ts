@@ -86,8 +86,10 @@ export type TupleFailureUnion<
           TFailures | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<VHead, PHead>, VTail>
         >
     : TOriginal
-  : TPatterns extends readonly []
-    ? TFailures
+  : TItems extends readonly []
+    ? TPatterns extends readonly []
+      ? TFailures
+      : TOriginal
     : TOriginal
 
 export type TupleWithItem<
