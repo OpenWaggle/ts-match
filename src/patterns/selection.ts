@@ -30,8 +30,8 @@ import type {
  * ```ts
  * match(value).with(P.when((n: number): n is 1 => n === 1), () => 'one').otherwise(() => 'other')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
- * @see https://github.com/OpenWaggle/ts-match#boundary-assertions
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/diagnostics.md#invalid-pattern-helper-placement
  */
 export function pWhen<TInput, TGuarded extends TInput>(
   predicate: (value: TInput) => value is TGuarded,
@@ -42,7 +42,7 @@ export function pWhen<TInput, TGuarded extends TInput>(
  *
  * @param predicate - Function that returns `true` when the candidate should match.
  * @returns A frozen predicate pattern helper.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pWhen<TInput>(predicate: (value: TInput) => boolean): GuardPattern<TInput, false>
 
@@ -51,7 +51,7 @@ export function pWhen<TInput>(predicate: (value: TInput) => boolean): GuardPatte
  *
  * @param predicate - Runtime predicate supplied by the caller.
  * @returns A frozen predicate pattern helper.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pWhen(predicate: (value: unknown) => boolean): GuardPattern<unknown, boolean> {
   return freezePattern({ [PATTERN_TOKEN]: 'when', predicate, narrows: false })
@@ -69,7 +69,7 @@ export function pWhen(predicate: (value: unknown) => boolean): GuardPattern<unkn
  * ```ts
  * match(value).with(P.instanceOf(Error), (error) => error.message).otherwise(() => '')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pInstanceOf<TConstructor extends AbstractConstructor>(
   constructor: TConstructor,
@@ -90,7 +90,7 @@ export function pInstanceOf<TConstructor extends AbstractConstructor>(
  * ```ts
  * match(value).with({ payload: P.select() }, (payload) => payload).otherwise(() => undefined)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#handler-parameters-are-narrowed
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#what-typescript-infers
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#selection-semantics
  */
 export function pSelect(): AnonymousSelectPattern<WildcardPattern>
@@ -100,7 +100,7 @@ export function pSelect(): AnonymousSelectPattern<WildcardPattern>
  *
  * @param name - Capture key that will appear on the handler payload object.
  * @returns A frozen named selection pattern over the wildcard pattern.
- * @see https://github.com/OpenWaggle/ts-match#selections-change-the-handler-payload
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#select-values
  */
 export function pSelect<const TName extends PropertyKey>(name: TName): NamedSelectPattern<TName, WildcardPattern>
 
@@ -110,7 +110,7 @@ export function pSelect<const TName extends PropertyKey>(name: TName): NamedSele
  * @param name - Capture key that will appear on the handler payload object.
  * @param pattern - Pattern that must match before the value is captured.
  * @returns A frozen named selection pattern over `pattern`.
- * @see https://github.com/OpenWaggle/ts-match#selections-change-the-handler-payload
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#select-values
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#selection-semantics
  */
 export function pSelect<const TName extends PropertyKey, const TPattern>(
@@ -144,7 +144,7 @@ export function pSelect(
  * @param name - Capture key that will appear on the handler payload object.
  * @param pattern - Pattern that must match before the value is collected.
  * @returns A frozen collection capture pattern over `pattern`.
- * @see https://github.com/OpenWaggle/ts-match#collection-captures
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#collect-repeated-values
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#selection-semantics
  */
 export function pCollect<const TName extends PropertyKey, const TPattern>(
@@ -176,7 +176,7 @@ export function pCollect(name: PropertyKey, pattern: unknown): CollectPattern<Pr
  * ```ts
  * match(value).with(P.record(P.string, P.number), (scores) => scores).otherwise(() => ({}))
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#object-semantics
  */
 export function pRecord<const TKeyPattern, const TValuePattern>(
@@ -199,7 +199,7 @@ export function pRecord<const TKeyPattern, const TValuePattern>(
  * ```ts
  * match(value).with(P.nonEmptyRecord(P.string, P.number), (scores) => scores).otherwise(() => ({}))
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#object-semantics
  */
 export function pNonEmptyRecord<const TKeyPattern, const TValuePattern>(

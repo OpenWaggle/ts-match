@@ -43,7 +43,7 @@ A review finding cites the same thing in brackets: `[@typescript-eslint/no-expli
 ## Public API
 
 - The public API is what `package.json` `exports` and `bin` reach: the root, `./assertions`, `./errors`, `./eslint`, `./group`, `./match`, `./match-by`, `./patterns`, `./SKILL.md` and the `ts-match` CLI. Renaming, removing or narrowing any of it is a breaking change and ships with `!` in the commit subject (`smoke:exports`, `check:package-contents`, `release` skill).
-- Every public helper has runtime tests, type tests, a README entry, an example or doc snippet, and an entry in the shipped skill `skills/ts-match/` (`test:type`, `test:docs`, review only for completeness).
+- Every public helper has runtime tests, type tests, an entry in `docs/reference/api.md` (and `docs/reference/patterns.md` for a `P` helper), an example or doc snippet, and an entry in the shipped skill `skills/ts-match/` (`test:type`, `test:docs`, review only for completeness).
 - Runtime semantics and type-level semantics agree: a value the types accept matches at runtime the way the types say, for patterns, selections, promise builders, `matchBy` paths, grouped cases, partial cases and fallbacks (review only, backed by `test` and `test:type`).
 - Public errors keep their classes and fields: `NonExhaustiveMatchError`, `PatternMismatchError` with `mismatchPath` and `reason` (review only).
 - Public names follow `CONTEXT.md`: Matcher, Pattern, Branch, Case, Discriminant, Tag, Property path (review only).
@@ -62,7 +62,7 @@ Fast types are part of the product (ADR 0004).
 - Each runtime scenario keeps its ratio to the handwritten native baseline within `benchmarks/runtime-budgets.json`, gated on the Node 24 lane (`bench:runtime:check`).
 - ts-match is not slower than ts-pattern beyond a 5% noise margin in any scenario, except those on `benchmarks/runtime-exceptions.json`, a list that only shrinks (`bench:runtime:check`, `no-cheating/only-shrinks`).
 - Every change to a runtime hot path (`src/runtime/`, `src/match/`, `src/match-by/`, `src/patterns/` matching code) adds or updates a benchmark scenario (ADR 0004, review only).
-- Hot paths avoid per-call allocation: no closures, arrays or object maps rebuilt on every call when they can be built once. The `no-inline-cases-in-loop` ESLint rule exists because an inline `.cases({...})` object costs about 160x native (memory: `runtime-dispatch`, review only).
+- Hot paths avoid per-call allocation: no closures, arrays or object maps rebuilt on every call when they can be built once. The `no-inline-cases-in-loop` ESLint rule exists because an inline `.cases({...})` object is rebuilt and validated on every call (memory: `runtime-dispatch`, review only).
 
 ## Bundle
 
@@ -123,13 +123,13 @@ A change must not make the repository check less. `bun run check:no-cheating` co
 | `budget`             | A raised type, bundle or runtime budget, or a lowered coverage threshold                                                                                           |
 | `test`               | `.skip`, `.only` or `.todo`; a deleted test, type test or fixture whose code still exists                                                                          |
 | `only-shrinks`       | An entry added to a list that may only shrink, starting with `benchmarks/runtime-exceptions.json`                                                                  |
-| `generated-file`     | README comparison tables that differ from what `bun run docs:benchmarks` generates                                                                                 |
+| `generated-file`     | `docs/benchmarks.md` comparison tables that differ from what `bun run docs:benchmarks` generates                                                                   |
 
 ## Docs and memory
 
 - A change that makes a doc, memory topic, skill (the shipped `skills/ts-match/` included) or ADR wrong updates it in the same change (`AGENTS.md`, review only).
-- A public API change updates `README.md` and `skills/ts-match/` in the same PR (`release` skill, review only). Every `ts` block in `skills/ts-match/` compiles against `dist/` (`test:docs`).
+- A public API change updates the user docs (`README.md`, `docs/guides/`, `docs/reference/`) and `skills/ts-match/` in the same PR (`release` skill, review only). Every `ts` block in the user docs and `skills/ts-match/` compiles against `dist/`, and `docs/reference/api.md` lists exactly the package's exports (`test:docs`).
 - Skill descriptions are at most 160 characters and start with the trigger (`test:docs`). Vendored skills match `skills-lock.json` (`skills-lock` check in `check:repository-standards`).
-- README benchmark tables are generated (`docs:benchmarks --check`, `no-cheating/generated-file`). Performance claims name their measurement (write-docs skill, review only).
+- The benchmark tables in `docs/benchmarks.md` are generated (`docs:benchmarks --check`, `no-cheating/generated-file`). Performance claims name their measurement (write-docs skill, review only).
 - `MEMORY.md` stays under 2,000 o200k tokens and each `.agents/memory/*.md` under 12,000 (`check:repository-standards`). Memory holds technical facts about ts-match, not personal preferences (review only).
 - Decisions go to an ADR through the `grill-with-docs` skill (`AGENTS.md`, review only).

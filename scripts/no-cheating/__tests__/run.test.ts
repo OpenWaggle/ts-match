@@ -43,7 +43,7 @@ beforeEach(() => {
   write('eslint.config.mjs', ESLINT_CONFIG)
   write('benchmarks/type-budgets.json', '{ "7": { "match": 100 } }\n')
   write('benchmarks/runtime-exceptions.json', '["tuple pattern"]\n')
-  write('README.md', '# Readme\n')
+  write('docs/benchmarks.md', '# Benchmarks\n')
   write('vitest.config.ts', 'const COVERAGE_HIGH_WATERMARK = 85\n')
   git('add', '-A')
   git('commit', '-q', '-m', 'init')
@@ -110,8 +110,10 @@ describe('no-cheating', () => {
 
   it('flags a generated file edited by hand when the generator says it is stale', async () => {
     write('README.md', '# Readme\n\n| edited | table |\n')
+    expect(await findings('HEAD', STALE)).toEqual([])
+    write('docs/benchmarks.md', '# Benchmarks\n\n| edited | table |\n')
     expect(await findings('HEAD', STALE)).toEqual([
-      'README.md:1 [no-cheating/generated-file] differs from what `bun run docs:benchmarks` writes; run it instead of editing the output',
+      'docs/benchmarks.md:1 [no-cheating/generated-file] differs from what `bun run docs:benchmarks` writes; run it instead of editing the output',
     ])
     expect(await findings('HEAD', { available: false, current: () => false })).toEqual([])
   })

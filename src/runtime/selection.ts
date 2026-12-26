@@ -189,7 +189,7 @@ export function selectedPayload(selection: SelectionState): Record<PropertyKey, 
  * @param selection - Mutable capture state for this pattern attempt.
  * @param value - Runtime value to pass directly to the handler.
  * @throws {TypeError} When selection modes are mixed or duplicated.
- * @see https://github.com/OpenWaggle/ts-match#selections-change-the-handler-payload
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#select-values
  */
 export function captureAnonymous(selection: SelectionState, value: unknown) {
   if (selection.mode === 'named') {
@@ -212,7 +212,7 @@ export function captureAnonymous(selection: SelectionState, value: unknown) {
  * @param name - Capture key used in the handler payload object.
  * @param value - Runtime value to store under `name`.
  * @throws {TypeError} When selection modes are mixed or names are duplicated.
- * @see https://github.com/OpenWaggle/ts-match#selections-change-the-handler-payload
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#select-values
  */
 export function captureNamed(selection: SelectionState, name: PropertyKey, value: unknown) {
   if (selection.mode === 'anonymous') {

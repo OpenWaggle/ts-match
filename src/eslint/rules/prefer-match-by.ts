@@ -108,7 +108,7 @@ export const preferMatchByRule: TsMatchRuleModule = {
     type: 'suggestion',
     docs: {
       description: 'Prefer matchBy(...) when every exhaustive branch matches a single literal discriminant key.',
-      url: 'https://github.com/OpenWaggle/ts-match#matchby',
+      url: 'https://github.com/OpenWaggle/ts-match#eslint-rules',
     },
     schema: [
       {

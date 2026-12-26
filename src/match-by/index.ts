@@ -35,7 +35,7 @@ export interface MatchByHandlerFactory<TValue> {
  * Handlers receive the full narrowed input value. Supports direct keys, nested
  * dot paths, and tuple paths for symbol or dotted keys.
  *
- * @see https://github.com/OpenWaggle/ts-match#matchby
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md
  */
 function matchBySync<const TValue, const TPath extends MatchByPath<TValue>>(
   value: TValue,
@@ -54,7 +54,7 @@ function matchBySync(value: unknown, path: PropertyPath): unknown {
  *
  * Paths, tags, case maps, and handlers all infer from `Awaited<TInput>`.
  *
- * @see https://github.com/OpenWaggle/ts-match#matchbypromise
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/promises.md#dispatch-on-a-promised-discriminant
  */
 function matchByPromise<const TInput, const TPath extends MatchByPath<Awaited<TInput>>>(
   value: TInput,

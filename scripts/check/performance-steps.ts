@@ -32,11 +32,11 @@ export const PERFORMANCE_STEPS: readonly CheckStep[] = [
   },
   {
     id: 'docs-benchmarks',
-    summary: 'generated benchmark results and README tables are current',
+    summary: 'generated benchmark results and docs/benchmarks.md tables are current',
     commands: [packageScript('docs:benchmarks', '--check')],
     requiresScript: 'docs:benchmarks',
     dependsOn: ['build'],
-    inputs: [...PERFORMANCE_INPUTS, 'README.md'],
+    inputs: [...PERFORMANCE_INPUTS, 'docs/benchmarks.md'],
     findings: 'generic',
     hint: 'bun run docs:benchmarks and commit the result; never edit the generated tables by hand',
   },

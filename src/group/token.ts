@@ -6,6 +6,6 @@
  * property names. Use the global symbol registry so ESM and CommonJS
  * compatibility builds can share grouped entries in one process.
  *
- * @see https://github.com/OpenWaggle/ts-match#group
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md#group-tags-in-a-callback
  */
 export const GROUP_TOKEN: unique symbol = Symbol.for('@openwaggle/ts-match.group')

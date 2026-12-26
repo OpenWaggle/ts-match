@@ -31,7 +31,7 @@ import type { GuardedValue, PatternStructureArgument } from '../types/index.js'
  * const isUser = isMatching({ type: 'user', id: P.string })
  * if (isUser(value)) value.id.toUpperCase()
  * ```
- * @see https://github.com/OpenWaggle/ts-match#ismatching
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#check-without-throwing-ismatching
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#assertion-helpers
  */
 export function isMatching<const TPattern>(
@@ -54,7 +54,7 @@ export function isMatching<const TPattern>(
  *   value.type
  * }
  * ```
- * @see https://github.com/OpenWaggle/ts-match#ismatching
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#check-without-throwing-ismatching
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#assertion-helpers
  */
 export function isMatching<TValue, const TPattern>(
@@ -68,7 +68,7 @@ export function isMatching<TValue, const TPattern>(
  * @param pattern - Pattern used to validate candidates.
  * @param value - Optional immediate candidate value.
  * @returns A reusable guard when `value` is omitted, otherwise a boolean match result.
- * @see https://github.com/OpenWaggle/ts-match#ismatching
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#check-without-throwing-ismatching
  */
 export function isMatching(pattern: unknown, value?: unknown) {
   if (arguments.length === 1) return createPatternMatcher(pattern)
@@ -91,7 +91,7 @@ export function isMatching(pattern: unknown, value?: unknown) {
  * assertMatching({ type: 'ready', payload: P.string }, value)
  * value.payload.toUpperCase()
  * ```
- * @see https://github.com/OpenWaggle/ts-match#assertmatching
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#throw-on-mismatch-assertmatching
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#assertion-helpers
  */
 export function assertMatching<TValue, const TPattern>(

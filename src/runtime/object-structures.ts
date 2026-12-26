@@ -30,7 +30,7 @@ export type PatternMatcher = (
  * @param selection - Optional capture state for this match attempt.
  * @param options - Structural matching options for nested checks.
  * @returns `true` when every remaining item matches.
- * @see https://github.com/OpenWaggle/ts-match#tuple-and-array-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#tuples-and-arrays
  */
 function restTupleMatches(
   matcher: PatternMatcher,
@@ -58,7 +58,7 @@ function restTupleMatches(
  * @param options - Structural matching options for nested checks.
  * @returns `true` when the candidate satisfies tuple length and item rules.
  * @throws {TypeError} When `P.rest(...)` is not the final tuple item.
- * @see https://github.com/OpenWaggle/ts-match#tuple-and-array-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#tuples-and-arrays
  */
 export function matchTuple(
   matcher: PatternMatcher,
@@ -96,7 +96,7 @@ export function matchTuple(
  * @param selection - Optional capture state for this match attempt.
  * @param options - Structural matching options for nested checks.
  * @returns `true` when the optional property semantics are satisfied.
- * @see https://github.com/OpenWaggle/ts-match#object-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#objects
  */
 function optionalPropertyMatches(
   matcher: PatternMatcher,
@@ -126,7 +126,7 @@ function optionalPropertyMatches(
  * @param value - Runtime object already known to satisfy required pattern keys.
  * @param keys - Keys allowed by the exact object pattern.
  * @returns `true` when no additional enumerable keys are present.
- * @see https://github.com/OpenWaggle/ts-match#object-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#objects
  */
 const SMALL_EXACT_KEY_THRESHOLD = 8
 
@@ -159,7 +159,7 @@ function exactObjectKeysMatch(value: IndexableObject, keys: readonly PropertyKey
  * @param selection - Optional capture state for this match attempt.
  * @param options - Structural matching options for nested checks.
  * @returns `true` when the object pattern matches.
- * @see https://github.com/OpenWaggle/ts-match#object-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#objects
  */
 function matchObjectProperty(
   matcher: PatternMatcher,
@@ -230,7 +230,7 @@ function canonicalNumberKey(key: string): number | null {
  * @param pattern - Pattern required for the key.
  * @param selection - Optional capture state for this match attempt.
  * @returns `true` when the key satisfies the key pattern.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function keyMatches(
   matcher: PatternMatcher,
@@ -256,7 +256,7 @@ export function keyMatches(
  * @param requireNonEmpty - Whether empty records should be rejected.
  * @param selection - Optional capture state for this match attempt.
  * @returns `true` when all record entries satisfy their patterns.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function recordMatches(
   matcher: PatternMatcher,

@@ -8,6 +8,6 @@
  * It is not part of the documented public API; consumers should use `P` or named
  * `p*` helpers instead.
  *
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const PATTERN_TOKEN: unique symbol = Symbol.for('@openwaggle/ts-match.pattern')

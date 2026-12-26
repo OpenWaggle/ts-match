@@ -20,7 +20,7 @@ export const noInlineCasesInLoopRule: TsMatchRuleModule = {
     type: 'suggestion',
     docs: {
       description: 'Disallow inline matchBy(...).cases({...}) / .partial({...}) inside loops and array callbacks.',
-      url: 'https://github.com/OpenWaggle/ts-match#matchbyhandler',
+      url: 'https://github.com/OpenWaggle/ts-match#eslint-rules',
     },
     schema: [],
     messages: {
