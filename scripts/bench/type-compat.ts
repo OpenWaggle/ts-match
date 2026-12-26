@@ -41,6 +41,7 @@ const LANES: Readonly<Record<string, CompatLane>> = {
 function laneSteps(tscPath: string): readonly (readonly [string, string, readonly string[]])[] {
   return [
     ['test:type', 'node', [tscPath, '-p', 'tsconfig.type-tests.json', '--noEmit']],
+    ['test:type optional-loose', 'node', [tscPath, '-p', 'tsconfig.type-tests.optional-loose.json', '--noEmit']],
     ['test:diagnostics', 'bun', ['scripts/check-diagnostics.ts', '--tsc', tscPath]],
     ['type scenarios', 'bun', ['scripts/bench/types.ts', '--tsc', tscPath, '--ts-match-only']],
   ]
