@@ -19,9 +19,9 @@ ADR 0004 asked for this investigation (#53) before a size target is set; the tar
 
 | Part                                                        | Modules                                                                                      | Minified | Gzip   | Follow-up |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------ | --------- |
-| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.1 kB  | 2.9 kB | #62       |
+| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.2 kB  | 2.9 kB | #62       |
 | Built-in `P.*` kinds, an if-chain over every kind           | `runtime/built-ins`, `primitive-built-ins`, `map-set-structures`, `record-built-ins`, `core` | 7.6 kB   | 1.7 kB | #61       |
-| `NonExhaustiveMatchError` preview                           | `errors/preview`                                                                             | 3.5 kB   | 1.1 kB | #63       |
+| `NonExhaustiveMatchError` preview                           | `errors/preview`                                                                             | 3.6 kB   | 1.1 kB | #63       |
 | `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                           | 2.3 kB   | 0.5 kB | #64       |
 | Sync builder, object, tuple and literal matching, the error | the rest                                                                                     | 2.9 kB   | 1.1 kB |           |
 
