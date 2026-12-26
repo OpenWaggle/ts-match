@@ -1615,20 +1615,20 @@ async function load() {
 }
 ```
 
-The types that guards, patterns and builders name are exported, so a library compiled with `declaration: true` can export an `isMatching` guard, a `P.*` pattern or an unfinished builder without a type annotation. `GuardedValue<TValue, TPattern>` is the type `isMatching` and `assertMatching` narrow to. `UnsetReturnType` is the default last type argument of a builder before `.returnType<T>()`; it exists only so declarations can name that builder.
+The types that guards, patterns and builders name are exported from the root and from the subpath that returns them, so a library compiled with `declaration: true` can export an `isMatching` guard, a `P.*` pattern or an unfinished builder without a type annotation. `GuardedValue<TValue, TPattern>` is the type `isMatching` and `assertMatching` narrow to. `UnsetReturnType` is the default last type argument of a builder before `.returnType<T>()`; it exists only so declarations can name that builder.
 
 Builder types (`SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`) are mainly for libraries that accept a partially built matcher and return it. Application code should normally rely on inference from `match(...)`, `match.promise(...)`, `match.handler<T>()`, `matchBy(...)`, `matchBy.promise(...)`, and `matchBy.handler<T>()(path)`.
 
 ### Focused subpath exports
 
-| Published subpath                 | Public exports                                                                                                                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@openwaggle/ts-match/match`      | `match`, `SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `MatchFunction`, `MatchedValue`, `MatchPromiseResult`                                                     |
-| `@openwaggle/ts-match/match-by`   | `matchBy`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`, `MatchByBuilder`, `MatchByFunction`, `MatchByPath`, `MatchPromiseResult` |
-| `@openwaggle/ts-match/patterns`   | `P` and every public `p*` helper                                                                                                                                                         |
-| `@openwaggle/ts-match/assertions` | `isMatching`, `assertMatching`                                                                                                                                                           |
-| `@openwaggle/ts-match/errors`     | `NonExhaustiveMatchError`, `PatternMismatchError`, `preview`, `MatchErrorMetadata`, `PatternMismatchMetadata`                                                                            |
-| `@openwaggle/ts-match/group`      | `group`                                                                                                                                                                                  |
+| Published subpath                 | Public exports                                                                                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@openwaggle/ts-match/match`      | `match`, `SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `MatchFunction`, `MatchedValue`, `MatchPromiseResult`, `UnsetReturnType`                                                     |
+| `@openwaggle/ts-match/match-by`   | `matchBy`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`, `MatchByBuilder`, `MatchByFunction`, `MatchByPath`, `MatchPromiseResult`, `UnsetReturnType` |
+| `@openwaggle/ts-match/patterns`   | `P` and every public `p*` helper                                                                                                                                                                            |
+| `@openwaggle/ts-match/assertions` | `isMatching`, `assertMatching`, `GuardedValue`                                                                                                                                                              |
+| `@openwaggle/ts-match/errors`     | `NonExhaustiveMatchError`, `PatternMismatchError`, `preview`, `MatchErrorMetadata`, `PatternMismatchMetadata`                                                                                               |
+| `@openwaggle/ts-match/group`      | `group`, `GroupEntry`                                                                                                                                                                                       |
 
 ## Acknowledgements
 

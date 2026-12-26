@@ -1,28 +1,32 @@
 /**
- * Declaration-emit fixture for a consumer that imports only subpaths (issue #55). The types it
- * prints (`GuardedValue`, `UnsetReturnType`, `HomogeneousMapPattern`) are exported from the root,
- * which tsc finds through the package's `exports` even when the consumer never imports it.
- * `scripts/smoke-tarball.ts` compiles this file with `declaration: true` against the tarball.
+ * Declaration-emit fixture for a consumer that imports only subpaths (issue #55). tsc names an
+ * emitted type through an entry point already in the program, so each subpath re-exports the types
+ * its results print (`GuardedValue`, `UnsetReturnType`, `GroupEntry`). This file must not import
+ * the root or `/patterns`: `dist/patterns/index.d.ts` references the root declarations and would
+ * hide a missing subpath re-export. `scripts/smoke-tarball.ts` compiles it alone, with
+ * `declaration: true`, against the tarball.
  */
 import { assertMatching, isMatching } from '@openwaggle/ts-match/assertions'
+import { NonExhaustiveMatchError } from '@openwaggle/ts-match/errors'
 import { group } from '@openwaggle/ts-match/group'
 import { match } from '@openwaggle/ts-match/match'
 import { matchBy } from '@openwaggle/ts-match/match-by'
-import { P } from '@openwaggle/ts-match/patterns'
 
 type Event = { type: 'a'; n: number } | { type: 'b'; s: string }
 
-export const isUser = isMatching({ id: P.string })
+export const isEventA = isMatching({ type: 'a' })
+export const narrowEventA = (event: Event) => (isMatching({ type: 'a' }, event) ? event : null)
 export function assertGeneric<TValue>(value: TValue) {
-  assertMatching({ id: P.string }, value)
+  assertMatching({ type: 'a' }, value)
   return value
 }
 export const handler = match.handler<Event>()
+export const handlerStage = match.handler<Event>().with({ type: 'a' }, () => 1)
 export const matchStart = (event: Event) => match(event)
 export const matchPromise = (event: Promise<Event>) => match.promise(event)
 export const matchByHandler = matchBy.handler<Event>()('type')
-export const matchByStart = (event: Event) => matchBy(event, 'type')
+export const matchByStage = (event: Event) => matchBy(event, 'type').with('a', (value) => value.n)
 export const matchByPromise = (event: Promise<Event>) => matchBy.promise(event, 'type')
 export const groupEntry = group('a', (value: { n: number }) => value.n)
-export const map = P.map(P.string, P.number)
-export const mapEntries = P.map(['a', P.number])
+export const groupEntries = group(['a', 'b'], () => 0)
+export const nonExhaustive = (value: unknown) => new NonExhaustiveMatchError(value)

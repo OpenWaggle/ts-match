@@ -1,19 +1,27 @@
 /**
- * The root exports name every type an inferred ts-match type prints, so a consumer with
- * `declaration: true` can export guards, patterns and builders (issue #55). The tarball
- * declaration-emit smoke (`type-tests/public-api/declaration-emit.typecheck.ts`) checks the emit itself.
+ * The root, and each subpath for its own results, export every type an inferred ts-match type
+ * prints, so a consumer with `declaration: true` can export guards, patterns and builders (issue
+ * #55). The tarball smoke (`scripts/smoke-tarball.ts`) checks the emit itself with the
+ * `declaration-emit*.typecheck.ts` fixtures.
  */
 import * as root from '../../src/index.js'
 import { isMatching, match, matchBy, P } from '../../src/index.js'
 import type {
   EntryMapPattern,
+  GroupEntry,
   GuardedValue,
   HomogeneousMapPattern,
   PrimitivePattern,
   UnsetReturnType,
 } from '../../src/index.js'
-import type { SyncMatchBuilder, SyncMatchHandlerBuilder } from '../../src/match/index.js'
-import type { SyncMatchByHandlerBuilder } from '../../src/match-by/index.js'
+import type { GuardedValue as SubpathGuardedValue } from '../../src/assertions/index.js'
+import type { GroupEntry as SubpathGroupEntry } from '../../src/group/index.js'
+import type {
+  SyncMatchBuilder,
+  SyncMatchHandlerBuilder,
+  UnsetReturnType as MatchUnsetReturnType,
+} from '../../src/match/index.js'
+import type { SyncMatchByHandlerBuilder, UnsetReturnType as MatchByUnsetReturnType } from '../../src/match-by/index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -58,3 +66,9 @@ type _entryMapType = Expect<
 // `UnsetReturnType` is type-only: the root re-exports it with `export type`, so it has no runtime binding.
 // @ts-expect-error UnsetReturnType cannot be used as a value
 const _unsetValue = root.UnsetReturnType
+
+// Each subpath re-exports the types its own results print, so subpath-only consumers can emit them.
+type _assertionsGuardedValue = Expect<Equal<SubpathGuardedValue<string, 'a'>, GuardedValue<string, 'a'>>>
+type _matchUnset = Expect<Equal<MatchUnsetReturnType, UnsetReturnType>>
+type _matchByUnset = Expect<Equal<MatchByUnsetReturnType, UnsetReturnType>>
+type _groupEntry = Expect<Equal<SubpathGroupEntry<readonly ['a'], () => 1>, GroupEntry<readonly ['a'], () => 1>>>
