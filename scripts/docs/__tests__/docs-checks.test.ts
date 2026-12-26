@@ -135,6 +135,7 @@ describe('headingAnchors and missingAnchors', () => {
   it('slugs headings like GitHub, numbers repeats and skips fenced code', () => {
     const markdown = [
       '# Read a `PatternMismatchError`',
+      '## Cafe\u0301 au lait',
       '## `@openwaggle/ts-match/match-by`',
       '## Notes',
       '## Notes',
@@ -144,6 +145,7 @@ describe('headingAnchors and missingAnchors', () => {
     ].join('\n')
     expect([...headingAnchors(markdown)]).toEqual([
       'read-a-patternmismatcherror',
+      'cafe\u0301-au-lait',
       'openwagglets-matchmatch-by',
       'notes',
       'notes-1',
