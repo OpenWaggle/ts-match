@@ -22,12 +22,50 @@ export function missingLocalLinks(content: string, baseDir: string) {
   return missing
 }
 
+const FENCE = /^\s*(?:```|~~~)/u
+const HEADING = /^#{1,6}\s+(.+?)\s*#*\s*$/u
+const NOT_SLUG_CHARACTER = /[^\p{L}\p{N}\s_-]/gu
+
+/** GitHub's anchor for each heading of a markdown file, `-1`, `-2` suffixes for repeats included. */
+export function headingAnchors(markdown: string) {
+  const anchors = new Set<string>()
+  const seen = new Map<string, number>()
+  let inFence = false
+  for (const line of markdown.split('\n')) {
+    if (FENCE.test(line)) inFence = !inFence
+    const text = inFence ? undefined : HEADING.exec(line)?.[1]
+    if (text === undefined) continue
+    const slug = text.toLowerCase().replace(NOT_SLUG_CHARACTER, '').replace(/\s/gu, '-')
+    const count = seen.get(slug) ?? 0
+    seen.set(slug, count + 1)
+    anchors.add(count === 0 ? slug : `${slug}-${String(count)}`)
+  }
+  return anchors
+}
+
+/** `#fragment` links in `content` (a markdown file at `file`) to a markdown heading that does not exist. */
+export function missingAnchors(content: string, file: string) {
+  const missing: string[] = []
+  for (const match of content.matchAll(linkPattern)) {
+    const link = match[1]?.trim().split(/\s+/u)[0] ?? ''
+    const [target = '', fragment] = link.split('#')
+    if (fragment === undefined || /^(?:https?:|mailto:)/u.test(target)) continue
+    const targetFile = target === '' ? file : resolve(dirname(file), target)
+    if (!targetFile.endsWith('.md') || (target !== '' && !existsSync(targetFile))) continue
+    const targetContent = target === '' ? content : readFileSync(targetFile, 'utf8')
+    if (!headingAnchors(targetContent).has(fragment)) missing.push(link)
+  }
+  return missing
+}
+
 function linkProblems() {
   return markdownFiles(ROOT, LINKED_DOCS).flatMap((docFile) => {
     const absolute = resolve(ROOT, docFile)
-    return missingLocalLinks(readFileSync(absolute, 'utf8'), dirname(absolute)).map(
-      (target) => `${docFile}: missing local link ${target}`,
-    )
+    const content = readFileSync(absolute, 'utf8')
+    return [
+      ...missingLocalLinks(content, dirname(absolute)).map((target) => `${docFile}: missing local link ${target}`),
+      ...missingAnchors(content, absolute).map((link) => `${docFile}: missing heading for ${link}`),
+    ]
   })
 }
 

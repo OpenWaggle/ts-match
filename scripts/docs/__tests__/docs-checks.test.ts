@@ -9,7 +9,7 @@ import {
 } from '../code-blocks.js'
 import { parseFrontmatter } from '../frontmatter.js'
 import { readReferenceFiles, skillFrontmatterProblems } from '../skills.js'
-import { missingLocalLinks } from '../../validate-docs.js'
+import { headingAnchors, missingAnchors, missingLocalLinks } from '../../validate-docs.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 
@@ -126,5 +126,32 @@ describe('code blocks', () => {
 describe('missingLocalLinks', () => {
   it('ignores external links and anchors, and reports missing files', () => {
     expect(missingLocalLinks('[a](https://x.dev) [b](#top) [c](./nope.md) [d](README.md)', ROOT)).toEqual(['./nope.md'])
+  })
+})
+
+describe('headingAnchors and missingAnchors', () => {
+  it('slugs headings like GitHub, numbers repeats and skips fenced code', () => {
+    const markdown = [
+      '# Read a `PatternMismatchError`',
+      '## `@openwaggle/ts-match/match-by`',
+      '## Notes',
+      '## Notes',
+      '```bash',
+      '# not a heading',
+      '```',
+    ].join('\n')
+    expect([...headingAnchors(markdown)]).toEqual([
+      'read-a-patternmismatcherror',
+      'openwagglets-matchmatch-by',
+      'notes',
+      'notes-1',
+    ])
+  })
+
+  it('reports a fragment with no heading in the same file or another markdown file', () => {
+    const file = path.join(ROOT, 'docs/guides/promises.md')
+    const content =
+      '# Top\n[a](#top) [b](#gone) [c](match-by.md#choose-a-path) [d](match-by.md#nope) [e](https://x.dev#y)'
+    expect(missingAnchors(content, file)).toEqual(['#gone', 'match-by.md#nope'])
   })
 })
