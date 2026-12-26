@@ -10,6 +10,8 @@ Read this reference when using nested/tuple property paths, `.cases(...)`, `grou
 - Nested dot path: `matchBy(event, 'meta.kind')`
 - Tuple path (required for symbols or keys containing `.`): `matchBy(event, ['meta', EVENT_KIND])`
 
+A tag that is not `undefined` makes optional or nullish properties along the path required in the handler (`geo?: Geo` becomes `geo: Geo` for `'geo.kind'`); an `undefined` tag keeps them optional, since a missing property reads as `undefined`.
+
 ## Builder methods
 
 - **`.with(...tags, handler)`**: default style for application code; evaluates eagerly with short-circuiting. Use variadic `.with('start', 'resume', handler)` to share one handler across a few tags. A member whose tag is a union (`{ status: 'live' | 'loading' }`) can have its tags handled in separate `.with` calls; it is narrowed tag by tag and drops out once every tag is handled.
