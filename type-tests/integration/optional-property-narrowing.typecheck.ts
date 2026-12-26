@@ -86,12 +86,12 @@ const _matchSelect = match(place)
   .otherwise(() => 0)
 type _matchSelectReturn = Expect<Equal<typeof _matchSelect, number>>
 
-type Tracked = { id: string; readonly geo?: { readonly kind: 'gps' | 'ip'; lat: number } }
+type Tracked = { id: string; geo?: { kind: 'gps' | 'ip'; lat: number } | null }
 declare const tracked: Tracked
 
 const _matchByDotPath = matchBy(tracked, 'geo.kind')
   .with('gps', (value) => {
-    type _value = Expect<Equal<typeof value, { id: string; readonly geo: { lat: number; readonly kind: 'gps' } }>>
+    type _value = Expect<Equal<typeof value, { id: string; geo: { lat: number; kind: 'gps' } }>>
     return value.geo.lat
   })
   .otherwise(() => 0)
@@ -99,11 +99,30 @@ type _matchByDotPathReturn = Expect<Equal<typeof _matchByDotPath, number>>
 
 const _matchByTuplePath = matchBy(tracked, ['geo', 'kind'])
   .with('ip', (value) => {
-    type _value = Expect<Equal<typeof value, { id: string; readonly geo: { lat: number; readonly kind: 'ip' } }>>
+    type _value = Expect<Equal<typeof value, { id: string; geo: { lat: number; kind: 'ip' } }>>
     return value.geo.lat
   })
   .otherwise(() => 0)
 type _matchByTuplePathReturn = Expect<Equal<typeof _matchByTuplePath, number>>
+
+type ReadonlyTracked = { id: string; readonly geo?: { readonly kind: 'gps' | 'ip'; lat: number } }
+declare const readonlyTracked: ReadonlyTracked
+
+const _matchByReadonlyDotPath = matchBy(readonlyTracked, 'geo.kind')
+  .with('gps', (value) => {
+    type _value = Expect<Equal<typeof value, { id: string; readonly geo: { lat: number; readonly kind: 'gps' } }>>
+    return value.geo.lat
+  })
+  .otherwise(() => 0)
+type _matchByReadonlyDotPathReturn = Expect<Equal<typeof _matchByReadonlyDotPath, number>>
+
+const _matchByReadonlyTuplePath = matchBy(readonlyTracked, ['geo', 'kind'])
+  .with('ip', (value) => {
+    type _value = Expect<Equal<typeof value, { id: string; readonly geo: { lat: number; readonly kind: 'ip' } }>>
+    return value.geo.lat
+  })
+  .otherwise(() => 0)
+type _matchByReadonlyTuplePathReturn = Expect<Equal<typeof _matchByReadonlyTuplePath, number>>
 
 type Sensor = { id: string; readonly geo?: { kind?: 'gps' | 'ip'; lat: number } }
 declare const sensor: Sensor
