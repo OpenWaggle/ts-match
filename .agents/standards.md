@@ -62,7 +62,7 @@ Fast types are part of the product (ADR 0004).
 - Each runtime scenario keeps its ratio to the handwritten native baseline within `benchmarks/runtime-budgets.json`, gated on the Node 24 lane (`bench:runtime:check`).
 - ts-match is not slower than ts-pattern beyond a 5% noise margin in any scenario, except those on `benchmarks/runtime-exceptions.json`, a list that only shrinks (`bench:runtime:check`, `no-cheating/only-shrinks`).
 - Every change to a runtime hot path (`src/runtime/`, `src/match/`, `src/match-by/`, `src/patterns/` matching code) adds or updates a benchmark scenario (ADR 0004, review only).
-- Hot paths avoid per-call allocation: no closures, arrays or object maps rebuilt on every call when they can be built once. The `no-inline-cases-in-loop` ESLint rule exists because an inline `.cases({...})` object costs about 160x native (memory: `runtime-dispatch`, review only).
+- Hot paths avoid per-call allocation: no closures, arrays or object maps rebuilt on every call when they can be built once. The `no-inline-cases-in-loop` ESLint rule exists because an inline `.cases({...})` object is rebuilt and validated on every call (memory: `runtime-dispatch`, review only).
 
 ## Bundle
 
