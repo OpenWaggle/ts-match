@@ -15,7 +15,7 @@ ts-match is about four times bigger for `match` alone. ADR 0004 freezes the curr
 
 ## What `match` is made of
 
-ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Gzip per part comes from stubbing that part out of a copy of `dist/` and rebuilding with the `bench:bundle` settings, because gzip compresses across modules and Bun's metafile gives minified bytes only. After the cuts of #53, `{ match }` is 28.6 kB minified, 7.6 kB gzip:
+ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Gzip per part comes from stubbing that part out of a copy of `dist/` and rebuilding with the `bench:bundle` settings, because gzip compresses across modules and Bun's metafile gives minified bytes only. After the cuts of #53, `{ match }` is 28.7 kB minified, 7.6 kB gzip:
 
 | Part                                                        | Modules                                                                                      | Minified | Gzip   | Follow-up |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------ | --------- |

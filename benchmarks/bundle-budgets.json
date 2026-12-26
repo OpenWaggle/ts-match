@@ -8,9 +8,9 @@
       "brotli": 0
     },
     "{ NonExhaustiveMatchError }": {
-      "minified": 4711,
-      "gzip": 1885,
-      "brotli": 1738
+      "minified": 4755,
+      "gzip": 1892,
+      "brotli": 1745
     },
     "{ P }": {
       "minified": 3632,
@@ -18,14 +18,14 @@
       "brotli": 1163
     },
     "{ PatternMismatchError }": {
-      "minified": 4746,
-      "gzip": 1856,
-      "brotli": 1699
+      "minified": 4790,
+      "gzip": 1862,
+      "brotli": 1705
     },
     "{ assertMatching }": {
-      "minified": 28829,
-      "gzip": 7564,
-      "brotli": 6905
+      "minified": 28873,
+      "gzip": 7569,
+      "brotli": 6908
     },
     "{ group }": {
       "minified": 820,
@@ -38,14 +38,14 @@
       "brotli": 4861
     },
     "{ match }": {
-      "minified": 28632,
-      "gzip": 7623,
-      "brotli": 6976
+      "minified": 28676,
+      "gzip": 7631,
+      "brotli": 6985
     },
     "{ matchBy }": {
-      "minified": 16448,
-      "gzip": 4696,
-      "brotli": 4311
+      "minified": 16492,
+      "gzip": 4703,
+      "brotli": 4315
     },
     "{ pAny }": {
       "minified": 144,
@@ -278,19 +278,19 @@
       "brotli": 108
     },
     "{ match, P }": {
-      "minified": 32315,
-      "gzip": 8686,
-      "brotli": 7951
+      "minified": 32359,
+      "gzip": 8688,
+      "brotli": 7962
     },
     "{ matchBy, P }": {
-      "minified": 20124,
+      "minified": 20168,
       "gzip": 5797,
-      "brotli": 5324
+      "brotli": 5323
     },
     "{ match, matchBy, P }": {
-      "minified": 43920,
-      "gzip": 11077,
-      "brotli": 10110
+      "minified": 43964,
+      "gzip": 11082,
+      "brotli": 10100
     },
     "{ isMatching, P }": {
       "minified": 24362,
@@ -298,29 +298,29 @@
       "brotli": 5838
     },
     "{ assertMatching, P }": {
-      "minified": 32509,
-      "gzip": 8636,
-      "brotli": 7884
+      "minified": 32553,
+      "gzip": 8641,
+      "brotli": 7886
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 48872,
-      "gzip": 12241,
-      "brotli": 11148
+      "minified": 48916,
+      "gzip": 12246,
+      "brotli": 11147
     },
     "everything": {
-      "minified": 50463,
-      "gzip": 12637,
-      "brotli": 11485
+      "minified": 50507,
+      "gzip": 12639,
+      "brotli": 11483
     },
     "subpath ./match": {
-      "minified": 28632,
-      "gzip": 7625,
-      "brotli": 6984
+      "minified": 28676,
+      "gzip": 7634,
+      "brotli": 6997
     },
     "subpath ./match-by": {
-      "minified": 16448,
-      "gzip": 4697,
-      "brotli": 4312
+      "minified": 16492,
+      "gzip": 4700,
+      "brotli": 4325
     },
     "subpath ./patterns": {
       "minified": 4348,
@@ -328,14 +328,14 @@
       "brotli": 1401
     },
     "subpath ./assertions": {
-      "minified": 29060,
-      "gzip": 7644,
-      "brotli": 6959
+      "minified": 29104,
+      "gzip": 7648,
+      "brotli": 6971
     },
     "subpath ./errors": {
-      "minified": 5465,
-      "gzip": 2057,
-      "brotli": 1884
+      "minified": 5509,
+      "gzip": 2062,
+      "brotli": 1893
     },
     "subpath ./group": {
       "minified": 820,
@@ -348,9 +348,9 @@
       "brotli": 4967
     },
     "require()": {
-      "minified": 74811,
-      "gzip": 16722,
-      "brotli": 14875
+      "minified": 74855,
+      "gzip": 16732,
+      "brotli": 14881
     }
   }
 }
