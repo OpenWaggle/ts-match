@@ -120,6 +120,20 @@ Pick the bound from what users write: a `matchBy` path deeper than four or five 
 
 `infer` inside a conditional is cheap when it reads a position of a type that is already known, and expensive when it forces the checker to infer through overloads or big unions. Constrain the inferred type in place (`infer TChild extends string`) instead of re-checking it in a second conditional, and infer from the narrowest type you have: from the handler's parameter, not from the whole builder.
 
+### Keep computed parameter types out of inference
+
+When a call infers a type parameter, TypeScript also infers into every parameter type that mentions one. Inferring into a conditional type walks both of its branches, instantiated with the type parameter still generic. For a handler typed `HandlerInput<TRemaining, TPattern>` that meant every branch of `HandlerInput` and `MatchedValue`, against the remaining union, on every `.with(...)`: 1.14M / 4.0M instantiations at 25 variants and TS2589 at 100 on TypeScript 6 (issue #51). Wrapping only the pattern (`HandlerInput<TRemaining, NoInfer<TPattern>>`) does not help, because inference still enters the outer conditional. Wrap the whole parameter type:
+
+```ts
+// Inference walks HandlerInput's branches with TPattern generic.
+handler: (value: HandlerInput<TRemaining, TPattern>) => TResult
+
+// Inference skips the parameter; it is computed once TPattern is fixed.
+handler: (value: NoInfer<HandlerInput<TRemaining, TPattern>>) => TResult
+```
+
+`HandlerParameter` in `src/types/selection-payloads.ts` does this for the `match` builders. `NoInfer` of a concrete type is that type, so hovers and annotation checks do not change. Use it on any parameter whose type is computed from a type parameter that another argument infers.
+
 ### Incremental exhaustiveness
 
 Exhaustiveness is cheapest when each `.with(...)` removes its cases from the remaining union once, and `.exhaustive()` only checks that the remainder is `never`. Recomputing "everything handled so far" from the full list of patterns at `.exhaustive()` costs work proportional to the number of branches times the union size. Keep the remaining-cases type parameter on the builder and narrow it per step; keep the diagnostic (`ts-match: match is not exhaustive`) computed only when the remainder is not `never`.
