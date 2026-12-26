@@ -11,8 +11,31 @@ Measured minified and tree-shaken with `Bun.build`, gzip, when the bundle budget
 | `{ match }`            | 8.0 KB   | 1.8 KB     |
 | Everything in the root | 13.2 KB  | 2.8 KB     |
 
-ts-match is about four times bigger for `match` alone. ADR 0004 freezes the current sizes as budgets that only go down, and asks for an investigation of what makes up `match`'s 8 KB before a size target is set, because size and dispatch speed may trade against each other. `bun run bench:bundle` prints the current numbers.
+ts-match is about four times bigger for `match` alone. ADR 0004 freezes the current sizes as budgets that only go down. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
 
-## Every `p*` helper pulls in all of `P`
+## What `match` is made of
 
-Importing one named helper (`pString`, `pRecord`, …) alone bundles to about 3.7 kB minified, the same as `{ P }`: the helpers are not tree-shakeable from each other yet. `{ assertMatching }` costs about 2.4 kB gzip more than `{ isMatching }`, likely the error formatting.
+ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Each part's size is what `{ match }` loses when that part is stubbed out of a copy of `dist/` and rebuilt the way `bench:bundle` builds the `{ match }` entry (`Bun.build`, ESM, browser target, minified; gzip level 9). The last row is not a loss: it is what stays when all four parts are stubbed. Parts share code, so the rows do not add up to the total exactly, and a row can be larger or smaller than the sum of its modules in `--modules`. A stub also drops code outside the part's modules that only the part reaches (built-in kinds: 7.7 kB against 6.1 kB of modules), and keeps the bits of the part's modules that another part still calls (`P.select` bookkeeping: 12.1 kB against 12.2 kB, about 0.1 kB kept). Gzip compresses across modules and Bun's metafile gives minified bytes only, so `--modules` cannot split gzip. After the cuts of #53, `{ match }` is 28.7 kB minified, 7.6 kB gzip:
+
+| Part                                                        | Modules                                                                                      | Minified | Gzip   | Follow-up |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------ | --------- |
+| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.1 kB  | 2.9 kB | #62       |
+| Built-in `P.*` kinds, an if-chain over every kind           | `runtime/built-ins`, `primitive-built-ins`, `map-set-structures`, `record-built-ins`, `core` | 7.7 kB   | 1.8 kB | #61       |
+| `NonExhaustiveMatchError` preview                           | `errors/preview`                                                                             | 3.5 kB   | 1.1 kB | #63       |
+| `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                           | 2.3 kB   | 0.5 kB | #64       |
+| Sync builder, object, tuple and literal matching, the error | the rest                                                                                     | 2.9 kB   | 1.1 kB |           |
+
+ts-pattern's `match` is small because each `P.*` object carries its own matcher, so `match` only knows literals, objects and arrays. Each follow-up needs a product, API or dispatch-speed decision. #53 itself took only cuts without one: promise terminals reuse the sync clause loop (inside `.then` a throwing handler already rejects), the preview prints patterns from a table instead of an if-chain, and one container validator replaces six copies.
+
+`{ assertMatching }` costs about 2.2 kB gzip more than `{ isMatching }`: `runtime/mismatch` (3.7 kB minified), the error preview and `PatternMismatchError`.
+
+## Named `p*` helpers tree-shake
+
+A single named helper bundles to its own code: 130-290 B minified for most, `pCollect` about 410 B and `pMap` about 860 B for their argument checks (`bun run bench:bundle`, rows `{ pString }` and so on). `{ P }` still pulls in every helper. Two things keep it so in `src/patterns/`:
+
+- Every module-level call is marked `/* @__PURE__ */`: the `P` object's `Object.freeze` and each helper constant (`primitive('string')`, `temporal('Instant')`, `kindPattern('nan')`). Without it the bundler keeps the call, and `P` keeps every helper it references.
+- Pure calls take literal arguments only. `freezePattern({ [PATTERN_TOKEN]: 'nan' })` stays in every bundle even when marked pure: Bun cannot prove the computed key is side-effect free (rolldown, checked by hand for #52, behaves the same). Use `kindPattern(...)` or another wrapper that takes the literal.
+
+`freezePattern` is `Object.freeze` itself, typed to keep the pattern type, so bundles carry no wrapper function.
+
+Gzip and brotli budgets are exact, so a few bytes of extra code can push a compressed row over budget even when minified size drops: an added wrapper compresses worse than repeated inline literals. Check every row with `bench:bundle:check`, the `require()` row included, before choosing between equivalent forms. Two forms in `src/patterns/` exist only for those bytes: `pSet` builds one object with a ternary `mode` instead of two returns, and `P.any` points at `pWildcard` instead of its alias `pAny`. Reverting either pushes a compressed row over budget.
