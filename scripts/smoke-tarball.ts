@@ -196,8 +196,9 @@ console.log('tarball commonjs smoke ok')
   })
   // A consumer that exports ts-match results must emit declarations: each inferred type has to be
   // nameable through the package's exports, or tsc reports TS2883 / TS2527 (issue #55).
-  // Root imports, then subpath imports only: tsc must find the root exports through `exports` either way.
-  // Each fixture compiles in its own program, so the subpath one never has the root in it.
+  // Root imports, then subpath imports only: each emitted name must resolve through `exports` either way.
+  // Separate programs keep the root fixture from helping the subpath one. The subpath program still loads
+  // dist/index.d.ts (the patterns declarations import it), so the emit, not the program, proves the names resolve.
   for (const fixture of ['declaration-emit', 'declaration-emit-subpaths']) {
     copyFileSync(
       join(process.cwd(), `type-tests/public-api/${fixture}.typecheck.ts`),
