@@ -15,13 +15,13 @@ ts-match is about four times bigger for `match` alone. ADR 0004 freezes the curr
 
 ## What `match` is made of
 
-ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Gzip per part comes from stubbing that part out of a copy of `dist/` and rebuilding with the `bench:bundle` settings, because gzip compresses across modules and Bun's metafile gives minified bytes only. After the cuts of #53, `{ match }` is 28.7 kB minified, 7.6 kB gzip:
+ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Each part's size is what `{ match }` loses when that part is stubbed out of a copy of `dist/` and rebuilt with the `bench:bundle` settings. Gzip compresses across modules and Bun's metafile gives minified bytes only, so `--modules` cannot split gzip. The minified column is not the sum of the listed modules either: stubbing a part also drops the code only it reaches. After the cuts of #53, `{ match }` is 28.7 kB minified, 7.6 kB gzip:
 
 | Part                                                        | Modules                                                                                      | Minified | Gzip   | Follow-up |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------ | --------- |
-| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.2 kB  | 2.9 kB | #62       |
-| Built-in `P.*` kinds, an if-chain over every kind           | `runtime/built-ins`, `primitive-built-ins`, `map-set-structures`, `record-built-ins`, `core` | 7.6 kB   | 1.7 kB | #61       |
-| `NonExhaustiveMatchError` preview                           | `errors/preview`                                                                             | 3.6 kB   | 1.1 kB | #63       |
+| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.1 kB  | 2.9 kB | #62       |
+| Built-in `P.*` kinds, an if-chain over every kind           | `runtime/built-ins`, `primitive-built-ins`, `map-set-structures`, `record-built-ins`, `core` | 7.7 kB   | 1.8 kB | #61       |
+| `NonExhaustiveMatchError` preview                           | `errors/preview`                                                                             | 3.5 kB   | 1.1 kB | #63       |
 | `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                           | 2.3 kB   | 0.5 kB | #64       |
 | Sync builder, object, tuple and literal matching, the error | the rest                                                                                     | 2.9 kB   | 1.1 kB |           |
 
