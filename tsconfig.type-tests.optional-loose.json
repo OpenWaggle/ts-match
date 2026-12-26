@@ -1,0 +1,10 @@
+{
+  // The type tests run with exactOptionalPropertyTypes on (tsconfig.json). Optional-property narrowing
+  // (issue #50) differs for consumers who leave it off, so its type test also runs without it.
+  "extends": "./tsconfig.type-tests.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": false
+  },
+  "include": [],
+  "files": ["type-tests/integration/optional-property-narrowing.typecheck.ts"]
+}
