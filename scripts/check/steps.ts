@@ -113,8 +113,8 @@ const STATIC_STEPS: readonly CheckStep[] = [
   },
   {
     id: 'type-tests',
-    summary: 'type-level tests (tsconfig.type-tests.json)',
-    commands: [tsc('tsconfig.type-tests.json')],
+    summary: 'type-level tests (tsconfig.type-tests.json, tsconfig.type-tests.optional-loose.json)',
+    commands: [tsc('tsconfig.type-tests.json'), tsc('tsconfig.type-tests.optional-loose.json')],
     inputs: TYPESCRIPT_INPUTS,
     findings: 'tsc',
     hint: 'bun run test:type',

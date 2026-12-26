@@ -101,7 +101,7 @@
     "test": "vitest run",
     "test:editor-dx": "vitest run src/**/__tests__/*editor-dx.test.ts",
     "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
-    "test:type": "tsc -p tsconfig.type-tests.json --noEmit",
+    "test:type": "tsc -p tsconfig.type-tests.json --noEmit && tsc -p tsconfig.type-tests.optional-loose.json --noEmit",
     "test:diagnostics": "bun scripts/check-diagnostics.ts",
     "test:temporal-real": "vitest run tests/integration/temporal-real.test.mjs",
     "test:temporal-browser": "bun run build && node scripts/check-browser-temporal.mjs",

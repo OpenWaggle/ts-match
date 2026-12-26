@@ -15,7 +15,7 @@ Every `P.*` helper has a matching tree-shakable named `p*` export from `@openwag
 - **Collections:** `P.array(pattern)`, `P.nonEmptyArray(pattern)`, `P.tuple([...])`, `P.rest(pattern)`, `P.record(key, value)`, `P.nonEmptyRecord(key, value)`, `P.map(key, value)` / `P.map([k, v], ...)`, `P.set(value)` / `P.set(v1, v2, ...)`
 - **Captures:** `P.select()`, `P.select(name)`, `P.select(name, pattern)`, `P.collect(name, pattern)`
 
-Literal equality uses `Object.is`. Plain objects match structurally (extra keys allowed unless wrapped in `P.exact(...)`). Bare arrays match as fixed-length tuples unless `P.rest(...)` is the final element.
+Literal equality uses `Object.is`. Plain objects match structurally (extra keys allowed unless wrapped in `P.exact(...)`). A key whose pattern is not `P.optional(...)` must be present, so `{ geo: { lat: P.number } }` narrows `geo?: Geo` to `geo: Geo` in the handler. Bare arrays match as fixed-length tuples unless `P.rest(...)` is the final element.
 
 ## `P.intersection(...)`
 
