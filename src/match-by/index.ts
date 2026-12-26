@@ -15,7 +15,13 @@ import { SyncMatchByBuilderImpl } from './sync.js'
 import type { SyncMatchByHandlerBuilder } from './handler-builder.js'
 import type { PromiseMatchByBuilder } from './promise-builder.js'
 import type { SyncMatchByBuilder } from './sync-builder.js'
-import type { MatchByPath, MatchByPathArgument, MatchPromiseResult, PropertyPath } from '../types/index.js'
+import type {
+  MatchByPath,
+  MatchByPathArgument,
+  MatchPromiseResult,
+  PropertyPath,
+  UnsetReturnType,
+} from '../types/index.js'
 
 /**
  * Curried path selector returned by `matchBy.handler<TValue>()`.
@@ -91,7 +97,7 @@ const matchByValue = Object.assign(matchBySync, {
 
 export { matchByValue as matchBy }
 export type MatchByFunction = typeof matchByValue
-export type { MatchByPath, MatchPromiseResult }
+export type { MatchByPath, MatchPromiseResult, UnsetReturnType }
 export type { MatchByBuilder } from './types.js'
 export type { PromiseMatchByBuilder } from './promise-builder.js'
 export type { SyncMatchByBuilder } from './sync-builder.js'

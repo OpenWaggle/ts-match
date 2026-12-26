@@ -12,7 +12,7 @@ import { createPromiseMatchBuilder, createSyncMatchBuilder, createSyncMatchHandl
 import type { SyncMatchHandlerBuilder } from './handler-builder.js'
 import type { PromiseMatchBuilder } from './promise-builder.js'
 import type { SyncMatchBuilder } from './sync-builder.js'
-import type { MatchPromiseResult, MatchedValue } from '../types/index.js'
+import type { MatchPromiseResult, MatchedValue, UnsetReturnType } from '../types/index.js'
 
 /**
  * Callable entry point for structural pattern matching.
@@ -88,4 +88,4 @@ export const match: MatchFunction = Object.assign(
 export type { PromiseMatchBuilder } from './promise-builder.js'
 export type { SyncMatchBuilder } from './sync-builder.js'
 export type { SyncMatchHandlerBuilder } from './handler-builder.js'
-export type { MatchedValue, MatchPromiseResult }
+export type { MatchedValue, MatchPromiseResult, UnsetReturnType }
