@@ -33,7 +33,9 @@ const PERCENT = 100
 /** Prints the modules of one ts-match bundle (`--modules '{ match }'`) with their minified bytes and share. */
 function printModules(measurements: readonly BundleMeasurement[], id: string): readonly string[] {
   const measurement = measurements.find((m) => m.library === 'ts-match' && m.id === id)
-  if (measurement === undefined) return [`--modules: no ts-match bundle "${id}"`]
+  if (measurement === undefined) {
+    return [`--modules: no ts-match bundle "${id}"; pass an id from the bundle column above, for example '{ match }'`]
+  }
   console.log(`\nmodules of ${id} (minified bytes; gzip and brotli compress across modules, so they are not split)`)
   for (const { path, bytes } of measurement.modules) {
     const share = ((bytes / measurement.sizes.minified) * PERCENT).toFixed(1)
