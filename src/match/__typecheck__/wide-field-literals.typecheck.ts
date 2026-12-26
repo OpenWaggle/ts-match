@@ -247,11 +247,11 @@ const _taggedObjectByLength = match(taggedObject)
   .with({ kind: 'tagged', tags: [P.string] }, () => 'one')
   .with({ kind: 'plain' }, () => 'plain')
   .otherwise(() => 'many')
+type _taggedObjectByLength = Expect<Equal<typeof _taggedObjectByLength, 'none' | 'one' | 'plain' | 'many'>>
+
 const _taggedObjectArrayAfterEmpty = match(taggedObject)
   .with({ kind: 'tagged', tags: [] }, () => 'none')
   .with({ kind: 'tagged', tags: P.array(P.string) }, () => 'some')
   .with({ kind: 'plain' }, () => 'plain')
   .exhaustive()
 type _taggedObjectArrayAfterEmpty = Expect<Equal<typeof _taggedObjectArrayAfterEmpty, 'none' | 'some' | 'plain'>>
-
-type _taggedObjectByLength = Expect<Equal<typeof _taggedObjectByLength, 'none' | 'one' | 'plain' | 'many'>>
