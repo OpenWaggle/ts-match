@@ -28,7 +28,7 @@ import type { PatternListArgument } from './arguments.js'
  * ```ts
  * match(value).with(P.union('draft', 'queued'), () => 'pending').otherwise(() => 'done')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#pattern-helpers
  */
 export function pUnion<const TPattern extends Primitive>(
@@ -58,7 +58,7 @@ export function pUnion(...patterns: readonly [unknown, ...unknown[]]): UnionPatt
  * const isActive = { active: true }
  * match(value).with(P.intersection(hasId, isActive), (item) => item.id).otherwise(() => null)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pIntersection<const TPatterns extends readonly [unknown, ...unknown[]]>(
   ...patterns: PatternListArgument<TPatterns>
@@ -83,7 +83,7 @@ export function pIntersection(
  * ```ts
  * match(status).with(P.exclude('archived'), () => 'active').otherwise(() => 'archived')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#pattern-helpers
  */
 export function pExclude<const TPattern>(
@@ -105,7 +105,7 @@ export function pExclude<const TPattern>(
  * ```ts
  * match(value).with({ name: P.optional(P.string) }, (user) => user.name).otherwise(() => undefined)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#object-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#objects
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#object-semantics
  */
 export function pOptional<const TPattern>(
@@ -127,7 +127,7 @@ export function pOptional<const TPattern>(
  * ```ts
  * match(value).with(P.array(P.string), (items) => items.join(',')).otherwise(() => '')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#tuple-and-array-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#tuples-and-arrays
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#arraytuple-semantics
  */
 export function pArray<const TPattern>(
@@ -148,7 +148,7 @@ export function pArray<const TPattern>(
  * ```ts
  * match(value).with(P.nonEmptyArray(P.number), ([first]) => first).otherwise(() => 0)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#tuple-and-array-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#tuples-and-arrays
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#arraytuple-semantics
  */
 export function pNonEmptyArray<const TPattern>(

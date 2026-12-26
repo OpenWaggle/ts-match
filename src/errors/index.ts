@@ -17,7 +17,7 @@ export { preview }
  * property path, object key, or discriminant tag failed. Consumers can read the
  * copied fields on `NonExhaustiveMatchError` instead of parsing the message.
  *
- * @see https://github.com/OpenWaggle/ts-match#error-classes
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#matchby-semantics
  */
 export interface MatchErrorMetadata {
@@ -74,8 +74,8 @@ function hasErrorBrand(value: unknown, brand: symbol) {
  *   if (error instanceof NonExhaustiveMatchError) console.error(error.valuePreview)
  * }
  * ```
- * @see https://github.com/OpenWaggle/ts-match#nonexhaustivematcherror
- * @see https://github.com/OpenWaggle/ts-match#missing-exhaustive-cases
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#nonexhaustivematcherror
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/diagnostics.md#missing-exhaustive-cases
  */
 export class NonExhaustiveMatchError extends Error {
   readonly valuePreview: string
@@ -129,8 +129,8 @@ export class NonExhaustiveMatchError extends Error {
  * ```ts
  * assertMatching({ type: 'ready' }, value)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#patternmismatcherror
- * @see https://github.com/OpenWaggle/ts-match#assertmatching
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#read-a-patternmismatcherror
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#throw-on-mismatch-assertmatching
  */
 export class PatternMismatchError extends Error {
   readonly valuePreview: string

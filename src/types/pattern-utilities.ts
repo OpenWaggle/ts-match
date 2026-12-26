@@ -34,7 +34,7 @@ export type ArrayPatternSuggestion<TValue> = TValue extends readonly (infer TIte
  * overloads still accept helpers through the normal validation fallback.
  *
  * @typeParam TValue - Value type currently remaining in a match chain.
- * @see https://github.com/OpenWaggle/ts-match#withpattern-handler
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#match-a-value
  */
 export type MatchPatternSuggestion<TValue> =
   IsUnsafe<TValue> extends true
@@ -49,7 +49,7 @@ export type MatchPatternSuggestion<TValue> =
  *
  * @typeParam TTags - Tags covered by the grouped handler.
  * @typeParam THandler - Handler invoked when one of the grouped tags matches.
- * @see https://github.com/OpenWaggle/ts-match#group
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md#group-tags-in-a-callback
  */
 export interface GroupEntry<TTags extends readonly Discriminant[], THandler> {
   readonly [GROUP_TOKEN]: true

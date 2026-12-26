@@ -39,7 +39,7 @@ Focused subpaths: `@openwaggle/ts-match/match`, `/match-by`, `/patterns`, `/asse
 
 ## Hard rules for agents
 
-- Import only public APIs listed here or in `README.md`; never invent helpers or use internal paths.
+- Import only public APIs listed here or in `node_modules/@openwaggle/ts-match/docs/reference/api.md`; never invent helpers or use internal paths.
 - Always finalize every `match` / `matchBy` / `.handler` chain with a terminal (`.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, or `.safeOtherwise(...)`).
 - Prefer chained `matchBy(value, 'type').with(...).exhaustive()` for closed discriminated unions.
 - Use `matchBy.handler<T>()(path)` or `match.handler<T>()` in hot loops, reducers, and `.map(...)` callbacks—never inline `.cases({...})` inside a loop or manually annotate `Extract<...>` handlers.

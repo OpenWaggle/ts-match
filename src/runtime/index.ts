@@ -33,7 +33,7 @@ export function matchesPattern(
  * @param value - Candidate runtime value.
  * @param pattern - Pattern structure to evaluate.
  * @returns `true` when the value matches the pattern.
- * @see https://github.com/OpenWaggle/ts-match#ismatching
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#check-without-throwing-ismatching
  */
 export function matchesPatternWithSelectionValidation(value: unknown, pattern: unknown): boolean {
   if (!hasAnyCapture(pattern)) return matchesPattern(value, pattern)
@@ -67,7 +67,7 @@ export function createPatternMatcher(pattern: unknown) {
  * `payload` is either the original value, an anonymous selection payload, a named
  * selection object, or `undefined` when no pattern matched.
  *
- * @see https://github.com/OpenWaggle/ts-match#handler-parameters-are-narrowed
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#what-typescript-infers
  */
 export interface MatchAttempt {
   readonly matched: boolean
@@ -102,7 +102,7 @@ export function attemptSingleMatch(value: unknown, pattern: unknown): MatchAttem
  * @param value - Candidate runtime value from a match chain.
  * @param patterns - Ordered pattern alternatives from one branch.
  * @returns Match status and handler payload for the first successful pattern.
- * @see https://github.com/OpenWaggle/ts-match#withpattern-handler
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#match-a-value
  */
 export function attemptMatch(value: unknown, patterns: readonly unknown[]): MatchAttempt {
   for (let index = 0; index < patterns.length; index += 1) {

@@ -51,7 +51,7 @@ import type {
  * Resolves maybe-promise inputs internally, infers paths and tags from
  * `Awaited<TInput>`, and normalizes terminal outputs to promises.
  *
- * @see https://github.com/OpenWaggle/ts-match#matchbypromise
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/promises.md#dispatch-on-a-promised-discriminant
  */
 export interface PromiseMatchByBuilder<
   TInput,

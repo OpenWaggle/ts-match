@@ -12,7 +12,7 @@ import type { PathValue, TagFullyCovers, TagOverlaps } from './match-by-paths.js
  * @typeParam TValue - Remaining value union.
  * @typeParam TPath - Selected path.
  * @typeParam TTag - Tags handled by the branch.
- * @see https://github.com/OpenWaggle/ts-match#matchby
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md
  */
 export type RemainingByPath<TValue, TPath extends PropertyPath, TTag> = TValue extends unknown
   ? TagFullyCovers<PathValue<TValue, TPath>, TTag> extends true
@@ -41,7 +41,7 @@ export type RemainingByPath<TValue, TPath extends PropertyPath, TTag> = TValue e
  * @typeParam TPath - Selected path.
  * @typeParam TPathValue - The member's current value at `TPath`.
  * @typeParam TLeft - Tags of the member that are still unhandled.
- * @see https://github.com/OpenWaggle/ts-match#matchby
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md
  */
 export type NarrowRemainingByPath<TValue, TPath extends PropertyPath, TPathValue, TLeft> = [TPathValue] extends [TLeft]
   ? TValue

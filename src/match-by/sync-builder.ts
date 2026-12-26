@@ -49,7 +49,7 @@ import type {
  * Dispatch tags with `.with(...)`, `.when(...)`, `.partial(...)`, or exhaustive
  * `.cases(...)`. Finish chained matchers with `.exhaustive()` or `.otherwise(...)`.
  *
- * @see https://github.com/OpenWaggle/ts-match#matchby
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md
  */
 export interface SyncMatchByBuilder<
   TValue,
