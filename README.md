@@ -1546,6 +1546,7 @@ These are mainly for library authors and advanced integrations:
 - `CollectPattern`
 - `DatePattern`
 - `Discriminant`
+- `EntryMapPattern`
 - `ErrorPattern`
 - `ExactPattern`
 - `ExcludePattern`
@@ -1553,7 +1554,9 @@ These are mainly for library authors and advanced integrations:
 - `FinitePattern`
 - `GroupedCaseEntry`
 - `GroupEntry`
+- `GuardedValue`
 - `GuardPattern`
+- `HomogeneousMapPattern`
 - `InferPattern`
 - `InstanceOfPattern`
 - `IntegerPattern`
@@ -1594,6 +1597,7 @@ These are mainly for library authors and advanced integrations:
 - `TruthyPattern`
 - `TuplePattern`
 - `UnionPattern`
+- `UnsetReturnType`
 - `WildcardPattern`
 
 Advanced type helpers are useful when you are building wrappers around ts-match:
@@ -1612,6 +1616,8 @@ async function load() {
   return result
 }
 ```
+
+Every type that an inferred ts-match type names is exported, so a library compiled with `declaration: true` can export a guard, a pattern or an unfinished builder without a type annotation. `GuardedValue<TValue, TPattern>` is the type `isMatching` and `assertMatching` narrow to. `UnsetReturnType` is the default last type argument of a builder before `.returnType<T>()`; it exists only so declarations can name that builder.
 
 Builder types (`SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`) are mainly for libraries that accept a partially built matcher and return it. Application code should normally rely on inference from `match(...)`, `match.promise(...)`, `match.handler<T>()`, `matchBy(...)`, `matchBy.promise(...)`, and `matchBy.handler<T>()(path)`.
 
