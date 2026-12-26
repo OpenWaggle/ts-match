@@ -172,7 +172,7 @@ export type TagFullyCovers<TPathValue, TTag> = [TPathValue] extends [TTag] ? tru
  */
 export type RefinedPathKey<TValue, TKey extends keyof TValue, TTag, TRefined> = undefined extends TTag
   ? { [K in keyof Pick<TValue, TKey>]: TRefined }
-  : { [K in TKey]: TRefined }
+  : { [K in keyof Pick<TValue, TKey>]-?: TRefined }
 
 /**
  * Narrows a path's value by its tag like `LiteralMatch`, except that an

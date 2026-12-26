@@ -86,12 +86,12 @@ const _matchSelect = match(place)
   .otherwise(() => 0)
 type _matchSelectReturn = Expect<Equal<typeof _matchSelect, number>>
 
-type Tracked = { id: string; geo?: { kind: 'gps' | 'ip'; lat: number } }
+type Tracked = { id: string; readonly geo?: { readonly kind: 'gps' | 'ip'; lat: number } }
 declare const tracked: Tracked
 
 const _matchByDotPath = matchBy(tracked, 'geo.kind')
   .with('gps', (value) => {
-    type _value = Expect<Equal<typeof value, { id: string; geo: { lat: number; kind: 'gps' } }>>
+    type _value = Expect<Equal<typeof value, { id: string; readonly geo: { lat: number; readonly kind: 'gps' } }>>
     return value.geo.lat
   })
   .otherwise(() => 0)
@@ -99,7 +99,7 @@ type _matchByDotPathReturn = Expect<Equal<typeof _matchByDotPath, number>>
 
 const _matchByTuplePath = matchBy(tracked, ['geo', 'kind'])
   .with('ip', (value) => {
-    type _value = Expect<Equal<typeof value, { id: string; geo: { lat: number; kind: 'ip' } }>>
+    type _value = Expect<Equal<typeof value, { id: string; readonly geo: { lat: number; readonly kind: 'ip' } }>>
     return value.geo.lat
   })
   .otherwise(() => 0)
