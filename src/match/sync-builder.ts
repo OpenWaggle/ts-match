@@ -1,7 +1,7 @@
 import type {
   BuiltInPattern,
   ExpectedBranchReturn,
-  HandlerInput,
+  HandlerParameter,
   MatchPatternArgument,
   MatchPatternSuggestion,
   NextBranchOutput,
@@ -12,8 +12,6 @@ import type {
   TerminalBranchOutput,
   UnsetReturnType,
 } from '../types/index.js'
-
-type NoInferValue<T> = [T][T extends unknown ? 0 : never]
 
 type MatchPatternArgs<TValue, TPatterns extends readonly unknown[]> = {
   readonly [K in keyof TPatterns]: TPatterns[K] & MatchPatternArgument<TValue, TPatterns[K]>
@@ -59,7 +57,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
    */
   with<const TPattern extends MatchPatternSuggestion<TRemaining>, const TResult = never>(
     pattern: TPattern & SuggestedPattern<TPattern>,
-    handler: (value: HandlerInput<TRemaining, NoInferValue<TPattern>>) => ExpectedBranchReturn<TExpected, TResult>,
+    handler: (value: HandlerParameter<TRemaining, TPattern>) => ExpectedBranchReturn<TExpected, TResult>,
   ): SyncMatchBuilder<
     TValue,
     RemainingAfterPattern<TRemaining, TPattern>,
@@ -74,7 +72,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
    */
   with<const TPattern, const TResult = never>(
     pattern: TPattern & MatchPatternArgument<TRemaining, TPattern>,
-    handler: (value: HandlerInput<TRemaining, NoInferValue<TPattern>>) => ExpectedBranchReturn<TExpected, TResult>,
+    handler: (value: HandlerParameter<TRemaining, TPattern>) => ExpectedBranchReturn<TExpected, TResult>,
   ): SyncMatchBuilder<
     TValue,
     RemainingAfterPattern<TRemaining, TPattern>,
@@ -97,9 +95,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   >(
     ...args: [
       ...patterns: SuggestedPatternArgs<TPatterns>,
-      handler: (
-        value: HandlerInput<TRemaining, NoInferValue<TPatterns[number]>>,
-      ) => ExpectedBranchReturn<TExpected, TResult>,
+      handler: (value: HandlerParameter<TRemaining, TPatterns[number]>) => ExpectedBranchReturn<TExpected, TResult>,
     ]
   ): SyncMatchBuilder<
     TValue,
@@ -116,9 +112,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   with<const TPatterns extends readonly [unknown, unknown, ...unknown[]], const TResult = never>(
     ...args: [
       ...patterns: MatchPatternArgs<TRemaining, TPatterns>,
-      handler: (
-        value: HandlerInput<TRemaining, NoInferValue<TPatterns[number]>>,
-      ) => ExpectedBranchReturn<TExpected, TResult>,
+      handler: (value: HandlerParameter<TRemaining, TPatterns[number]>) => ExpectedBranchReturn<TExpected, TResult>,
     ]
   ): SyncMatchBuilder<
     TValue,

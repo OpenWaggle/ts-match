@@ -2,7 +2,7 @@ import type {
   AwaitedReturn,
   BuiltInPattern,
   ExpectedPromiseBranchReturn,
-  HandlerInput,
+  HandlerParameter,
   MatchPatternArgument,
   MatchPatternSuggestion,
   MatchPromiseResult,
@@ -14,8 +14,6 @@ import type {
   TerminalBranchOutput,
   UnsetReturnType,
 } from '../types/index.js'
-
-type NoInferValue<T> = [T][T extends unknown ? 0 : never]
 
 type MatchPatternArgs<TValue, TPatterns extends readonly unknown[]> = {
   readonly [K in keyof TPatterns]: TPatterns[K] & MatchPatternArgument<TValue, TPatterns[K]>
@@ -59,9 +57,7 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
   /** Adds one structural pattern branch to a promise-aware matcher. */
   with<const TPattern extends MatchPatternSuggestion<TRemaining>, const TResult = never>(
     pattern: TPattern & SuggestedPattern<TPattern>,
-    handler: (
-      value: HandlerInput<TRemaining, NoInferValue<TPattern>>,
-    ) => ExpectedPromiseBranchReturn<TExpected, TResult>,
+    handler: (value: HandlerParameter<TRemaining, TPattern>) => ExpectedPromiseBranchReturn<TExpected, TResult>,
   ): PromiseMatchBuilder<
     TInput,
     RemainingAfterPattern<TRemaining, TPattern>,
@@ -72,9 +68,7 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
   /** Adds one validated structural pattern branch, including `P.*` helper patterns. */
   with<const TPattern, const TResult = never>(
     pattern: TPattern & MatchPatternArgument<TRemaining, TPattern>,
-    handler: (
-      value: HandlerInput<TRemaining, NoInferValue<TPattern>>,
-    ) => ExpectedPromiseBranchReturn<TExpected, TResult>,
+    handler: (value: HandlerParameter<TRemaining, TPattern>) => ExpectedPromiseBranchReturn<TExpected, TResult>,
   ): PromiseMatchBuilder<
     TInput,
     RemainingAfterPattern<TRemaining, TPattern>,
@@ -94,7 +88,7 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
     ...args: [
       ...patterns: SuggestedPatternArgs<TPatterns>,
       handler: (
-        value: HandlerInput<TRemaining, NoInferValue<TPatterns[number]>>,
+        value: HandlerParameter<TRemaining, TPatterns[number]>,
       ) => ExpectedPromiseBranchReturn<TExpected, TResult>,
     ]
   ): PromiseMatchBuilder<
@@ -109,7 +103,7 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
     ...args: [
       ...patterns: MatchPatternArgs<TRemaining, TPatterns>,
       handler: (
-        value: HandlerInput<TRemaining, NoInferValue<TPatterns[number]>>,
+        value: HandlerParameter<TRemaining, TPatterns[number]>,
       ) => ExpectedPromiseBranchReturn<TExpected, TResult>,
     ]
   ): PromiseMatchBuilder<
