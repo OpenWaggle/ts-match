@@ -197,6 +197,26 @@ const _tagsFixed = match(tags)
   .exhaustive()
 type _tagsFixed = Expect<Equal<typeof _tagsFixed, string>>
 
+// Fixed-length patterns still apply after the empty tuple.
+const _tagsByLength = match(tags)
+  .with([], () => 'none')
+  .with([P.string], ([only]) => only)
+  .with([P.string, P.rest(P.string)], ([first]) => first)
+  .exhaustive()
+type _tagsByLength = Expect<Equal<typeof _tagsByLength, string>>
+
+const _tagsWithFallback = match(tags)
+  .with([], () => 0)
+  .with([P.string], () => 1)
+  .otherwise(() => 2)
+type _tagsWithFallback = Expect<Equal<typeof _tagsWithFallback, 0 | 1 | 2>>
+
+// @ts-expect-error not exhaustive: the empty tuple must come before the head with P.rest(...)
+match(tags)
+  .with([P.string, P.rest(P.string)], () => 'some')
+  .with([], () => 'none')
+  .exhaustive()
+
 // The same holds for an array field of an object member.
 type Tagged = { kind: 'tagged'; tags: string[] } | { kind: 'plain' }
 declare const taggedObject: Tagged
@@ -213,3 +233,10 @@ const _taggedObjectFixed = match(taggedObject)
   .with({ kind: 'tagged' }, () => 'tagged')
   .exhaustive()
 type _taggedObjectFixed = Expect<Equal<typeof _taggedObjectFixed, 'x' | 'plain' | 'tagged'>>
+
+const _taggedObjectByLength = match(taggedObject)
+  .with({ kind: 'tagged', tags: [] }, () => 'none')
+  .with({ kind: 'tagged', tags: [P.string] }, () => 'one')
+  .with({ kind: 'plain' }, () => 'plain')
+  .otherwise(() => 'many')
+type _taggedObjectByLength = Expect<Equal<typeof _taggedObjectByLength, 'none' | 'one' | 'plain' | 'many'>>
