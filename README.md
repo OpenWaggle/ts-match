@@ -958,6 +958,8 @@ Object semantics:
 
 Bare arrays are exact tuple patterns. `P.array(...)` is variable-length.
 
+For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A variable-length array is covered by `[]` together with `[P.string, P.rest(P.string)]`, or by `P.array(P.string)`.
+
 ```ts
 const total = match(values)
   .with([], () => 0)
@@ -1423,22 +1425,22 @@ Type instantiations per consumer scenario (`benchmarks/types/`), compiled one at
 
 | Scenario                                  | ts-match TS 7               | ts-pattern TS 7           | ts-match TS 6               | ts-pattern TS 6           |
 | ----------------------------------------- | --------------------------- | ------------------------- | --------------------------- | ------------------------- |
-| Import only (checks the declarations)     | 127,709                     | 68,926                    | 97,038                      | 64,002                    |
-| `match` exhaustive, 5 variants            | 185,850                     | 83,206                    | 155,027                     | 77,950                    |
-| `match` exhaustive, 25 variants           | 1,137,180                   | 198,755                   | 4,001,899                   | 193,503                   |
-| `match` exhaustive, 100 variants          | 13,285,184                  | 1,771,280                 | 16,974,993 (TS2589)         | 1,766,028                 |
-| `match` non-exhaustive error, 25 variants | 1,131,590 (error by design) | 207,602 (error by design) | 3,996,257 (error by design) | 202,234 (error by design) |
-| `matchBy` `.cases`, 25 tags               | 169,000                     | —                         | 138,171                     | —                         |
-| `matchBy` nested path                     | 143,639                     | 110,811                   | 112,715                     | 105,555                   |
-| Deep object patterns                      | 277,248                     | 92,610                    | 244,910                     | 86,964                    |
-| Tuple, rest and array patterns            | 171,770                     | 89,243                    | 141,387                     | 82,188                    |
-| Named and anonymous `P.select`            | 191,191                     | 92,487                    | 159,628                     | 86,772                    |
-| `P.collect` in arrays and maps            | 170,823                     | —                         | 138,478                     | —                         |
-| `P.union` and `P.intersection` chains     | 205,758                     | 98,215                    | 174,212                     | 92,080                    |
-| `match.promise` and `matchBy.promise`     | 194,974                     | —                         | 163,373                     | —                         |
-| `match.handler` and `matchBy.handler`     | 188,832                     | —                         | 157,412                     | —                         |
-| `isMatching` on records and objects       | 130,891                     | 70,767                    | 99,921                      | 64,760                    |
-| `assertMatching` on a record config       | 132,162                     | —                         | 101,181                     | —                         |
+| Import only (checks the declarations)     | 127,341                     | 68,926                    | 97,292                      | 64,002                    |
+| `match` exhaustive, 5 variants            | 186,079                     | 83,206                    | 155,256                     | 77,950                    |
+| `match` exhaustive, 25 variants           | 1,137,972                   | 198,755                   | 4,002,549                   | 193,503                   |
+| `match` exhaustive, 100 variants          | 13,285,976                  | 1,771,280                 | 16,975,247 (TS2589)         | 1,766,028                 |
+| `match` non-exhaustive error, 25 variants | 1,132,382 (error by design) | 207,602 (error by design) | 3,996,907 (error by design) | 202,234 (error by design) |
+| `matchBy` `.cases`, 25 tags               | 168,766                     | —                         | 138,425                     | —                         |
+| `matchBy` nested path                     | 143,386                     | 110,811                   | 112,969                     | 105,555                   |
+| Deep object patterns                      | 287,172                     | 92,610                    | 255,171                     | 86,964                    |
+| Tuple, rest and array patterns            | 174,821                     | 89,243                    | 144,716                     | 82,188                    |
+| Named and anonymous `P.select`            | 191,430                     | 92,487                    | 159,857                     | 86,772                    |
+| `P.collect` in arrays and maps            | 170,908                     | —                         | 138,714                     | —                         |
+| `P.union` and `P.intersection` chains     | 206,039                     | 98,215                    | 174,478                     | 92,080                    |
+| `match.promise` and `matchBy.promise`     | 195,449                     | —                         | 163,602                     | —                         |
+| `match.handler` and `matchBy.handler`     | 189,418                     | —                         | 157,641                     | —                         |
+| `isMatching` on records and objects       | 130,750                     | 70,767                    | 100,175                     | 64,760                    |
+| `assertMatching` on a record config       | 132,038                     | —                         | 101,435                     | —                         |
 
 <!-- benchmarks:types:end -->
 
