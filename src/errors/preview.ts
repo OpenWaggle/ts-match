@@ -34,11 +34,11 @@ function formatKey(key: PropertyKey) {
   return typeof key === 'symbol' ? String(key) : JSON.stringify(key)
 }
 
-/** `P.*` helper names that differ from the pattern kind. */
-const HELPER_NAMES: Partial<Record<BuiltInPattern[typeof PATTERN_TOKEN], string>> = {
-  wildcard: '_',
-  'non-empty-array': 'nonEmptyArray',
-  'non-empty-record': 'nonEmptyRecord',
+/** The `P.*` helper name for a pattern kind; most kinds are their helper's name. */
+function helperName(kind: BuiltInPattern[typeof PATTERN_TOKEN]) {
+  if (kind === 'wildcard') return '_'
+  if (kind === 'non-empty-array') return 'nonEmptyArray'
+  return kind === 'non-empty-record' ? 'nonEmptyRecord' : kind
 }
 
 /** Formats the arguments of a `P.*` helper call, or `undefined` for helpers written without a call. */
@@ -69,7 +69,7 @@ function formatPattern(pattern: BuiltInPattern, nested: NestedFormatter): string
   if (kind === 'temporal') return pattern.temporal === 'any' ? 'P.temporal' : `P.temporal${pattern.temporal}`
   if (kind === 'when') return `P.when(${pattern.predicate.name || '[Function]'})`
   if (kind === 'instance-of') return `P.instanceOf(${pattern.constructor.name || 'Function'})`
-  const name = `P.${HELPER_NAMES[kind] ?? kind}`
+  const name = `P.${helperName(kind)}`
   const args = formatPatternArguments(pattern, nested)
   return args === undefined ? name : `${name}(${args})`
 }

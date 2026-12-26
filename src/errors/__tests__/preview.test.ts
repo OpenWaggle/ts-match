@@ -28,8 +28,9 @@ describe('preview and mismatch diagnostics', () => {
   })
 
   it('names a pattern kind it does not know by the kind, for a pattern from another ts-match version', () => {
-    const future = { [Symbol.for('@openwaggle/ts-match.pattern')]: 'future-kind' }
-    expect(preview(future)).toBe('P.future-kind')
+    const token = Symbol.for('@openwaggle/ts-match.pattern')
+    expect(preview({ [token]: 'future-kind' })).toBe('P.future-kind')
+    expect(preview({ [token]: 'constructor' })).toBe('P.constructor')
   })
 
   it('formats Map, Set, Date, RegExp, Error, special numbers, undefined, and shared vs circular references', () => {
