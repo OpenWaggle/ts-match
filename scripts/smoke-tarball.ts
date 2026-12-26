@@ -220,6 +220,20 @@ console.log('tarball commonjs smoke ok')
       throw new Error(`tarball declaration emit did not name GuardedValue in ${fixture}.d.mts`)
     }
   }
+  // The emitted declarations must load in another program: each `import("...")` and `typeof` they print resolves.
+  writeFileSync(
+    join(scriptDirectory, 'tsconfig.emitted-declarations.json'),
+    `{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "skipLibCheck": false },
+  "include": ["declarations/*.d.mts"]
+}
+`,
+  )
+  execFileSync('node', ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.emitted-declarations.json'], {
+    cwd: scriptDirectory,
+    stdio: 'inherit',
+  })
   console.log('tarball declaration emit smoke ok')
   execFileSync('npm', ['exec', '--no', '--', 'tsx', 'script.ts'], { cwd: scriptDirectory, stdio: 'inherit' })
   const skillPathOutput = execFileSync('npm', ['exec', '--no', '--', 'ts-match', 'skill', 'path'], {
