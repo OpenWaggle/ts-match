@@ -94,7 +94,7 @@ Reference:
 - [Examples](docs/reference/examples.md): 17 files that compile and run in CI.
 - [Benchmarks](docs/benchmarks.md): type cost, bundle size and runtime, next to ts-pattern.
 
-## Agent skill and ESLint plugin
+## Agent skill
 
 The package ships an agent skill matched to its version, [`skills/ts-match/SKILL.md`](skills/ts-match/SKILL.md). Install it with the Agent Skills CLI, which works with Claude Code, Codex, Cursor, Antigravity and OpenCode:
 
@@ -110,13 +110,22 @@ pnpm exec ts-match skill install
 
 `--target claude` installs into `.claude/skills/ts-match/` instead (`cursor` and `all` work too), `--symlink` links rather than copies, and `pnpm exec ts-match skill print` prints the skill.
 
-The optional ESLint v9+ flat-config rules need no type information and add no dependencies ([ESLint guide](docs/guides/eslint-rules.md)):
+## ESLint rules
+
+`@openwaggle/ts-match/eslint` adds optional ESLint v9+ flat-config rules. They need no type information and add no dependencies:
 
 ```js
 import tsMatch from '@openwaggle/ts-match/eslint'
 
 export default [tsMatch.configs.recommended]
 ```
+
+The [ESLint guide](docs/guides/eslint-rules.md) explains the `recommended` and `strict` presets and each rule:
+
+- [`require-terminal`](docs/guides/eslint-rules.md#require-terminal): a `match` or `matchBy` chain must end with a terminal.
+- [`no-inline-cases-in-loop`](docs/guides/eslint-rules.md#no-inline-cases-in-loop): no inline `.cases({...})` maps rebuilt in loops.
+- [`prefer-match-by`](docs/guides/eslint-rules.md#prefer-match-by): use `matchBy` when every branch tests one key.
+- [`no-switch`](docs/guides/eslint-rules.md#no-switch): no `switch` statements; an error in `strict`, off in `recommended`.
 
 ## Package
 

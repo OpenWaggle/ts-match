@@ -177,7 +177,7 @@ export const requireTerminalRule: TsMatchRuleModule = {
     type: 'problem',
     docs: {
       description: 'Require match and matchBy chains to end with a terminal method.',
-      url: 'https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/eslint-rules.md#require-terminal',
+      url: 'https://github.com/OpenWaggle/ts-match#eslint-rules',
     },
     schema: [],
     messages: {

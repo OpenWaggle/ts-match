@@ -6,7 +6,7 @@ export const noSwitchRule: TsMatchRuleModule = {
     type: 'suggestion',
     docs: {
       description: 'Disallow switch statements in favor of exhaustive matchBy(...) or match(...) expressions.',
-      url: 'https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/eslint-rules.md#no-switch',
+      url: 'https://github.com/OpenWaggle/ts-match#eslint-rules',
     },
     schema: [],
     messages: {
