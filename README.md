@@ -958,7 +958,7 @@ Object semantics:
 
 Bare arrays are exact tuple patterns. `P.array(...)` is variable-length.
 
-For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A variable-length array is covered by `[]` together with `[P.string, P.rest(P.string)]`, or by `P.array(P.string)`.
+For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A variable-length array is covered by `[]` followed by `[P.string, P.rest(P.string)]` (in that order), or by `P.array(P.string)`.
 
 ```ts
 const total = match(values)
@@ -1432,7 +1432,7 @@ Type instantiations per consumer scenario (`benchmarks/types/`), compiled one at
 | `match` non-exhaustive error, 25 variants | 1,132,382 (error by design) | 207,602 (error by design) | 3,996,907 (error by design) | 202,234 (error by design) |
 | `matchBy` `.cases`, 25 tags               | 168,766                     | —                         | 138,425                     | —                         |
 | `matchBy` nested path                     | 143,386                     | 110,811                   | 112,969                     | 105,555                   |
-| Deep object patterns                      | 287,172                     | 92,610                    | 255,171                     | 86,964                    |
+| Deep object patterns                      | 287,164                     | 92,610                    | 255,173                     | 86,964                    |
 | Tuple, rest and array patterns            | 174,821                     | 89,243                    | 144,716                     | 82,188                    |
 | Named and anonymous `P.select`            | 191,430                     | 92,487                    | 159,857                     | 86,772                    |
 | `P.collect` in arrays and maps            | 170,908                     | —                         | 138,714                     | —                         |

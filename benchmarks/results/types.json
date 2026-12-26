@@ -85,8 +85,8 @@
       "name": "deep-object-pattern",
       "title": "Deep object patterns",
       "ts-match": {
-        "6": { "instantiations": 255171, "types": 66742 },
-        "7": { "instantiations": 287172, "types": 81708 }
+        "6": { "instantiations": 255173, "types": 66743 },
+        "7": { "instantiations": 287164, "types": 81707 }
       },
       "ts-pattern": {
         "6": { "instantiations": 86964, "types": 41047 },
