@@ -12,7 +12,13 @@ The gate compiles each consumer scenario under `benchmarks/types/` on its own ag
 
 ## Where ts-match pays more than ts-pattern
 
-First measurements against `dist/` (instantiations, TS 7 / TS 6): an exhaustive `match` costs 1.14M / 4.0M at 25 variants against ts-pattern's 0.20M / 0.19M, and 100 variants hits TS2589 on TS 6 (recorded as an expected failure in `benchmarks/type-budgets.json`). Most other scenarios cost 1.5–3x ts-pattern; the `import only` row (127k / 97k) is the fixed cost of checking the declarations, because scenarios run with `skipLibCheck` off. `benchmarks/results/types.json` holds the current numbers.
+First measurements against `dist/` (instantiations, TS 7 / TS 6): an exhaustive `match` cost 1.14M / 4.0M at 25 variants against ts-pattern's 0.20M / 0.19M, and 100 variants hit TS2589 on TS 6 (then a `knownFailures` entry in `scripts/bench/type-scenarios.ts`). Most other scenarios cost 1.5–3x ts-pattern; the `import only` row (127k / 97k) is the fixed cost of checking the declarations, because scenarios run with `skipLibCheck` off. `benchmarks/results/types.json` holds the current numbers.
+
+## Handler parameters behind `NoInfer` (issue #51)
+
+The exhaustive cost was not the remaining-cases tracking. With handlers that ignore their argument, 25 `.with(...)` steps cost about 9k instantiations each. The cost came from inference into the handler's parameter type `HandlerInput<TRemaining, TPattern>`: TypeScript infers into both branches of a conditional target with `TPattern` still generic, so every `.with(...)` walked `HandlerInput` and `MatchedValue` against the remaining union. Around the seventh step of a 25-variant chain, the `ExcludePattern` branch of `MatchedExactValue` (`SafeExclude<TValue, CoveredValue<TValue, TInner>>`) added about 3M more on TS 6. Typing the parameter `NoInfer<HandlerInput<...>>` (`HandlerParameter`) took the 25-variant scenario to 274k / 244k (1.4x / 1.3x ts-pattern) and the 100-variant one to 1.94M / 1.91M, with no TS2589 on TS 6 or 7 (and on 5.9.3, checked once by hand). `NoInfer<TPattern>` inside `HandlerInput` did nothing. Trace a regression like this with a context-sensitive handler, `(value) => value.value`; `() => 1` hides it.
+
+Two things #51 left alone. `matchBy(...).with(tags, handler)` types its handler `ExtractByPath<TRemaining, TPath, TTags[number]>`, the same shape, but its scenarios were already close to ts-pattern, so it is not wrapped. Rewriting the `SafeExclude` branch as `CoveredValue<TValue, TInner> extends infer TCovered ? SafeExclude<TValue, TCovered> : never` removed the 3M jump on its own, but with `NoInfer` in place it saved only about 0.2%, so it is not in. Reach for it if a generic instantiation of `MatchedValue` gets expensive again.
 
 ## The TypeScript floor is 6.0.2
 
