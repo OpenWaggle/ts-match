@@ -6,7 +6,7 @@
  *
  * @packageDocumentation
  */
-import { preview } from './preview.js'
+import { preview, previewValue } from './preview.js'
 
 export { preview }
 
@@ -38,11 +38,11 @@ export interface PatternMismatchMetadata {
 const NON_EXHAUSTIVE_MATCH_ERROR_TOKEN: unique symbol = Symbol.for('@openwaggle/ts-match.NonExhaustiveMatchError')
 const PATTERN_MISMATCH_ERROR_TOKEN: unique symbol = Symbol.for('@openwaggle/ts-match.PatternMismatchError')
 
-function defineErrorBrand(error: Error, brand: symbol) {
-  Object.defineProperty(error, brand, {
+function defineHiddenProperty(target: object, key: PropertyKey, value: unknown) {
+  Object.defineProperty(target, key, {
     configurable: false,
     enumerable: false,
-    value: true,
+    value,
     writable: false,
   })
 }
@@ -91,26 +91,21 @@ export class NonExhaustiveMatchError extends Error {
   }
 
   constructor(value: unknown, metadata: MatchErrorMetadata = {}) {
-    const valuePreview = preview(value)
+    const valuePreview = previewValue(value)
     const detail =
       metadata.matcher === 'matchBy'
-        ? `Non-exhaustive matchBy${metadata.path ? ` on path "${metadata.path}"` : ''}${metadata.key ? ` on key "${String(metadata.key)}"` : ''}${'tag' in metadata ? ` for tag ${preview(metadata.tag)}` : ''}.`
+        ? `Non-exhaustive matchBy${metadata.path ? ` on path "${metadata.path}"` : ''}${metadata.key ? ` on key "${String(metadata.key)}"` : ''}${'tag' in metadata ? ` for tag ${previewValue(metadata.tag)}` : ''}.`
         : `Non-exhaustive match for value: ${valuePreview}.`
 
     super(detail)
-    defineErrorBrand(this, NON_EXHAUSTIVE_MATCH_ERROR_TOKEN)
+    defineHiddenProperty(this, NON_EXHAUSTIVE_MATCH_ERROR_TOKEN, true)
     this.name = 'NonExhaustiveMatchError'
     this.valuePreview = valuePreview
     this.matcher = metadata.matcher
     this.key = metadata.key
     this.path = metadata.path
     this.tag = metadata.tag
-    Object.defineProperty(this, 'value', {
-      value,
-      enumerable: false,
-      configurable: false,
-      writable: false,
-    })
+    defineHiddenProperty(this, 'value', value)
   }
 }
 
@@ -150,23 +145,13 @@ export class PatternMismatchError extends Error {
     const patternPreview = preview(pattern)
     const location = metadata.mismatchPath && metadata.reason ? ` at ${metadata.mismatchPath}: ${metadata.reason}` : ''
     super(`Value did not match pattern${location}. Value: ${valuePreview}. Pattern: ${patternPreview}.`)
-    defineErrorBrand(this, PATTERN_MISMATCH_ERROR_TOKEN)
+    defineHiddenProperty(this, PATTERN_MISMATCH_ERROR_TOKEN, true)
     this.name = 'PatternMismatchError'
     this.valuePreview = valuePreview
     this.patternPreview = patternPreview
     this.mismatchPath = metadata.mismatchPath
     this.reason = metadata.reason
-    Object.defineProperty(this, 'value', {
-      value,
-      enumerable: false,
-      configurable: false,
-      writable: false,
-    })
-    Object.defineProperty(this, 'pattern', {
-      value: pattern,
-      enumerable: false,
-      configurable: false,
-      writable: false,
-    })
+    defineHiddenProperty(this, 'value', value)
+    defineHiddenProperty(this, 'pattern', pattern)
   }
 }

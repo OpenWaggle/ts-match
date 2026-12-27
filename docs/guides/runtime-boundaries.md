@@ -115,7 +115,7 @@ When one process loads the package through both ESM `import` and CommonJS `requi
 
 ## Format values yourself
 
-The `@openwaggle/ts-match/errors` subpath also exports `preview(value)`, the formatter the errors use, and the `MatchErrorMetadata` and `PatternMismatchMetadata` interfaces. They are low-level; application code normally needs only the error classes.
+The `@openwaggle/ts-match/errors` subpath also exports `preview(value)`, which formats runtime values and `P.*` patterns (`PatternMismatchError` uses it; `NonExhaustiveMatchError` formats runtime values without the `P.*` pattern printer so `match` and `matchBy` bundles stay smaller), and the `MatchErrorMetadata` and `PatternMismatchMetadata` interfaces. They are low-level; application code normally needs only the error classes.
 
 ```ts
 const retryPreview = preview({ error: new Error('payment failed'), retryable: true })
