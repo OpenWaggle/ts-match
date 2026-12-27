@@ -100,6 +100,29 @@ describe('no-cheating', () => {
     expect(await findings('HEAD')).toEqual([])
   })
 
+  it('lets a keyed exception lower its cap or change its reason, but not raise it or add one', async () => {
+    const exception = (cap: number, reason: string) => ({ scenario: 'array collect', maxSlowdown: cap, reason })
+    const exceptions = (...entries: readonly unknown[]) => `${JSON.stringify({ exceptions: entries })}\n`
+    write('benchmarks/runtime-exceptions.json', exceptions(exception(4, 'slow')))
+    git('commit', '-qam', 'keyed exceptions')
+
+    write('benchmarks/runtime-exceptions.json', exceptions(exception(1.5, 'measured again')))
+    expect(await findings('HEAD')).toEqual([])
+
+    write('benchmarks/runtime-exceptions.json', exceptions(exception(5, 'slow')))
+    expect(await findings('HEAD')).toEqual([
+      'benchmarks/runtime-exceptions.json:1 [no-cheating/only-shrinks] ts-pattern runtime exceptions only shrink; new /exceptions[array collect]; fix the code instead',
+    ])
+
+    write(
+      'benchmarks/runtime-exceptions.json',
+      exceptions(exception(4, 'slow'), { scenario: 'object pattern', maxSlowdown: 1.2, reason: 'new' }),
+    )
+    expect(await findings('HEAD')).toEqual([
+      'benchmarks/runtime-exceptions.json:1 [no-cheating/only-shrinks] ts-pattern runtime exceptions only shrink; new /exceptions[object pattern]; fix the code instead',
+    ])
+  })
+
   it('allows @ts-expect-error in type tests and a removal that comes with new diagnostic expectations', async () => {
     write('type-tests/a.typecheck.ts', `${TYPE_TEST}// @ts-expect-error - another\nconst also: string = 2\n`)
     expect(await findings('HEAD')).toEqual([])
