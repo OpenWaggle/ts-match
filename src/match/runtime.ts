@@ -47,17 +47,12 @@ function splitPatternsAndHandler(
   return { patterns: args.slice(0, -1), handler }
 }
 
-/** Normalizes promise handler execution so sync throws become rejections and thenables are awaited. */
-function callPromiseHandler(handler: UnknownHandler, value: unknown): Promise<unknown> {
-  try {
-    return Promise.resolve(handler(value))
-  } catch (error) {
-    return Promise.reject(error)
-  }
-}
-
-/** Evaluates stored clauses synchronously for compiled `match.handler()` functions. */
-function evaluateSyncClauses(
+/**
+ * Evaluates stored clauses for compiled `match.handler()` functions and promise matchers.
+ * A promise matcher calls it inside its async terminal (`src/promise/`), which turns a
+ * thrown error into a rejection and awaits a returned thenable.
+ */
+function evaluateClauses(
   value: unknown,
   clauses: readonly StoredMatchClause[],
   exhaustive: boolean,
@@ -79,32 +74,6 @@ function evaluateSyncClauses(
   }
 
   if (!exhaustive && fallback) return fallback(value)
-  throw new NonExhaustiveMatchError(value, { matcher: 'match' })
-}
-
-/** Evaluates stored promise-match clauses after the input value has been resolved. */
-function evaluatePromiseClauses(
-  value: unknown,
-  clauses: readonly StoredMatchClause[],
-  exhaustive: boolean,
-  fallback: UnknownHandler | undefined,
-): unknown {
-  for (let index = 0; index < clauses.length; index += 1) {
-    const clause = clauses[index]
-    if (!clause) continue
-    if (clause.type === 'patterns') {
-      const attempt =
-        clause.patterns.length === 1
-          ? attemptSingleMatch(value, clause.patterns[0])
-          : attemptMatch(value, clause.patterns)
-      if (attempt.matched) return callPromiseHandler(clause.handler, attempt.payload)
-      continue
-    }
-
-    if (clause.predicate(value)) return callPromiseHandler(clause.handler, value)
-  }
-
-  if (!exhaustive && fallback) return callPromiseHandler(fallback, value)
   throw new NonExhaustiveMatchError(value, { matcher: 'match' })
 }
 
@@ -181,12 +150,12 @@ class SyncMatchHandlerBuilderImpl {
   otherwise(handler: unknown): (value: unknown) => unknown {
     assertFunction(handler, 'match.handler().otherwise(...) handler')
     const compiled = this.clauses
-    return (value: unknown) => evaluateSyncClauses(value, compiled, false, handler)
+    return (value: unknown) => evaluateClauses(value, compiled, false, handler)
   }
 
   exhaustive(): (value: unknown) => unknown {
     const compiled = this.clauses
-    return (value: unknown) => evaluateSyncClauses(value, compiled, true, undefined)
+    return (value: unknown) => evaluateClauses(value, compiled, true, undefined)
   }
 }
 
@@ -226,14 +195,12 @@ class PromiseMatchBuilderImpl {
       handler,
       assertFunction,
       'match.promise(...).otherwise(...) handler',
-      (value, fallback) => evaluatePromiseClauses(value, this.clauses, false, fallback),
+      (value, fallback) => evaluateClauses(value, this.clauses, false, fallback),
     )
   }
 
   exhaustive(): Promise<unknown> {
-    return evaluatePromiseExhaustive(this.input, (value) =>
-      evaluatePromiseClauses(value, this.clauses, true, undefined),
-    )
+    return evaluatePromiseExhaustive(this.input, (value) => evaluateClauses(value, this.clauses, true, undefined))
   }
 
   safeExhaustive(): Promise<unknown> {

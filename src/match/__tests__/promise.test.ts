@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { match, NonExhaustiveMatchError, P } from '../../index.js'
+import { match, matchBy, NonExhaustiveMatchError, P } from '../../index.js'
 
 function enumerableKeys(value: unknown): string[] {
   if ((typeof value !== 'object' && typeof value !== 'function') || value === null) {
@@ -157,5 +157,39 @@ describe('match terminal behavior', () => {
 
     // @ts-expect-error runtime coverage for impossible promise non-exhaustive data
     await expect(match.promise(Promise.resolve('x' as const)).exhaustive()).rejects.toThrow(NonExhaustiveMatchError)
+  })
+
+  it('settles in the microtask turns of awaiting the input and the handler, like ts-pattern', async () => {
+    // Awaiting the input, the handler's promise and the result takes three turns.
+    const turnsOfAwaiting = 3
+    const turns = async (pending: Promise<unknown>) => {
+      let settled = false
+      void pending.then(() => {
+        settled = true
+      })
+      let count = 0
+      while (!settled) {
+        await null
+        count += 1
+      }
+      return count
+    }
+    const event: { type: 'delta' | 'stop'; value: number } = { type: 'delta', value: 1 }
+
+    expect(
+      await turns(
+        match
+          .promise(Promise.resolve(event))
+          .with({ type: 'delta' }, async (value) => value.value)
+          .otherwise(async () => 0),
+      ),
+    ).toBe(turnsOfAwaiting)
+    expect(
+      await turns(
+        matchBy
+          .promise(Promise.resolve(event), 'type')
+          .cases({ delta: async (value) => value.value, stop: async () => 0 }),
+      ),
+    ).toBe(turnsOfAwaiting)
   })
 })

@@ -4,14 +4,11 @@ export type PromiseTerminalHandler = (value: unknown) => unknown
 export type PromiseTerminalHandlerAssertion = (value: unknown, label: string) => asserts value is PromiseTerminalHandler
 
 /** Converts a promise-producing operation into a resolved discriminated safe result. */
-export function safeResult(operation: () => Promise<unknown>): Promise<MatchPromiseResult<unknown>> {
+export async function safeResult(operation: () => Promise<unknown>): Promise<MatchPromiseResult<unknown>> {
   try {
-    return operation().then(
-      (value) => ({ ok: true, value }),
-      (error: unknown) => ({ ok: false, error }),
-    )
+    return { ok: true, value: await operation() }
   } catch (error) {
-    return Promise.resolve({ ok: false, error })
+    return { ok: false, error }
   }
 }
 
@@ -23,13 +20,18 @@ export function evaluatePromiseOtherwise(
   handlerLabel: string,
   evaluate: (value: unknown, fallback: PromiseTerminalHandler) => unknown,
 ): Promise<unknown> {
-  return Promise.resolve(input).then((value) => {
+  return evaluatePromiseExhaustive(input, (value) => {
     assertHandler(handler, handlerLabel)
     return evaluate(value, handler)
   })
 }
 
 /** Resolves a maybe-promise input before evaluating an exhaustive promise matcher terminal. */
-export function evaluatePromiseExhaustive(input: unknown, evaluate: (value: unknown) => unknown): Promise<unknown> {
-  return Promise.resolve(input).then(evaluate)
+export async function evaluatePromiseExhaustive(
+  input: unknown,
+  evaluate: (value: unknown) => unknown,
+): Promise<unknown> {
+  // Awaiting the handler's promise settles this one with its value. Returning that promise
+  // instead would make this one adopt it, which takes two more microtask turns.
+  return await evaluate(await input)
 }
