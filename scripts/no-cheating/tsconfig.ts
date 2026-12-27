@@ -2,8 +2,9 @@
  * `tsconfig`: a tsconfig change may make type checking stricter, never weaker. When any
  * `tsconfig*.json` changed, every tsconfig is parsed twice with the TypeScript API, once with the
  * base texts and once with the current ones, over today's files. A file that some tsconfig checked
- * and none checks now is a finding, and so is a strictness flag weakened in a tsconfig that exists
- * in both (strict-family flags read through `strict` as TypeScript does).
+ * and none checks now is a finding, and so is a strictness flag weakened in an existing tsconfig
+ * or weakened relative to `tsconfig.json` in a new tsconfig outside the sanctioned allow-list
+ * (strict-family flags read through `strict` as TypeScript does).
  */
 import path from 'node:path'
 import ts from 'typescript'
@@ -40,6 +41,16 @@ const STRICTER_WHEN_TRUE = [
 ]
 /** Flags where `true` checks less. */
 const LOOSER_WHEN_TRUE = ['skipLibCheck', 'skipDefaultLibCheck', 'allowUnreachableCode', 'allowUnusedLabels', 'noCheck']
+
+const BASELINE_TSCONFIG = 'tsconfig.json'
+
+/**
+ * Sanctioned looser tsconfigs documented in `.agents/standards.md`: each entry names the exact
+ * flags that a new config at that repo-relative path may weaken relative to `tsconfig.json`.
+ */
+const SANCTIONED_LOOSER_TSCONFIGS: Readonly<Record<string, ReadonlySet<string>>> = {
+  'tsconfig.type-tests.optional-loose.json': new Set(['exactOptionalPropertyTypes']),
+}
 
 export interface TsconfigCheckInput {
   readonly root: string
@@ -85,16 +96,42 @@ function flag(options: ts.CompilerOptions, name: string) {
   return value === true
 }
 
-/** Flags of one tsconfig that check less now than at the base. */
+/** Flags of one tsconfig that check less in `after` than in `before`. */
 function weakenedFlags(before: ParsedConfig, after: ParsedConfig) {
   return [
     ...[...STRICT_FAMILY, ...STRICTER_WHEN_TRUE]
       .filter((name) => flag(before.options, name) && !flag(after.options, name))
-      .map((name) => `${name} turned off`),
-    ...LOOSER_WHEN_TRUE.filter((name) => !flag(before.options, name) && flag(after.options, name)).map(
-      (name) => `${name} turned on`,
-    ),
+      .map((name) => ({ flag: name, reason: `${name} turned off` })),
+    ...LOOSER_WHEN_TRUE.filter((name) => !flag(before.options, name) && flag(after.options, name)).map((name) => ({
+      flag: name,
+      reason: `${name} turned on`,
+    })),
   ]
+}
+
+function strictnessFindings(
+  file: string,
+  old: ParsedConfig | undefined,
+  now: ParsedConfig | undefined,
+  baseline: ParsedConfig | undefined,
+): Finding[] {
+  if (now === undefined) return []
+  if (old !== undefined) {
+    return weakenedFlags(old, now).map(({ reason }) => ({
+      file,
+      id: 'tsconfig',
+      message: `${reason}; a tsconfig change may only check more`,
+    }))
+  }
+  if (file === BASELINE_TSCONFIG || baseline === undefined) return []
+  const allowed = SANCTIONED_LOOSER_TSCONFIGS[file]
+  return weakenedFlags(baseline, now)
+    .filter(({ flag: name }) => !allowed?.has(name))
+    .map(({ reason }) => ({
+      file,
+      id: 'tsconfig',
+      message: `${reason} relative to ${BASELINE_TSCONFIG}; a new tsconfig may only check as strictly or more`,
+    }))
 }
 
 function checkedFiles(configs: ReadonlyMap<string, ParsedConfig | undefined>) {
@@ -127,13 +164,9 @@ export async function tsconfigFindings(input: TsconfigCheckInput) {
     id: 'tsconfig',
     message: `${file} is no longer type-checked by any tsconfig; a tsconfig change may only check more`,
   }))
+  const baseline = before.get(BASELINE_TSCONFIG) ?? after.get(BASELINE_TSCONFIG)
   for (const file of configs) {
-    const old = before.get(file)
-    const now = after.get(file)
-    if (old === undefined || now === undefined) continue
-    for (const weakened of weakenedFlags(old, now)) {
-      findings.push({ file, id: 'tsconfig', message: `${weakened}; a tsconfig change may only check more` })
-    }
+    findings.push(...strictnessFindings(file, before.get(file), after.get(file), baseline))
   }
   return findings
 }

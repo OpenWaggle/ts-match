@@ -60,6 +60,55 @@ describe('no-cheating', () => {
     expect(await findings('HEAD')).toEqual([])
   })
 
+  it('checks strictness flags of new tsconfigs against tsconfig.json and respects the sanctioned allow-list', async () => {
+    write(
+      'tsconfig.json',
+      '{ "compilerOptions": { "strict": true, "exactOptionalPropertyTypes": true, "skipLibCheck": false }, "include": ["src", "type-tests"] }\n',
+    )
+    git('commit', '-qam', 'strict baseline')
+
+    // A new tsconfig that extends tsconfig.json without loosening passes.
+    write('tsconfig.extra.json', '{ "extends": "./tsconfig.json", "compilerOptions": { "noUnusedLocals": true } }\n')
+    expect(await findings('HEAD')).toEqual([])
+
+    // A new tsconfig that weakens a flag relative to tsconfig.json fails.
+    write(
+      'tsconfig.extra.json',
+      '{ "extends": "./tsconfig.json", "compilerOptions": { "strictNullChecks": false, "skipLibCheck": true } }\n',
+    )
+    expect((await findings('HEAD')).sort()).toEqual([
+      'tsconfig.extra.json:1 [no-cheating/tsconfig] skipLibCheck turned on relative to tsconfig.json; a new tsconfig may only check as strictly or more',
+      'tsconfig.extra.json:1 [no-cheating/tsconfig] strictNullChecks turned off relative to tsconfig.json; a new tsconfig may only check as strictly or more',
+    ])
+
+    // A standalone new tsconfig that omits strict flags fails too.
+    rmSync(path.join(root, 'tsconfig.extra.json'))
+    write('tsconfig.standalone.json', '{ "compilerOptions": {} }\n')
+    const standaloneFindings = await findings('HEAD')
+    expect(standaloneFindings).toContain(
+      'tsconfig.standalone.json:1 [no-cheating/tsconfig] strict turned off relative to tsconfig.json; a new tsconfig may only check as strictly or more',
+    )
+    expect(standaloneFindings).toContain(
+      'tsconfig.standalone.json:1 [no-cheating/tsconfig] exactOptionalPropertyTypes turned off relative to tsconfig.json; a new tsconfig may only check as strictly or more',
+    )
+
+    // The sanctioned looser config may turn off exactOptionalPropertyTypes, but not other flags.
+    rmSync(path.join(root, 'tsconfig.standalone.json'))
+    write(
+      'tsconfig.type-tests.optional-loose.json',
+      '{ "extends": "./tsconfig.json", "compilerOptions": { "exactOptionalPropertyTypes": false } }\n',
+    )
+    expect(await findings('HEAD')).toEqual([])
+
+    write(
+      'tsconfig.type-tests.optional-loose.json',
+      '{ "extends": "./tsconfig.json", "compilerOptions": { "exactOptionalPropertyTypes": false, "strictNullChecks": false } }\n',
+    )
+    expect(await findings('HEAD')).toEqual([
+      'tsconfig.type-tests.optional-loose.json:1 [no-cheating/tsconfig] strictNullChecks turned off relative to tsconfig.json; a new tsconfig may only check as strictly or more',
+    ])
+  })
+
   it('reports each way of checking less, committed or not, against the base', async () => {
     const base = git('rev-parse', 'HEAD')
     write('src/a.ts', 'export const a = 1 as any\n// eslint-disable-next-line no-console\n// @ts-expect-error\n')
