@@ -11,8 +11,6 @@ import {
 } from './selection.js'
 import {
   assertNoArraySelection,
-  assertNoCollect,
-  assertNoCollectInsideExclude,
   assertNoMapSelection,
   assertNoRecordSelection,
   assertNoSelect,
@@ -110,7 +108,6 @@ function captureUndefinedFromUnary(pattern: BuiltInPattern, selection: Selection
   const kind = pattern[PATTERN_TOKEN]
   if (kind === 'exclude') {
     assertNoSelect(pattern.pattern, 'P.exclude(pattern) cannot contain P.select(...).')
-    assertNoCollect(pattern.pattern, 'P.exclude(pattern) cannot contain P.collect(...).')
     return true
   }
   if (kind !== 'optional' && kind !== 'exact') return false
@@ -178,29 +175,21 @@ export function validateRepeatedSelectionContainers(pattern: BuiltInPattern) {
   const kind = pattern[PATTERN_TOKEN]
   if (kind === 'array') {
     assertNoArraySelection(pattern.item, 'array')
-    assertNoCollectInsideExclude(pattern.item)
   }
   if (kind === 'non-empty-array') {
     assertNoArraySelection(pattern.item, 'nonEmptyArray')
-    assertNoCollectInsideExclude(pattern.item)
   }
   if (kind === 'record') {
     assertNoRecordSelection(pattern.key, pattern.value, 'record')
-    assertNoCollectInsideExclude(pattern.key)
-    assertNoCollectInsideExclude(pattern.value)
   }
   if (kind === 'non-empty-record') {
     assertNoRecordSelection(pattern.key, pattern.value, 'nonEmptyRecord')
-    assertNoCollectInsideExclude(pattern.key)
-    assertNoCollectInsideExclude(pattern.value)
   }
   if (kind === 'map') {
     assertNoMapSelection(pattern)
-    assertNoCollectInsideExclude(pattern)
   }
   if (kind === 'set') {
     assertNoSetSelection(pattern)
-    assertNoCollectInsideExclude(pattern)
   }
 }
 
