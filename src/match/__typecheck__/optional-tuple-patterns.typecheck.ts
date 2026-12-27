@@ -1,5 +1,5 @@
 // Type tests for tuple patterns on tuples with optional elements (issue #69).
-import { match, P } from '../../index.js'
+import { isMatching, match, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -9,33 +9,95 @@ declare const readonlyPair: readonly [string, number?]
 declare const allOptional: [string?, number?]
 declare const triple: [string, number?, boolean?]
 declare const nullableOptional: [string, (number | undefined)?]
+declare const leadingOptionalVariadic: [string?, ...number[]]
+declare const trailingRequiredVariadic: [...string[], number]
 
-// Fixed-length patterns for every valid length are accepted.
+// Fixed-length patterns for every valid length are accepted and narrow handler inputs.
 const _pairFallback = match(pair)
-  .with([P.string], () => 'one')
-  .with([P.string, P.number], () => 'two')
-  .otherwise(() => 'other')
-type _pairFallback = Expect<Equal<typeof _pairFallback, 'one' | 'two' | 'other'>>
+  .with([P.string], (value) => {
+    type _value = Expect<Equal<typeof value, [string]>>
+    return value[0].length
+  })
+  .with([P.string, P.number], ([label, count]) => {
+    type _label = Expect<Equal<typeof label, string>>
+    type _count = Expect<Equal<typeof count, number>>
+    return label.length + count
+  })
+  .otherwise(() => 0)
+type _pairFallback = Expect<Equal<typeof _pairFallback, number>>
 
-// Covering both lengths exhausts [string, number?] in either branch order.
+// Covering both lengths exhausts [string, number?] in either branch order with narrowed handlers.
 const _pairExhaustiveAsc = match(pair)
-  .with([P.string], () => 'one')
-  .with([P.string, P.number], () => 'two')
+  .with([P.string], ([s]) => {
+    type _s = Expect<Equal<typeof s, string>>
+    return s.length
+  })
+  .with([P.string, P.number], ([s, n]) => {
+    type _n = Expect<Equal<typeof n, number>>
+    return s.length + n
+  })
   .exhaustive()
-type _pairExhaustiveAsc = Expect<Equal<typeof _pairExhaustiveAsc, 'one' | 'two'>>
+type _pairExhaustiveAsc = Expect<Equal<typeof _pairExhaustiveAsc, number>>
 
 const _pairExhaustiveDesc = match(pair)
-  .with([P.string, P.number], () => 'two')
-  .with([P.string], () => 'one')
+  .with([P.string, P.number], ([s, n]) => {
+    type _n = Expect<Equal<typeof n, number>>
+    return s.length + n
+  })
+  .with([P.string], ([s]) => {
+    type _s = Expect<Equal<typeof s, string>>
+    return s.length
+  })
   .exhaustive()
-type _pairExhaustiveDesc = Expect<Equal<typeof _pairExhaustiveDesc, 'one' | 'two'>>
+type _pairExhaustiveDesc = Expect<Equal<typeof _pairExhaustiveDesc, number>>
 
-// Readonly tuples with optional elements behave the same way.
+// Readonly tuples with optional elements preserve readonly-ness on handler narrowing.
 const _readonlyPairExhaustive = match(readonlyPair)
-  .with(P.tuple([P.string]), () => 'one')
-  .with(P.tuple([P.string, P.number]), () => 'two')
+  .with(P.tuple([P.string]), (_arg) => {
+    type _value = Expect<Equal<typeof _arg, readonly [string]>>
+    return 'one' as const
+  })
+  .with(P.tuple([P.string, P.number]), (_arg) => {
+    type _value = Expect<Equal<typeof _arg, readonly [string, number]>>
+    return 'two' as const
+  })
   .exhaustive()
 type _readonlyPairExhaustive = Expect<Equal<typeof _readonlyPairExhaustive, 'one' | 'two'>>
+
+// isMatching narrows optional tuples to their matched tuple shape.
+if (isMatching([P.string, P.number], pair)) {
+  type _first = Expect<Equal<(typeof pair)[0], string>>
+  type _second = Expect<Equal<(typeof pair)[1], number>>
+  type _length = Expect<Equal<(typeof pair)['length'], 2>>
+  const _sum: number = pair[1] + 1
+  void _sum
+}
+
+// Anonymous and named P.select(...) work at optional tuple positions.
+const _anonSelect = match(pair)
+  .with([P.string, P.select()], (n) => {
+    type _n = Expect<Equal<typeof n, number>>
+    return n + 1
+  })
+  .otherwise(() => 0)
+type _anonSelect = Expect<Equal<typeof _anonSelect, number>>
+
+const _namedSelect = match(pair)
+  .with([P.string, P.select('n', P.number)], (captured) => {
+    type _captured = Expect<Equal<typeof captured, { n: number }>>
+    return captured.n + 1
+  })
+  .otherwise(() => 0)
+type _namedSelect = Expect<Equal<typeof _namedSelect, number>>
+
+const _bothSelect = match(pair)
+  .with([P.select('s', P.string), P.select('n', P.number)], (captured) => {
+    type _s = Expect<Equal<typeof captured.s, string>>
+    type _n = Expect<Equal<typeof captured.n, number>>
+    return captured.s.length + captured.n
+  })
+  .otherwise(() => 0)
+type _bothSelect = Expect<Equal<typeof _bothSelect, number>>
 
 // Soundness: a single length does not exhaust a tuple with optional elements.
 // @ts-expect-error not exhaustive: [string, number] is not handled
@@ -63,6 +125,9 @@ match(pair).with([P.string, P.boolean], () => 'bad')
 // @ts-expect-error literal at index 1 cannot be string when element is number?
 match(pair).with(['a', 'b'], () => 'bad literal')
 
+// @ts-expect-error under exactOptionalPropertyTypes, index 1 cannot be explicit undefined
+match(pair).with([P.string, P.undefined], () => 'undef')
+
 // @ts-expect-error tuple has at most two elements
 match(pair).with([P.string, P.number, P.boolean], () => 'too long')
 
@@ -82,8 +147,11 @@ const _pairRestExhaustive = match(pair)
 type _pairRestExhaustive = Expect<Equal<typeof _pairRestExhaustive, 'ok'>>
 
 const _pairRestPartial = match(pair)
-  .with([P.string, P.rest(P.boolean)], () => 'only-string')
-  .otherwise(() => 'has-number')
+  .with([P.string, P.rest(P.boolean)], (_arg) => {
+    type _value = Expect<Equal<typeof _arg, [string]>>
+    return 'only-string' as const
+  })
+  .otherwise(() => 'has-number' as const)
 type _pairRestPartial = Expect<Equal<typeof _pairRestPartial, 'only-string' | 'has-number'>>
 
 // @ts-expect-error not exhaustive: [string, number] does not match P.rest(P.boolean)
@@ -100,6 +168,21 @@ const _nullableOptionalExhaustive = match(nullableOptional)
   .with([P.string, P.rest(P.optional(P.number))], () => 'ok')
   .exhaustive()
 type _nullableOptionalExhaustive = Expect<Equal<typeof _nullableOptionalExhaustive, 'ok'>>
+
+// Variadic tuples with leading optional or trailing required elements.
+const _leadingOptionalRest = match(leadingOptionalVariadic)
+  .with([P.rest(P.union(P.string, P.number))], () => 'ok')
+  .exhaustive()
+type _leadingOptionalRest = Expect<Equal<typeof _leadingOptionalRest, 'ok'>>
+
+// @ts-expect-error index 0 can only be string when present, never number
+match(leadingOptionalVariadic).with([P.number, P.string], () => 'bad')
+
+// @ts-expect-error under exactOptionalPropertyTypes, index 0 cannot be explicit undefined
+match(leadingOptionalVariadic).with([P.undefined], () => 'bad')
+
+// @ts-expect-error trailing required number cannot match P.rest(P.boolean)
+match(trailingRequiredVariadic).with([P.rest(P.boolean)], () => 'bad')
 
 // All-optional tuples accept [], [string], [string, number] and exhaust across all three.
 const _allOptionalExhaustive = match(allOptional)
@@ -129,13 +212,39 @@ match(triple)
   .with([P.string, P.number, P.boolean], () => 3)
   .exhaustive()
 
+// Recursive array and tuple types do not trigger TS2589 in .with(...) suggestion overloads.
+type Json = string | number | boolean | null | readonly Json[] | { readonly [k: string]: Json }
+type SExpr = string | readonly [string, ...SExpr[]]
+type TreeTuple = [string, TreeTuple?]
+
+declare const json: Json
+const _jsonLabel = match(json)
+  .with(P.string, (value) => value)
+  .with(P.array(P._), (items) => String(items.length))
+  .otherwise(() => 'other')
+type _jsonLabel = Expect<Equal<typeof _jsonLabel, string>>
+
+declare const sexpr: SExpr
+const _sexprLabel = match(sexpr)
+  .with(P.string, (atom) => atom)
+  .with([P.string, P.rest(P._)], ([head]) => head)
+  .exhaustive()
+type _sexprLabel = Expect<Equal<typeof _sexprLabel, string>>
+
+declare const treeTuple: TreeTuple
+const _treeLabel = match(treeTuple)
+  .with([P.string], ([name]) => name)
+  .with([P.string, P._], ([name]) => name)
+  .exhaustive()
+type _treeLabel = Expect<Equal<typeof _treeLabel, string>>
+
 // Compiled handlers and promise builders behave the same way.
 export const handlePair = match
   .handler<[string, number?]>()
-  .with([P.string], () => 'one')
-  .with([P.string, P.number], () => 'two')
+  .with([P.string], ([s]) => s.length)
+  .with([P.string, P.number], ([s, n]) => s.length + n)
   .exhaustive()
-type _handlePair = Expect<Equal<typeof handlePair, (value: [string, number?]) => 'one' | 'two'>>
+type _handlePair = Expect<Equal<typeof handlePair, (value: [string, number?]) => number>>
 
 // @ts-expect-error not exhaustive: [string, number] is not handled
 match
@@ -145,10 +254,10 @@ match
 
 const _promisePair = match
   .promise(Promise.resolve(pair))
-  .with([P.string], () => 'one')
-  .with([P.string, P.number], () => 'two')
+  .with([P.string], ([s]) => s.length)
+  .with([P.string, P.number], ([s, n]) => s.length + n)
   .exhaustive()
-type _promisePair = Expect<Equal<typeof _promisePair, Promise<'one' | 'two'>>>
+type _promisePair = Expect<Equal<typeof _promisePair, Promise<number>>>
 
 // @ts-expect-error not exhaustive: [string, number] is not handled
 void match

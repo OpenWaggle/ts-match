@@ -56,7 +56,7 @@ const profileName = match(payload)
 
 A bare array is an exact tuple pattern. `P.array(pattern)` matches arrays of any length whose items all match. `P.rest(pattern)` matches the remaining items and must be the last item of a tuple.
 
-For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A variable-length array is covered by `[]` followed by `[P.string, P.rest(P.string)]` (in that order), or by `P.array(P.string)`.
+For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A tuple with optional elements such as `[string, number?]` accepts patterns for each valid length and exhausts once every length is covered (for example `[P.string]` plus `[P.string, P.number]`, or `[P.string, P.rest(P.number)]`); `[P.string, P.optional(P.number)]` matches length 2 only. A variable-length array is covered by `[]` followed by `[P.string, P.rest(P.string)]` (in that order), or by `P.array(P.string)`.
 
 ```ts
 type Point = readonly [number, number] | readonly [number, number, number]

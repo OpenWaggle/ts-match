@@ -43,6 +43,8 @@ import type {
   CoveredLiteral,
   CoveredRecord,
   CoveredSet,
+  HasLeadingOptionalTupleItem,
+  OptionalTupleItem,
   TupleCompatible,
 } from './collection-inference.js'
 import type { CoveredExactValue, CoveredObject, RemainingAfterObjectPattern } from './object-coverage.js'
@@ -235,11 +237,52 @@ export type CoveredNonEmptyArray<TValue, TItemPattern> =
       : never
     : never
 
+export type RefineTupleRest<
+  TArray extends readonly unknown[],
+  TRest,
+  TAcc extends readonly unknown[] = [],
+> = TArray extends readonly []
+  ? TAcc
+  : TArray extends readonly [infer VHead, ...infer VTail]
+    ? RefineTupleRest<VTail, TRest, [...TAcc, MatchedValue<VHead, TRest>]>
+    : HasLeadingOptionalTupleItem<TArray> extends true
+      ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+        ? [MatchedValue<OptionalTupleItem<VHead>, TRest>] extends [never]
+          ? TAcc
+          : RefineTupleRest<VTail, TRest, [...TAcc, MatchedValue<OptionalTupleItem<VHead>, TRest>?]>
+        : TAcc
+      : number extends TArray['length']
+        ? [...TAcc, ...MatchedValue<TArray[number], TRest>[]]
+        : TAcc
+
+export type RefineTupleItems<
+  TArray extends readonly unknown[],
+  TPatterns extends readonly unknown[],
+  TAcc extends readonly unknown[] = [],
+> = TPatterns extends readonly [infer PHead, ...infer PTail]
+  ? PHead extends RestPattern<infer TRest>
+    ? [...TAcc, ...RefineTupleRest<TArray, TRest>]
+    : TArray extends readonly [infer VHead, ...infer VTail]
+      ? RefineTupleItems<VTail, PTail, [...TAcc, MatchedValue<VHead, PHead>]>
+      : HasLeadingOptionalTupleItem<TArray> extends true
+        ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+          ? RefineTupleItems<VTail, PTail, [...TAcc, MatchedValue<OptionalTupleItem<VHead>, PHead>]>
+          : TAcc
+        : TAcc
+  : TAcc
+
+export type TupleMatchOutput<
+  TSource extends readonly unknown[],
+  TItems extends readonly unknown[],
+> = TSource extends unknown[] ? [...TItems] : readonly [...TItems]
+
 export type MatchedTuple<TValue, TPatterns extends readonly unknown[]> =
   Extract<TValue, readonly unknown[]> extends infer TArray
     ? TArray extends readonly unknown[]
       ? TupleCompatible<TArray, TPatterns> extends true
-        ? TArray
+        ? number extends TArray['length']
+          ? TArray
+          : TupleMatchOutput<TArray, RefineTupleItems<TArray, TPatterns>>
         : IsUnsafe<TArray> extends true
           ? InferTuplePattern<TPatterns>
           : never

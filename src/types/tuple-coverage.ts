@@ -1,7 +1,7 @@
 import type { RestPattern } from './pattern-collections.js'
 import type { IsUnsafe } from './pattern-utilities.js'
 import type { InferTuplePattern } from './pattern-inference.js'
-import type { TupleCompatible } from './collection-inference.js'
+import type { HasLeadingOptionalTupleItem, OptionalTupleItem, TupleCompatible } from './collection-inference.js'
 import type { AllItemsCovered, RemainingAfterPattern } from './pattern-coverage.js'
 
 /**
@@ -30,12 +30,14 @@ export type TupleRestCovers<TArray extends readonly unknown[], TRest> = TArray e
     ? AllItemsCovered<VHead, TRest> extends true
       ? TupleRestCovers<VTail, TRest>
       : false
-    : number extends TArray['length']
-      ? AllItemsCovered<TArray[number], TRest>
-      : TArray extends readonly [(infer VHead)?, ...infer VTail]
-        ? AllItemsCovered<VHead, TRest> extends true
+    : HasLeadingOptionalTupleItem<TArray> extends true
+      ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+        ? AllItemsCovered<OptionalTupleItem<VHead>, TRest> extends true
           ? TupleRestCovers<VTail, TRest>
           : false
+        : false
+      : number extends TArray['length']
+        ? AllItemsCovered<TArray[number], TRest>
         : false
 
 export type TupleCovers<
@@ -106,7 +108,7 @@ export type TupleFailureUnion<
       : TOriginal
     : TItems extends readonly [(infer VHead)?, ...infer VTail]
       ? TPatterns extends readonly []
-        ? TFailures | TupleWithItem<TOriginal, TPrefix, VHead, VTail>
+        ? TFailures | TupleWithItem<TOriginal, TPrefix, OptionalTupleItem<VHead>, VTail>
         : TPatterns extends readonly [infer PHead, ...infer PTail]
           ? PHead extends RestPattern<unknown>
             ? TOriginal
@@ -114,10 +116,10 @@ export type TupleFailureUnion<
                 TOriginal,
                 VTail,
                 PTail,
-                [...TPrefix, VHead],
+                [...TPrefix, OptionalTupleItem<VHead>],
                 | TFailures
                 | TupleOf<TOriginal, TPrefix>
-                | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<VHead, PHead>, VTail>
+                | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<OptionalTupleItem<VHead>, PHead>, VTail>
               >
           : TOriginal
       : TOriginal

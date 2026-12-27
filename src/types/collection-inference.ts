@@ -5,6 +5,30 @@ import type { MatchedValue } from './pattern-inference.js'
 import type { ObjectPatternCompatible, RefineObject } from './object-coverage.js'
 import type { AllItemsCovered } from './pattern-coverage.js'
 
+/**
+ * Preserves explicit `undefined` on optional tuple slots when the consumer compiles
+ * with `exactOptionalPropertyTypes: false`, because `readonly [(infer VHead)?, ...infer VTail]`
+ * strips the implicit `undefined` from `VHead`.
+ */
+export type OptionalTupleItem<TItem> = [undefined] extends readonly [never?] ? TItem | undefined : TItem
+
+/** True when `TArray` starts with a tuple slot (including an optional slot before a rest spread). */
+export type HasLeadingOptionalTupleItem<TArray extends readonly unknown[]> =
+  Required<TArray> extends readonly [unknown, ...unknown[]] ? true : false
+
+/** Peels one positional element and tail from a required, optional, or variable-length tuple. */
+export type TupleSlot<TValue> = TValue extends readonly [infer THead, ...infer TTail]
+  ? readonly [THead, TTail]
+  : TValue extends readonly unknown[]
+    ? HasLeadingOptionalTupleItem<TValue> extends true
+      ? TValue extends readonly [(infer THead)?, ...infer TTail]
+        ? readonly [OptionalTupleItem<THead>, TTail]
+        : never
+      : number extends TValue['length']
+        ? readonly [TValue[number], TValue]
+        : never
+    : never
+
 export type TupleCompatible<
   TArray extends readonly unknown[],
   TPatterns extends readonly unknown[],
@@ -19,17 +43,17 @@ export type TupleCompatible<
         : TTail extends readonly [RestPattern<infer TRestTail>]
           ? EveryTupleItemMatches<VTail, TRestTail>
           : TupleCompatible<VTail, TTail>
-      : number extends TArray['length']
-        ? BroadArrayTupleCompatible<TArray[number], TPatterns>
-        : TArray extends readonly []
-          ? false
-          : TArray extends readonly [(infer VHead)?, ...infer VTail]
-            ? [MatchedValue<VHead, THead>] extends [never]
-              ? false
-              : TTail extends readonly [RestPattern<infer TRestTail>]
-                ? EveryTupleItemMatches<VTail, TRestTail>
-                : TupleCompatible<VTail, TTail>
-            : false
+      : HasLeadingOptionalTupleItem<TArray> extends true
+        ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+          ? [MatchedValue<OptionalTupleItem<VHead>, THead>] extends [never]
+            ? false
+            : TTail extends readonly [RestPattern<infer TRestTail>]
+              ? EveryTupleItemMatches<VTail, TRestTail>
+              : TupleCompatible<VTail, TTail>
+          : false
+        : number extends TArray['length']
+          ? BroadArrayTupleCompatible<TArray[number], TPatterns>
+          : false
   : [] extends TArray
     ? true
     : false
@@ -56,7 +80,11 @@ export type EveryTupleItemMatches<TArray extends readonly unknown[], TPattern> =
   ? [MatchedValue<THead, TPattern>] extends [never]
     ? false
     : EveryTupleItemMatches<TTail, TPattern>
-  : true
+  : TArray extends readonly [...infer TInit, infer TLast]
+    ? [MatchedValue<TLast, TPattern>] extends [never]
+      ? false
+      : EveryTupleItemMatches<TInit, TPattern>
+    : true
 
 export type NonRecordObject =
   | readonly unknown[]

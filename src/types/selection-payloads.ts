@@ -27,7 +27,7 @@ import type {
   RuntimeCaptureName,
   RuntimeCaptureNames,
 } from './capture-detection.js'
-import type { RuntimeComparableKey } from './collection-inference.js'
+import type { RuntimeComparableKey, TupleSlot } from './collection-inference.js'
 import type { MatchedValue } from './pattern-inference.js'
 import type { Simplify, UnionToIntersection } from './pattern-utilities.js'
 
@@ -137,15 +137,17 @@ export type AnonymousSelectPayload<TValue, TPattern> =
                       }[keyof TPattern]
                     : never
 
-export type AnonymousSelectPayloadFromTuple<TValue, TPatterns extends readonly unknown[]> = TValue extends readonly [
-  infer THead,
-  ...infer TTail,
+export type AnonymousSelectPayloadFromTuple<TValue, TPatterns extends readonly unknown[]> = TPatterns extends readonly [
+  infer PHead,
+  ...infer PTail,
 ]
-  ? TPatterns extends readonly [infer PHead, ...infer PTail]
-    ? PHead extends RestPattern<infer TRest>
+  ? PHead extends RestPattern<infer TRest>
+    ? TValue extends readonly unknown[]
       ? AnonymousSelectPayload<TValue[number], TRest>
-      : AnonymousSelectPayload<THead, PHead> | AnonymousSelectPayloadFromTuple<TTail, PTail>
-    : never
+      : never
+    : TupleSlot<TValue> extends readonly [infer THead, infer TTail]
+      ? AnonymousSelectPayload<THead, PHead> | AnonymousSelectPayloadFromTuple<TTail, PTail>
+      : never
   : never
 
 export type SelectPayloadFromObject<TValue, TPattern extends object> = UnionToIntersection<
@@ -156,15 +158,17 @@ export type SelectPayloadFromTuple<TValue, TPatterns extends readonly unknown[]>
   SelectPayloadFromTupleUnion<TValue, TPatterns>
 >
 
-export type SelectPayloadFromTupleUnion<TValue, TPatterns extends readonly unknown[]> = TValue extends readonly [
-  infer THead,
-  ...infer TTail,
+export type SelectPayloadFromTupleUnion<TValue, TPatterns extends readonly unknown[]> = TPatterns extends readonly [
+  infer PHead,
+  ...infer PTail,
 ]
-  ? TPatterns extends readonly [infer PHead, ...infer PTail]
-    ? PHead extends RestPattern<infer TRest>
+  ? PHead extends RestPattern<infer TRest>
+    ? TValue extends readonly unknown[]
       ? SelectPayload<TValue[number], TRest>
-      : SelectPayload<THead, PHead> | SelectPayloadFromTupleUnion<TTail, PTail>
-    : never
+      : never
+    : TupleSlot<TValue> extends readonly [infer THead, infer TTail]
+      ? SelectPayload<THead, PHead> | SelectPayloadFromTupleUnion<TTail, PTail>
+      : never
   : never
 
 export type OptionalCollectValue<TValue, TPattern, TName extends PropertyKey> =
