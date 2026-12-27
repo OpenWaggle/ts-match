@@ -23,9 +23,9 @@
       "brotli": 1847
     },
     "{ assertMatching }": {
-      "minified": 30426,
-      "gzip": 7798,
-      "brotli": 7118
+      "minified": 29148,
+      "gzip": 7716,
+      "brotli": 7057
     },
     "{ group }": {
       "minified": 820,
@@ -33,14 +33,14 @@
       "brotli": 312
     },
     "{ isMatching }": {
-      "minified": 21369,
-      "gzip": 5447,
-      "brotli": 4948
+      "minified": 20098,
+      "gzip": 5384,
+      "brotli": 4924
     },
     "{ match }": {
-      "minified": 30719,
-      "gzip": 7911,
-      "brotli": 7264
+      "minified": 29447,
+      "gzip": 7842,
+      "brotli": 7216
     },
     "{ matchBy }": {
       "minified": 17361,
@@ -278,9 +278,9 @@
       "brotli": 1176
     },
     "{ match, P }": {
-      "minified": 34486,
-      "gzip": 8992,
-      "brotli": 8226
+      "minified": 33214,
+      "gzip": 8927,
+      "brotli": 8186
     },
     "{ matchBy, P }": {
       "minified": 21125,
@@ -288,34 +288,34 @@
       "brotli": 5444
     },
     "{ match, matchBy, P }": {
-      "minified": 46094,
-      "gzip": 11382,
-      "brotli": 10382
+      "minified": 44823,
+      "gzip": 11318,
+      "brotli": 10349
     },
     "{ isMatching, P }": {
-      "minified": 25133,
-      "gzip": 6530,
-      "brotli": 5943
+      "minified": 23860,
+      "gzip": 6462,
+      "brotli": 5909
     },
     "{ assertMatching, P }": {
-      "minified": 34188,
-      "gzip": 8883,
-      "brotli": 8116
+      "minified": 32913,
+      "gzip": 8807,
+      "brotli": 8073
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 51047,
-      "gzip": 12541,
-      "brotli": 11430
+      "minified": 49729,
+      "gzip": 12466,
+      "brotli": 11369
     },
     "everything": {
-      "minified": 52638,
-      "gzip": 12979,
-      "brotli": 11769
+      "minified": 51320,
+      "gzip": 12885,
+      "brotli": 11740
     },
     "subpath ./match": {
-      "minified": 30719,
-      "gzip": 7914,
-      "brotli": 7272
+      "minified": 29447,
+      "gzip": 7841,
+      "brotli": 7212
     },
     "subpath ./match-by": {
       "minified": 17361,
@@ -328,9 +328,9 @@
       "brotli": 1420
     },
     "subpath ./assertions": {
-      "minified": 30657,
-      "gzip": 7881,
-      "brotli": 7183
+      "minified": 29379,
+      "gzip": 7789,
+      "brotli": 7131
     },
     "subpath ./errors": {
       "minified": 6376,
@@ -348,9 +348,9 @@
       "brotli": 4967
     },
     "require()": {
-      "minified": 78069,
-      "gzip": 17130,
-      "brotli": 15206
+      "minified": 76229,
+      "gzip": 17011,
+      "brotli": 15180
     }
   }
 }
