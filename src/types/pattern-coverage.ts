@@ -44,12 +44,14 @@ import type {
   CoveredRecord,
   CoveredSet,
   HasLeadingOptionalTupleItem,
+  OptionalTupleItem,
   TupleCompatible,
 } from './collection-inference.js'
 import type { CoveredExactValue, CoveredObject, RemainingAfterObjectPattern } from './object-coverage.js'
 import type {
   CoveredTuple,
   RefineTupleItems,
+  RefineTupleRest,
   RemainingAfterTuplePattern,
   TupleMatchOutput,
   TupleRestCovers,
@@ -221,13 +223,24 @@ export type MatchedNonEmptyArray<TValue, TItemPattern> =
     ? TArray extends readonly []
       ? never
       : TArray extends readonly (infer TItem)[]
-        ? number extends TArray['length']
-          ? [MatchedValue<TItem, TItemPattern>] extends [never]
-            ? never
-            : NonEmptyArrayOutput<TArray, MatchedValue<TItem, TItemPattern>>
-          : EveryKnownArrayItemMatches<TArray, TItemPattern> extends true
+        ? TArray extends readonly [unknown, ...unknown[]]
+          ? EveryKnownArrayItemMatches<TArray, TItemPattern> extends true
             ? TArray
             : never
+          : HasLeadingOptionalTupleItem<TArray> extends true
+            ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+              ? [MatchedValue<OptionalTupleItem<VHead>, TItemPattern>] extends [never]
+                ? never
+                : TupleMatchOutput<
+                    TArray,
+                    [MatchedValue<OptionalTupleItem<VHead>, TItemPattern>, ...RefineTupleRest<VTail, TItemPattern>]
+                  >
+              : never
+            : number extends TArray['length']
+              ? [MatchedValue<TItem, TItemPattern>] extends [never]
+                ? never
+                : NonEmptyArrayOutput<TArray, MatchedValue<TItem, TItemPattern>>
+              : never
         : never
     : never
 

@@ -99,6 +99,16 @@ const _bothSelect = match(pair)
   .otherwise(() => 0)
 type _bothSelect = Expect<Equal<typeof _bothSelect, number>>
 
+// P.select inside P.rest over an optional-empty tail does not falsely promise a capture object.
+declare const oneItem: [string]
+const _restSelectEmptyTail = match(oneItem)
+  .with([P.string, P.rest(P.select('n', P.number))], (value) => {
+    type _value = Expect<Equal<typeof value, [string]>>
+    return value[0]
+  })
+  .exhaustive()
+type _restSelectEmptyTail = Expect<Equal<typeof _restSelectEmptyTail, string>>
+
 // Soundness: a single length does not exhaust a tuple with optional elements.
 // @ts-expect-error not exhaustive: [string, number] is not handled
 match(pair)
@@ -186,6 +196,24 @@ const _leadingOptionalNarrowed = match(leadingOptionalVariadic)
   })
   .otherwise(() => 0)
 type _leadingOptionalNarrowed = Expect<Equal<typeof _leadingOptionalNarrowed, number>>
+
+// Matching [] on [string?, ...number[]] leaves [string, ...number[]] so [P.string, P.rest(P.number)] exhausts it.
+const _leadingOptionalSplitEmpty = match(leadingOptionalVariadic)
+  .with([], () => 'empty')
+  .with([P.string, P.rest(P.number)], ([head]) => head)
+  .exhaustive()
+type _leadingOptionalSplitEmpty = Expect<Equal<typeof _leadingOptionalSplitEmpty, string>>
+
+// P.nonEmptyArray rejects impossible leading-optional tuple patterns and narrows index 0 to required.
+// @ts-expect-error allOptional starts with string?, so P.nonEmptyArray(P.boolean) can never match
+match(allOptional).with(P.nonEmptyArray(P.boolean), () => 'bad')
+// @ts-expect-error allOptional starts with string?, so P.nonEmptyArray(P.number) can never match
+match(allOptional).with(P.nonEmptyArray(P.number), () => 'bad')
+
+if (isMatching(P.nonEmptyArray(P.string), allOptional)) {
+  const _first: string = allOptional[0]
+  void _first
+}
 
 // @ts-expect-error index 0 can only be string when present, never number
 match(leadingOptionalVariadic).with([P.number, P.string], () => 'bad')

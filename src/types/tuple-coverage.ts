@@ -80,9 +80,13 @@ export type RemainingAfterTuplePattern<TValue, TPatterns extends readonly unknow
  */
 export type NonEmptyArrayRemaining<TArray extends readonly unknown[]> = TArray extends readonly [unknown, ...unknown[]]
   ? TArray
-  : TArray extends unknown[]
-    ? [TArray[number], ...TArray[number][]]
-    : readonly [TArray[number], ...TArray[number][]]
+  : HasLeadingOptionalTupleItem<TArray> extends true
+    ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+      ? TupleWithItem<TArray, [], OptionalTupleItem<VHead>, VTail>
+      : TArray
+    : TArray extends unknown[]
+      ? [TArray[number], ...TArray[number][]]
+      : readonly [TArray[number], ...TArray[number][]]
 
 export type TupleFailureUnion<
   TOriginal extends readonly unknown[],
