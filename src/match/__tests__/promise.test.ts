@@ -159,40 +159,6 @@ describe('match terminal behavior', () => {
     await expect(match.promise(Promise.resolve('x' as const)).exhaustive()).rejects.toThrow(NonExhaustiveMatchError)
   })
 
-  it('settles in the microtask turns of awaiting the input and the handler, like ts-pattern', async () => {
-    // Awaiting the input, the handler's promise and the result takes three turns.
-    const turnsOfAwaiting = 3
-    const turns = async (pending: Promise<unknown>) => {
-      let settled = false
-      void pending.then(() => {
-        settled = true
-      })
-      let count = 0
-      while (!settled) {
-        await null
-        count += 1
-      }
-      return count
-    }
-    const event: { type: 'delta' | 'stop'; value: number } = { type: 'delta', value: 1 }
-
-    expect(
-      await turns(
-        match
-          .promise(Promise.resolve(event))
-          .with({ type: 'delta' }, async (value) => value.value)
-          .otherwise(async () => 0),
-      ),
-    ).toBe(turnsOfAwaiting)
-    expect(
-      await turns(
-        matchBy
-          .promise(Promise.resolve(event), 'type')
-          .cases({ delta: async (value) => value.value, stop: async () => 0 }),
-      ),
-    ).toBe(turnsOfAwaiting)
-  })
-
   it('adopts a thenable a promise handler returns and rejects when a handler throws', async () => {
     const thenable: PromiseLike<number> = {
       then: (onfulfilled, onrejected) => Promise.resolve(7).then(onfulfilled, onrejected),

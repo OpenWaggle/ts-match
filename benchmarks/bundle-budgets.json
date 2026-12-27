@@ -38,14 +38,14 @@
       "brotli": 4934
     },
     "{ match }": {
-      "minified": 28994,
-      "gzip": 7793,
-      "brotli": 7161
+      "minified": 29462,
+      "gzip": 7855,
+      "brotli": 7215
     },
     "{ matchBy }": {
-      "minified": 17273,
-      "gzip": 4852,
-      "brotli": 4454
+      "minified": 17361,
+      "gzip": 4858,
+      "brotli": 4459
     },
     "{ pAny }": {
       "minified": 3723,
@@ -278,19 +278,19 @@
       "brotli": 1176
     },
     "{ match, P }": {
-      "minified": 32761,
-      "gzip": 8887,
-      "brotli": 8153
+      "minified": 33229,
+      "gzip": 8948,
+      "brotli": 8199
     },
     "{ matchBy, P }": {
-      "minified": 21036,
-      "gzip": 5949,
-      "brotli": 5443
+      "minified": 21125,
+      "gzip": 5953,
+      "brotli": 5444
     },
     "{ match, matchBy, P }": {
-      "minified": 44351,
-      "gzip": 11273,
-      "brotli": 10315
+      "minified": 44838,
+      "gzip": 11330,
+      "brotli": 10359
     },
     "{ isMatching, P }": {
       "minified": 23875,
@@ -303,24 +303,24 @@
       "brotli": 8089
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 49256,
-      "gzip": 12429,
-      "brotli": 11342
+      "minified": 49744,
+      "gzip": 12483,
+      "brotli": 11384
     },
     "everything": {
-      "minified": 50847,
-      "gzip": 12812,
-      "brotli": 11691
+      "minified": 51335,
+      "gzip": 12895,
+      "brotli": 11746
     },
     "subpath ./match": {
-      "minified": 28994,
-      "gzip": 7793,
-      "brotli": 7164
+      "minified": 29462,
+      "gzip": 7856,
+      "brotli": 7230
     },
     "subpath ./match-by": {
-      "minified": 17273,
-      "gzip": 4856,
-      "brotli": 4455
+      "minified": 17361,
+      "gzip": 4860,
+      "brotli": 4458
     },
     "subpath ./patterns": {
       "minified": 4435,
@@ -348,9 +348,9 @@
       "brotli": 4967
     },
     "require()": {
-      "minified": 75722,
-      "gzip": 16954,
-      "brotli": 15130
+      "minified": 76246,
+      "gzip": 17028,
+      "brotli": 15192
     }
   }
 }

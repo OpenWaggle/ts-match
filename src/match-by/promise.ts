@@ -34,7 +34,7 @@ export class PromiseMatchByBuilderImpl {
   }
 
   cases(handlersOrEntries: unknown, ..._missing: readonly unknown[]): Promise<unknown> {
-    return evaluatePromiseExhaustive(this.input, (value) => {
+    return Promise.resolve(this.input).then((value) => {
       if (!Array.isArray(handlersOrEntries) && typeof handlersOrEntries !== 'function' && this.handled.length === 0) {
         return evaluateCaseMap(value, this.path, handlersOrEntries)
       }
