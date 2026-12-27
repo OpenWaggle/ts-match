@@ -107,6 +107,20 @@ describe('no-cheating', () => {
     expect(await findings('HEAD')).toEqual([
       'tsconfig.type-tests.optional-loose.json:1 [no-cheating/tsconfig] strictNullChecks turned off relative to tsconfig.json; a new tsconfig may only check as strictly or more',
     ])
+
+    // A new tsconfig also checks against strict flags added to tsconfig.json in the same diff.
+    rmSync(path.join(root, 'tsconfig.type-tests.optional-loose.json'))
+    write(
+      'tsconfig.json',
+      '{ "compilerOptions": { "strict": true, "exactOptionalPropertyTypes": true, "noUncheckedIndexedAccess": true, "skipLibCheck": false }, "include": ["src", "type-tests"] }\n',
+    )
+    write(
+      'tsconfig.extra.json',
+      '{ "extends": "./tsconfig.json", "compilerOptions": { "noUncheckedIndexedAccess": false } }\n',
+    )
+    expect(await findings('HEAD')).toEqual([
+      'tsconfig.extra.json:1 [no-cheating/tsconfig] noUncheckedIndexedAccess turned off relative to tsconfig.json; a new tsconfig may only check as strictly or more',
+    ])
   })
 
   it('reports each way of checking less, committed or not, against the base', async () => {

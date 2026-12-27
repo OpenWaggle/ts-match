@@ -109,29 +109,48 @@ function weakenedFlags(before: ParsedConfig, after: ParsedConfig) {
   ]
 }
 
+function uniqueWeakenedFlags(baselines: readonly ParsedConfig[], after: ParsedConfig) {
+  const seen = new Set<string>()
+  const result: { readonly flag: string; readonly reason: string }[] = []
+  for (const base of baselines) {
+    for (const entry of weakenedFlags(base, after)) {
+      if (seen.has(entry.flag)) continue
+      seen.add(entry.flag)
+      result.push(entry)
+    }
+  }
+  return result
+}
+
 function strictnessFindings(
   file: string,
   old: ParsedConfig | undefined,
   now: ParsedConfig | undefined,
-  baseline: ParsedConfig | undefined,
-): Finding[] {
-  if (now === undefined) return []
+  baselines: readonly ParsedConfig[],
+) {
+  if (now === undefined) return [] satisfies Finding[]
   if (old !== undefined) {
-    return weakenedFlags(old, now).map(({ reason }) => ({
-      file,
-      id: 'tsconfig',
-      message: `${reason}; a tsconfig change may only check more`,
-    }))
+    return weakenedFlags(old, now).map(
+      ({ reason }) =>
+        ({
+          file,
+          id: 'tsconfig',
+          message: `${reason}; a tsconfig change may only check more`,
+        }) satisfies Finding,
+    )
   }
-  if (file === BASELINE_TSCONFIG || baseline === undefined) return []
+  if (file === BASELINE_TSCONFIG || baselines.length === 0) return [] satisfies Finding[]
   const allowed = SANCTIONED_LOOSER_TSCONFIGS[file]
-  return weakenedFlags(baseline, now)
+  return uniqueWeakenedFlags(baselines, now)
     .filter(({ flag: name }) => !allowed?.has(name))
-    .map(({ reason }) => ({
-      file,
-      id: 'tsconfig',
-      message: `${reason} relative to ${BASELINE_TSCONFIG}; a new tsconfig may only check as strictly or more`,
-    }))
+    .map(
+      ({ reason }) =>
+        ({
+          file,
+          id: 'tsconfig',
+          message: `${reason} relative to ${BASELINE_TSCONFIG}; a new tsconfig may only check as strictly or more`,
+        }) satisfies Finding,
+    )
 }
 
 function checkedFiles(configs: ReadonlyMap<string, ParsedConfig | undefined>) {
@@ -164,9 +183,11 @@ export async function tsconfigFindings(input: TsconfigCheckInput) {
     id: 'tsconfig',
     message: `${file} is no longer type-checked by any tsconfig; a tsconfig change may only check more`,
   }))
-  const baseline = before.get(BASELINE_TSCONFIG) ?? after.get(BASELINE_TSCONFIG)
+  const baselines = [before.get(BASELINE_TSCONFIG), after.get(BASELINE_TSCONFIG)].filter(
+    (config): config is ParsedConfig => config !== undefined,
+  )
   for (const file of configs) {
-    findings.push(...strictnessFindings(file, before.get(file), after.get(file), baseline))
+    findings.push(...strictnessFindings(file, before.get(file), after.get(file), baselines))
   }
   return findings
 }
