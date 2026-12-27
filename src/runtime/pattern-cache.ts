@@ -196,6 +196,13 @@ const rememberedPatterns: unknown[] = []
 const rememberedSummaries: PatternCaptureSummary[] = []
 let rememberedCount = 0
 
+/**
+ * Most summaries one attempt remembers. A capture-free match run from a predicate
+ * inside an attempt remembers into it too, so without a bound every predicate call
+ * would make the list, and each lookup, longer.
+ */
+const MAX_REMEMBERED_SUMMARIES = 32
+
 /** Index where the current attempt's summaries start, or `-1` outside an attempt. */
 let attemptStart = -1
 
@@ -222,7 +229,7 @@ export function closeAttemptSummaries(outer: number) {
 }
 
 function rememberSummary(pattern: object, summary: PatternCaptureSummary) {
-  if (attemptStart < 0) return
+  if (attemptStart < 0 || rememberedCount - attemptStart >= MAX_REMEMBERED_SUMMARIES) return
   rememberedPatterns[rememberedCount] = pattern
   rememberedSummaries[rememberedCount] = summary
   rememberedCount += 1

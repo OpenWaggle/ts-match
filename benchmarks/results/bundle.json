@@ -37,9 +37,9 @@
       "name": "ts-match { assertMatching }",
       "library": "ts-match",
       "entry": "{ assertMatching }",
-      "minified": 29148,
-      "gzip": 7716,
-      "brotli": 7057
+      "minified": 29163,
+      "gzip": 7736,
+      "brotli": 7080
     },
     {
       "name": "ts-match { group }",
@@ -53,17 +53,17 @@
       "name": "ts-match { isMatching }",
       "library": "ts-match",
       "entry": "{ isMatching }",
-      "minified": 20098,
-      "gzip": 5384,
-      "brotli": 4924
+      "minified": 20113,
+      "gzip": 5401,
+      "brotli": 4934
     },
     {
       "name": "ts-match { match }",
       "library": "ts-match",
       "entry": "{ match }",
-      "minified": 29447,
-      "gzip": 7842,
-      "brotli": 7216
+      "minified": 29462,
+      "gzip": 7855,
+      "brotli": 7215
     },
     {
       "name": "ts-match { matchBy }",
@@ -445,9 +445,9 @@
       "name": "ts-match { match, P }",
       "library": "ts-match",
       "entry": "{ match, P }",
-      "minified": 33214,
-      "gzip": 8927,
-      "brotli": 8186
+      "minified": 33229,
+      "gzip": 8948,
+      "brotli": 8199
     },
     {
       "name": "ts-match { matchBy, P }",
@@ -461,49 +461,49 @@
       "name": "ts-match { match, matchBy, P }",
       "library": "ts-match",
       "entry": "{ match, matchBy, P }",
-      "minified": 44823,
-      "gzip": 11318,
-      "brotli": 10349
+      "minified": 44838,
+      "gzip": 11330,
+      "brotli": 10359
     },
     {
       "name": "ts-match { isMatching, P }",
       "library": "ts-match",
       "entry": "{ isMatching, P }",
-      "minified": 23860,
-      "gzip": 6462,
-      "brotli": 5909
+      "minified": 23875,
+      "gzip": 6481,
+      "brotli": 5922
     },
     {
       "name": "ts-match { assertMatching, P }",
       "library": "ts-match",
       "entry": "{ assertMatching, P }",
-      "minified": 32913,
-      "gzip": 8807,
-      "brotli": 8073
+      "minified": 32928,
+      "gzip": 8825,
+      "brotli": 8089
     },
     {
       "name": "ts-match { match, matchBy, P, isMatching, assertMatching }",
       "library": "ts-match",
       "entry": "{ match, matchBy, P, isMatching, assertMatching }",
-      "minified": 49729,
-      "gzip": 12466,
-      "brotli": 11369
+      "minified": 49744,
+      "gzip": 12483,
+      "brotli": 11384
     },
     {
       "name": "ts-match everything",
       "library": "ts-match",
       "entry": "everything",
-      "minified": 51320,
-      "gzip": 12885,
-      "brotli": 11740
+      "minified": 51335,
+      "gzip": 12895,
+      "brotli": 11746
     },
     {
       "name": "ts-match subpath ./match",
       "library": "ts-match",
       "entry": "subpath ./match",
-      "minified": 29447,
-      "gzip": 7841,
-      "brotli": 7212
+      "minified": 29462,
+      "gzip": 7856,
+      "brotli": 7230
     },
     {
       "name": "ts-match subpath ./match-by",
@@ -525,9 +525,9 @@
       "name": "ts-match subpath ./assertions",
       "library": "ts-match",
       "entry": "subpath ./assertions",
-      "minified": 29379,
-      "gzip": 7789,
-      "brotli": 7131
+      "minified": 29394,
+      "gzip": 7804,
+      "brotli": 7144
     },
     {
       "name": "ts-match subpath ./errors",
@@ -557,9 +557,9 @@
       "name": "ts-match require()",
       "library": "ts-match",
       "entry": "require()",
-      "minified": 76229,
-      "gzip": 17011,
-      "brotli": 15180
+      "minified": 76246,
+      "gzip": 17028,
+      "brotli": 15192
     },
     {
       "name": "ts-pattern { match }",
