@@ -21,14 +21,18 @@ export type TupleCompatible<
           : TupleCompatible<VTail, TTail>
       : number extends TArray['length']
         ? BroadArrayTupleCompatible<TArray[number], TPatterns>
-        : false
-  : TArray extends readonly []
+        : TArray extends readonly []
+          ? false
+          : TArray extends readonly [(infer VHead)?, ...infer VTail]
+            ? [MatchedValue<VHead, THead>] extends [never]
+              ? false
+              : TTail extends readonly [RestPattern<infer TRestTail>]
+                ? EveryTupleItemMatches<VTail, TRestTail>
+                : TupleCompatible<VTail, TTail>
+            : false
+  : [] extends TArray
     ? true
-    : TArray extends readonly [unknown, ...unknown[]]
-      ? false
-      : number extends TArray['length']
-        ? true
-        : false
+    : false
 
 export type BroadArrayTupleCompatible<TItem, TPatterns extends readonly unknown[]> = TPatterns extends readonly [
   infer THead,

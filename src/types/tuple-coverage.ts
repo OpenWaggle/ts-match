@@ -24,13 +24,27 @@ export type CoveredTuple<TValue, TPatterns extends readonly unknown[]> =
       : never
     : never
 
+export type TupleRestCovers<TArray extends readonly unknown[], TRest> = TArray extends readonly []
+  ? true
+  : TArray extends readonly [infer VHead, ...infer VTail]
+    ? AllItemsCovered<VHead, TRest> extends true
+      ? TupleRestCovers<VTail, TRest>
+      : false
+    : number extends TArray['length']
+      ? AllItemsCovered<TArray[number], TRest>
+      : TArray extends readonly [(infer VHead)?, ...infer VTail]
+        ? AllItemsCovered<VHead, TRest> extends true
+          ? TupleRestCovers<VTail, TRest>
+          : false
+        : false
+
 export type TupleCovers<
   TArray extends readonly unknown[],
   TPatterns extends readonly unknown[],
 > = TPatterns extends readonly [infer THead, ...infer TTail]
   ? THead extends RestPattern<infer TRest>
     ? TTail extends readonly []
-      ? AllItemsCovered<TArray[number], TRest>
+      ? TupleRestCovers<TArray, TRest>
       : false
     : TArray extends readonly [infer VHead, ...infer VTail]
       ? AllItemsCovered<VHead, THead> extends true
@@ -86,9 +100,32 @@ export type TupleFailureUnion<
           TFailures | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<VHead, PHead>, VTail>
         >
     : TOriginal
-  : TPatterns extends readonly []
-    ? TFailures
-    : TOriginal
+  : TItems extends readonly []
+    ? TPatterns extends readonly []
+      ? TFailures
+      : TOriginal
+    : TItems extends readonly [(infer VHead)?, ...infer VTail]
+      ? TPatterns extends readonly []
+        ? TFailures | TupleWithItem<TOriginal, TPrefix, VHead, VTail>
+        : TPatterns extends readonly [infer PHead, ...infer PTail]
+          ? PHead extends RestPattern<unknown>
+            ? TOriginal
+            : TupleFailureUnion<
+                TOriginal,
+                VTail,
+                PTail,
+                [...TPrefix, VHead],
+                | TFailures
+                | TupleOf<TOriginal, TPrefix>
+                | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<VHead, PHead>, VTail>
+              >
+          : TOriginal
+      : TOriginal
+
+export type TupleOf<
+  TOriginal extends readonly unknown[],
+  TItems extends readonly unknown[],
+> = TOriginal extends unknown[] ? [...TItems] : readonly [...TItems]
 
 export type TupleWithItem<
   TOriginal extends readonly unknown[],

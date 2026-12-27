@@ -12,22 +12,22 @@ Type instantiations per consumer scenario (`benchmarks/types/`), compiled one at
 
 | Scenario                                  | ts-match TS 7             | ts-pattern TS 7           | ts-match TS 6             | ts-pattern TS 6           |
 | ----------------------------------------- | ------------------------- | ------------------------- | ------------------------- | ------------------------- |
-| Import only (checks the declarations)     | 128,109                   | 68,926                    | 98,878                    | 64,002                    |
-| `match` exhaustive, 5 variants            | 142,537                   | 83,206                    | 113,140                   | 77,950                    |
-| `match` exhaustive, 25 variants           | 277,540                   | 198,755                   | 248,105                   | 193,503                   |
-| `match` exhaustive, 100 variants          | 1,954,090                 | 1,771,280                 | 1,924,505                 | 1,766,028                 |
-| `match` non-exhaustive error, 25 variants | 275,591 (error by design) | 207,602 (error by design) | 246,153 (error by design) | 202,234 (error by design) |
-| `matchBy` `.cases`, 25 tags               | 168,909                   | —                         | 139,386                   | —                         |
-| `matchBy` nested path                     | 144,761                   | 110,811                   | 115,162                   | 105,555                   |
-| Deep object patterns                      | 179,514                   | 92,610                    | 149,662                   | 86,964                    |
-| Tuple, rest and array patterns            | 152,223                   | 89,243                    | 124,069                   | 82,188                    |
-| Named and anonymous `P.select`            | 167,259                   | 92,487                    | 137,667                   | 86,772                    |
-| `P.collect` in arrays and maps            | 163,633                   | —                         | 133,143                   | —                         |
-| `P.union` and `P.intersection` chains     | 180,585                   | 98,215                    | 150,807                   | 92,080                    |
-| `match.promise` and `matchBy.promise`     | 159,311                   | —                         | 129,148                   | —                         |
-| `match.handler` and `matchBy.handler`     | 165,259                   | —                         | 135,166                   | —                         |
-| `isMatching` on records and objects       | 131,518                   | 70,767                    | 101,761                   | 64,760                    |
-| `assertMatching` on a record config       | 132,806                   | —                         | 103,021                   | —                         |
+| Import only (checks the declarations)     | 128,191                   | 68,926                    | 98,975                    | 64,002                    |
+| `match` exhaustive, 5 variants            | 142,515                   | 83,206                    | 113,145                   | 77,950                    |
+| `match` exhaustive, 25 variants           | 276,163                   | 198,755                   | 246,794                   | 193,503                   |
+| `match` exhaustive, 100 variants          | 1,933,363                 | 1,771,280                 | 1,903,994                 | 1,766,028                 |
+| `match` non-exhaustive error, 25 variants | 274,219 (error by design) | 207,602 (error by design) | 244,846 (error by design) | 202,234 (error by design) |
+| `matchBy` `.cases`, 25 tags               | 168,991                   | —                         | 139,483                   | —                         |
+| `matchBy` nested path                     | 144,843                   | 110,811                   | 115,259                   | 105,555                   |
+| Deep object patterns                      | 179,403                   | 92,610                    | 149,598                   | 86,964                    |
+| Tuple, rest and array patterns            | 151,268                   | 89,243                    | 123,227                   | 82,188                    |
+| Named and anonymous `P.select`            | 167,164                   | 92,487                    | 137,611                   | 86,772                    |
+| `P.collect` in arrays and maps            | 163,667                   | —                         | 133,204                   | —                         |
+| `P.union` and `P.intersection` chains     | 180,563                   | 98,215                    | 150,812                   | 92,080                    |
+| `match.promise` and `matchBy.promise`     | 159,298                   | —                         | 129,165                   | —                         |
+| `match.handler` and `matchBy.handler`     | 165,245                   | —                         | 135,183                   | —                         |
+| `isMatching` on records and objects       | 131,600                   | 70,767                    | 101,858                   | 64,760                    |
+| `assertMatching` on a record config       | 132,888                   | —                         | 103,118                   | —                         |
 
 <!-- benchmarks:types:end -->
 

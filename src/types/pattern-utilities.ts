@@ -22,8 +22,8 @@ export type ObjectPatternSuggestion<TValue> = {
   readonly [K in PatternKey<TValue>]?: MatchPatternSuggestion<PatternValueAtKey<TValue, K>>
 }
 
-export type ArrayPatternSuggestion<TValue> = TValue extends readonly (infer TItem)[]
-  ? readonly MatchPatternSuggestion<TItem>[]
+export type ArrayPatternSuggestion<TValue> = TValue extends readonly unknown[]
+  ? { readonly [K in keyof TValue]: MatchPatternSuggestion<TValue[K]> }
   : never
 
 /**
