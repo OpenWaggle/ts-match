@@ -152,8 +152,8 @@ declare const basket: Basket
 
 const _matchArrayProperty = match(basket)
   .with({ items: [P.string] }, (value) => {
-    type _value = Expect<Equal<typeof value, { items: string[] }>>
-    return value.items.length
+    type _value = Expect<Equal<typeof value, { items: [string] }>>
+    return value.items[0].length
   })
   .otherwise(() => 0)
 type _matchArrayPropertyReturn = Expect<Equal<typeof _matchArrayProperty, number>>

@@ -20,3 +20,9 @@ declare const rows: readonly (readonly [string, number])[]
 export const firstRow: string = match(rows)
   .with(P.array([P.string, P.number]), (value) => value.map(([name]) => name).join(','))
   .otherwise(() => '')
+
+declare const coords: readonly number[]
+
+export const pairSum: number = match(coords)
+  .with([P.number, P.number], ([x, y]) => x + y)
+  .otherwise(() => 0)
