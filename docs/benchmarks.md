@@ -40,15 +40,15 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 | Import                  | ts-match minified | ts-match gzip | ts-match brotli | ts-pattern gzip |
 | ----------------------- | ----------------- | ------------- | --------------- | --------------- |
-| `{ match }`             | 27.6 kB           | 7.6 kB        | 6.9 kB          | 1.8 kB          |
-| `{ matchBy }`           | 16.5 kB           | 4.7 kB        | 4.3 kB          | —               |
+| `{ match }`             | 27.4 kB           | 7.5 kB        | 6.9 kB          | 1.8 kB          |
+| `{ matchBy }`           | 16.3 kB           | 4.6 kB        | 4.3 kB          | —               |
 | `{ P }`                 | 3.6 kB            | 1.3 kB        | 1.2 kB          | 2.3 kB          |
 | `{ isMatching }`        | 19.6 kB           | 5.3 kB        | 4.9 kB          | 1.5 kB          |
 | `{ assertMatching }`    | 27.8 kB           | 7.5 kB        | 6.9 kB          | —               |
-| `{ match, P }`          | 31.3 kB           | 8.6 kB        | 7.9 kB          | 2.7 kB          |
-| `{ match, matchBy, P }` | 42.9 kB           | 11.0 kB       | 10.1 kB         | —               |
-| Everything (`export *`) | 49.4 kB           | 12.6 kB       | 11.5 kB         | 2.7 kB          |
-| `require()`             | 73.7 kB           | 16.7 kB       | 14.8 kB         | —               |
+| `{ match, P }`          | 31.1 kB           | 8.6 kB        | 7.9 kB          | 2.7 kB          |
+| `{ match, matchBy, P }` | 42.7 kB           | 11.0 kB       | 10.1 kB         | —               |
+| Everything (`export *`) | 49.2 kB           | 12.6 kB       | 11.4 kB         | 2.7 kB          |
+| `require()`             | 73.3 kB           | 16.6 kB       | 14.8 kB         | —               |
 
 <!-- benchmarks:bundle:end -->
 
