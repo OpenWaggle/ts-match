@@ -9,13 +9,7 @@ import {
   mergeUnionAlternativeSelection,
   type SelectionState,
 } from './selection.js'
-import {
-  assertNoArraySelection,
-  assertNoMapSelection,
-  assertNoRecordSelection,
-  assertNoSelect,
-  assertNoSetSelection,
-} from './selection-rules.js'
+import { validateContainerPattern } from './selection-rules.js'
 
 /**
  * Captures `undefined` payloads for selections inside optional missing branches.
@@ -30,8 +24,7 @@ function captureUndefinedFromBuiltIn(pattern: BuiltInPattern, selection: Selecti
   if (captureUndefinedFromUnion(pattern, selection, options)) return
   if (captureUndefinedFromIntersection(pattern, selection, options)) return
   if (captureUndefinedFromUnary(pattern, selection, options)) return
-  if (captureUndefinedFromCollection(pattern, selection, options)) return
-  validateRepeatedSelectionContainers(pattern)
+  captureUndefinedFromCollection(pattern, selection, options)
 }
 
 /**
@@ -107,7 +100,7 @@ function captureUndefinedFromIntersection(pattern: BuiltInPattern, selection: Se
 function captureUndefinedFromUnary(pattern: BuiltInPattern, selection: SelectionState, options: MatchOptions) {
   const kind = pattern[PATTERN_TOKEN]
   if (kind === 'exclude') {
-    assertNoSelect(pattern.pattern, 'P.exclude(pattern) cannot contain P.select(...).')
+    validateContainerPattern(pattern)
     return true
   }
   if (kind !== 'optional' && kind !== 'exact') return false
@@ -130,18 +123,18 @@ function captureUndefinedFromCollection(pattern: BuiltInPattern, selection: Sele
     return true
   }
   if (kind === 'array' || kind === 'non-empty-array') {
-    validateRepeatedSelectionContainers(pattern)
+    validateContainerPattern(pattern)
     captureUndefinedSelections(pattern.item, selection, repeatedOptions(options))
     return true
   }
   if (kind === 'record' || kind === 'non-empty-record') {
-    validateRepeatedSelectionContainers(pattern)
+    validateContainerPattern(pattern)
     captureUndefinedSelections(pattern.key, selection, repeatedOptions(options))
     captureUndefinedSelections(pattern.value, selection, repeatedOptions(options))
     return true
   }
   if (kind === 'map') {
-    validateRepeatedSelectionContainers(pattern)
+    validateContainerPattern(pattern)
     if (pattern.mode === 'homogeneous') {
       captureUndefinedSelections(pattern.key, selection, repeatedOptions(options))
       captureUndefinedSelections(pattern.value, selection, repeatedOptions(options))
@@ -154,7 +147,7 @@ function captureUndefinedFromCollection(pattern: BuiltInPattern, selection: Sele
     return true
   }
   if (kind === 'set') {
-    validateRepeatedSelectionContainers(pattern)
+    validateContainerPattern(pattern)
     for (const valuePattern of pattern.values)
       captureUndefinedSelections(valuePattern, selection, repeatedOptions(options))
     return true
@@ -162,35 +155,6 @@ function captureUndefinedFromCollection(pattern: BuiltInPattern, selection: Sele
   if (kind !== 'tuple') return false
   for (const item of pattern.items) captureUndefinedSelections(item, selection, options)
   return true
-}
-
-/**
- * Enforces selection restrictions for repeated container helpers.
- *
- * @param pattern - Built-in pattern to validate.
- * @throws {TypeError} When repeated array or record patterns contain selections.
- * @see https://github.com/OpenWaggle/ts-match#invalid-pattern-helper-placement
- */
-export function validateRepeatedSelectionContainers(pattern: BuiltInPattern) {
-  const kind = pattern[PATTERN_TOKEN]
-  if (kind === 'array') {
-    assertNoArraySelection(pattern.item, 'array')
-  }
-  if (kind === 'non-empty-array') {
-    assertNoArraySelection(pattern.item, 'nonEmptyArray')
-  }
-  if (kind === 'record') {
-    assertNoRecordSelection(pattern.key, pattern.value, 'record')
-  }
-  if (kind === 'non-empty-record') {
-    assertNoRecordSelection(pattern.key, pattern.value, 'nonEmptyRecord')
-  }
-  if (kind === 'map') {
-    assertNoMapSelection(pattern)
-  }
-  if (kind === 'set') {
-    assertNoSetSelection(pattern)
-  }
 }
 
 /**

@@ -9,10 +9,11 @@ export interface BunBuildOptions {
   readonly outdir?: string
 }
 
-/** Bundled output text and the input files that reached it. */
+/** Bundled output text, the input files that reached it, and the minified bytes each input left in the output. */
 export interface BunBuildResult {
   readonly text: string
   readonly inputs: readonly string[]
+  readonly bytesInOutput: Readonly<Record<string, number>>
 }
 
 function isCallable(value: unknown): value is (...args: readonly unknown[]) => unknown {
@@ -22,7 +23,10 @@ function isCallable(value: unknown): value is (...args: readonly unknown[]) => u
 const buildOutputPattern = {
   success: true,
   outputs: P.array({ text: P.when(isCallable) }),
-  metafile: { inputs: P.record(P.string, P.any) },
+  metafile: {
+    inputs: P.record(P.string, P.any),
+    outputs: P.record(P.string, { inputs: P.record(P.string, { bytesInOutput: P.number }) }),
+  },
 }
 
 /**
@@ -32,7 +36,7 @@ const buildOutputPattern = {
  * `globalThis` and the result is validated before use.
  *
  * @param options - Entry points, format, target and minification.
- * @returns Output text and the metafile input paths.
+ * @returns Output text, the metafile input paths and each input's bytes in the output.
  * @throws When not running on Bun, when the build fails, or when it emits other than one file.
  */
 export async function bunBuild(options: BunBuildOptions): Promise<BunBuildResult> {
@@ -46,5 +50,10 @@ export async function bunBuild(options: BunBuildOptions): Promise<BunBuildResult
   if (output === undefined || extra.length > 0) throw new Error(`expected one bundle, got ${result.outputs.length}`)
   const text: unknown = await output.text.call(output)
   if (typeof text !== 'string') throw new Error('Bun.build output text is not a string')
-  return { text, inputs: Object.keys(result.metafile.inputs) }
+  const bytesInOutput = Object.fromEntries(
+    Object.values(result.metafile.outputs).flatMap((meta) =>
+      Object.entries(meta.inputs).map(([path, { bytesInOutput: bytes }]) => [path, bytes] as const),
+    ),
+  )
+  return { text, inputs: Object.keys(result.metafile.inputs), bytesInOutput }
 }

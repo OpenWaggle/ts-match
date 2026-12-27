@@ -112,6 +112,31 @@ describe('match', () => {
     ).toThrow(TypeError)
   })
 
+  it('names the container in runtime placement errors for JavaScript callers', () => {
+    const select: unknown = P.select()
+    const collect: unknown = P.collect('ids', P.string)
+    const inside = (helper: string) => `P.select(...) cannot be used inside P.${helper}(...).`
+    const collectInExclude = 'P.exclude(pattern) cannot contain P.collect(...).'
+    const cases: readonly (readonly [unknown, unknown, string])[] = [
+      [P.array(select), [], inside('array')],
+      [P.nonEmptyArray(select), [], inside('nonEmptyArray')],
+      [P.record(P.string, select), {}, inside('record')],
+      [P.nonEmptyRecord(P.string, select), {}, inside('nonEmptyRecord')],
+      [P.map(P.string, select), new Map(), inside('map')],
+      [P.map(['id', select]), new Map(), inside('map')],
+      [P.set(select), new Set(), inside('set')],
+      [P.exclude(select), 1, 'P.exclude(pattern) cannot contain P.select(...).'],
+      [P.exclude(P.array(collect)), 1, collectInExclude],
+      [P.array(P.exclude(collect)), [], collectInExclude],
+      // The whole pattern's P.collect placement is checked before any container rule.
+      [P.array({ id: select, tags: P.exclude(collect) }), [], collectInExclude],
+      [{ ids: P.optional(P.array(select)) }, {}, inside('array')],
+    ]
+    for (const [pattern, value, message] of cases) {
+      expect(() => isMatching(pattern, value)).toThrow(new TypeError(message))
+    }
+  })
+
   it('supports collection captures in repeated arrays and unions', () => {
     const mixedRuntimeValue: unknown = ['a', 1]
 
