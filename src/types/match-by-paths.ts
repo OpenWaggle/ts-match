@@ -164,6 +164,29 @@ export type TagOverlaps<TPathValue, TTag> = [LiteralMatch<TPathValue, TTag>] ext
 
 export type TagFullyCovers<TPathValue, TTag> = [TPathValue] extends [TTag] ? true : false
 
+/**
+ * Property a path step refines. A tag that cannot be `undefined` needs the key
+ * present and its value not nullish, so the property becomes required; a tag
+ * that can be `undefined` also matches an absent or nullish parent, so the
+ * property keeps its modifiers.
+ */
+export type RefinedPathKey<TValue, TKey extends keyof TValue, TTag, TRefined> = undefined extends TTag
+  ? { [K in keyof Pick<TValue, TKey>]: TRefined }
+  : { [K in keyof Pick<TValue, TKey>]-?: TRefined }
+
+/**
+ * Narrows a path's value by its tag like `LiteralMatch`, except that an
+ * `undefined` tag adds no `undefined` of its own (only for an `unknown` value):
+ * it keeps the value's, so an absent optional property stays absent under
+ * `exactOptionalPropertyTypes`.
+ */
+export type PathLeafMatch<TValue, TTag> =
+  | Extract<TValue, TTag>
+  | (TTag extends TValue ? (TTag extends undefined ? (unknown extends TValue ? TTag : never) : TTag) : never)
+
+/** Drops a nullish parent of a nested path unless the tag can match the `undefined` read through it. */
+export type PathParentValue<TValue, TTag> = undefined extends TTag ? TValue : NonNullable<TValue>
+
 export type RefineByPath<TValue, TPath extends PropertyPath, TTag> = TPath extends readonly PropertyKey[]
   ? RefineByTuplePath<TValue, TPath, TTag>
   : TPath extends string
@@ -173,12 +196,15 @@ export type RefineByPath<TValue, TPath extends PropertyPath, TTag> = TPath exten
 export type RefineByDotPath<TValue, TPath extends string, TTag> = TPath extends `${infer THead}.${infer TTail}`
   ? TValue extends object
     ? THead extends keyof TValue
-      ? Simplify<Omit<TValue, THead> & { [K in THead]: RefineByDotPath<TValue[K], TTail, TTag> }>
+      ? Simplify<
+          Omit<TValue, THead> &
+            RefinedPathKey<TValue, THead, TTag, RefineByDotPath<PathParentValue<TValue[THead], TTag>, TTail, TTag>>
+        >
       : TValue
     : TValue
   : TValue extends object
     ? TPath extends keyof TValue
-      ? Simplify<Omit<TValue, TPath> & { [K in TPath]: LiteralMatch<TValue[K], TTag> }>
+      ? Simplify<Omit<TValue, TPath> & RefinedPathKey<TValue, TPath, TTag, PathLeafMatch<TValue[TPath], TTag>>>
       : TValue
     : TValue
 
@@ -188,10 +214,13 @@ export type RefineByTuplePath<TValue, TPath extends readonly PropertyKey[], TTag
 ]
   ? TValue extends object
     ? THead extends keyof TValue
-      ? Simplify<Omit<TValue, THead> & { [K in THead]: RefineByTuplePath<TValue[K], TTail, TTag> }>
+      ? Simplify<
+          Omit<TValue, THead> &
+            RefinedPathKey<TValue, THead, TTag, RefineByTuplePath<PathParentValue<TValue[THead], TTag>, TTail, TTag>>
+        >
       : TValue
     : TValue
-  : LiteralMatch<TValue, TTag>
+  : PathLeafMatch<TValue, TTag>
 
 export type NormalizedCaseKey<TTag> = TTag extends true
   ? 'true'
