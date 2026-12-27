@@ -4,7 +4,7 @@
     {
       "scenario": "array collect",
       "maxSlowdown": 1.5,
-      "reason": "P.collect over arrays against ts-pattern P.array with P.select; measured 1.01x-1.11x on three Node 24 CI runs of #71. Bimodal: a full GC that leaves no live P.select or P.collect drops their frozen hidden class and deoptimizes the capture path. Tracked in #54."
+      "reason": "P.collect over arrays against ts-pattern P.array with P.select; measured 1.01x-1.11x on three Node 24 CI runs of #71. Bimodal: a full GC that leaves no live P.select or P.collect drops their frozen hidden class and deoptimizes the capture path. Tracked in #72."
     }
   ]
 }
