@@ -277,11 +277,11 @@ export type MatchedTuple<TValue, TPatterns extends readonly unknown[]> =
   Extract<TValue, readonly unknown[]> extends infer TArray
     ? TArray extends readonly unknown[]
       ? TupleCompatible<TArray, TPatterns> extends true
-        ? number extends TArray['length']
-          ? HasLeadingOptionalTupleItem<TArray> extends true
+        ? [] extends TArray
+          ? TupleMatchOutput<TArray, RefineTupleItems<TArray, TPatterns>>
+          : HasLeadingOptionalTupleItem<TArray> extends true
             ? TupleMatchOutput<TArray, RefineTupleItems<TArray, TPatterns>>
             : TArray
-          : TupleMatchOutput<TArray, RefineTupleItems<TArray, TPatterns>>
         : IsUnsafe<TArray> extends true
           ? InferTuplePattern<TPatterns>
           : never
