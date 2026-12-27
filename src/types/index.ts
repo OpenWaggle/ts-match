@@ -94,7 +94,7 @@ export type {
   PartialEntriesArgument,
 } from './match-by-arguments.js'
 
-export type { GuardedValue, HandlerInput } from './selection-payloads.js'
+export type { GuardedValue, HandlerInput, HandlerParameter } from './selection-payloads.js'
 
 export type {
   CaseMap,
