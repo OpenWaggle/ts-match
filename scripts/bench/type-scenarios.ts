@@ -39,6 +39,7 @@ export const TYPE_SCENARIOS: readonly TypeScenario[] = [
   { id: 'match-by-nested-path', title: '`matchBy` nested path', tsPattern: true },
   { id: 'deep-object-pattern', title: 'Deep object patterns', tsPattern: true },
   { id: 'tuple-array-patterns', title: 'Tuple, rest and array patterns', tsPattern: true },
+  { id: 'optional-tuple-patterns', title: 'Optional-element tuple patterns', tsPattern: false },
   { id: 'select-patterns', title: 'Named and anonymous `P.select`', tsPattern: true },
   { id: 'collect-patterns', title: '`P.collect` in arrays and maps', tsPattern: false },
   { id: 'union-intersection', title: '`P.union` and `P.intersection` chains', tsPattern: true },

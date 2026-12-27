@@ -9,7 +9,7 @@ import type {
   NextBranchOutput,
   NonExhaustiveMatchArgument,
   RemainingAfterPattern,
-  RemainingAfterPatterns,
+  RemainingAfterPatternList,
   ReturnTypeCompatibilityArgument,
   TerminalBranchOutput,
   UnsetReturnType,
@@ -93,7 +93,7 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
     ]
   ): PromiseMatchBuilder<
     TInput,
-    RemainingAfterPatterns<TRemaining, TPatterns[number]>,
+    RemainingAfterPatternList<TRemaining, TPatterns>,
     NextBranchOutput<TOutput, TExpected, TResult>,
     TExpected
   >
@@ -108,7 +108,7 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
     ]
   ): PromiseMatchBuilder<
     TInput,
-    RemainingAfterPatterns<TRemaining, TPatterns[number]>,
+    RemainingAfterPatternList<TRemaining, TPatterns>,
     NextBranchOutput<TOutput, TExpected, TResult>,
     TExpected
   >

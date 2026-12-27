@@ -78,6 +78,38 @@ describe('match', () => {
     ).toBe(true)
   })
 
+  it('matches tuples with optional elements across omitted, present, and explicit undefined lengths', () => {
+    const classify = (pair: [string, (number | undefined)?]) =>
+      match(pair)
+        .with([P.string], ([name]) => `one:${name}`)
+        .with([P.string, P.number], ([name, count]) => `two:${name}:${String(count)}`)
+        .with([P.string, P.optional(P.number)], ([name]) => `undef:${name}`)
+        .exhaustive()
+
+    expect(classify(['a'])).toBe('one:a')
+    expect(classify(['a', 2])).toBe('two:a:2')
+    expect(classify(['a', undefined])).toBe('undef:a')
+
+    // P.optional at index 1 still requires tuple length 2.
+    const oneItem: [string, (number | undefined)?] = ['a']
+    expect(
+      match(oneItem)
+        .with([P.string, P.optional(P.number)], () => 'len2')
+        .otherwise(() => 'len1'),
+    ).toBe('len1')
+
+    // P.select inside P.rest yields the raw tuple when the rest slice is empty and the capture object when non-empty.
+    const restSelect = (input: [string, number?]) =>
+      match(input)
+        .with([P.string, P.rest(P.select('n', P.number))], (payload) =>
+          Array.isArray(payload) ? `raw:${payload[0]}` : `num:${String(payload.n)}`,
+        )
+        .exhaustive()
+
+    expect(restSelect(['a'])).toBe('raw:a')
+    expect(restSelect(['a', 7])).toBe('num:7')
+  })
+
   it('supports exact deep object matching', () => {
     expect(
       match({ user: { name: 'Diego' } })

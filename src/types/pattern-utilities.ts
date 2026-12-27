@@ -1,6 +1,41 @@
 import type { GROUP_TOKEN } from '../group/token.js'
-import type { Discriminant, OptionalPattern, Primitive } from './pattern-core.js'
+import type { Discriminant, OptionalPattern, Primitive, UnionPattern } from './pattern-core.js'
 import type { BuiltInPattern, PatternKey, PatternValueAtKey } from './pattern-collections.js'
+
+export type OptionalSelectionPayload<TPayload> = [TPayload] extends [never]
+  ? never
+  : TPayload extends object
+    ? { [K in keyof TPayload]: TPayload[K] | undefined }
+    : TPayload | undefined
+
+export type MergeSelectPayloads<TLeft, TRight> = [TLeft] extends [never]
+  ? TRight
+  : [TRight] extends [never]
+    ? TLeft
+    : TLeft extends unknown
+      ? TRight extends unknown
+        ? TLeft extends object
+          ? TRight extends object
+            ? Simplify<TLeft & TRight>
+            : TLeft
+          : TLeft
+        : never
+      : never
+
+export type HasDirectUnion<TPatterns extends readonly unknown[]> =
+  Extract<TPatterns[number], UnionPattern<readonly unknown[]>> extends never ? false : true
+
+export type ExpandIntersectionMembers<TPatterns extends readonly unknown[]> = TPatterns extends readonly []
+  ? readonly []
+  : TPatterns extends readonly [infer THead, ...infer TTail]
+    ? (THead extends UnionPattern<infer TOptions> ? TOptions[number] : THead) extends infer TMember
+      ? TMember extends unknown
+        ? ExpandIntersectionMembers<TTail> extends infer TRest extends readonly unknown[]
+          ? readonly [TMember, ...TRest]
+          : never
+        : never
+      : never
+    : TPatterns
 
 export type IsPlainObjectPattern<TPattern> = TPattern extends BuiltInPattern | readonly unknown[]
   ? false
@@ -18,13 +53,38 @@ export type AllPlainObjectPatterns<TPatterns extends readonly unknown[]> = TPatt
       : false
     : false
 
-export type ObjectPatternSuggestion<TValue> = {
-  readonly [K in PatternKey<TValue>]?: MatchPatternSuggestion<PatternValueAtKey<TValue, K>>
+type SuggestionDepth = readonly [never, 0, 1, 2, 3]
+
+type ObjectPatternSuggestionAt<TValue, TDepth extends number> = {
+  readonly [K in PatternKey<TValue>]?: MatchPatternSuggestionAt<PatternValueAtKey<TValue, K>, SuggestionDepth[TDepth]>
 }
 
-export type ArrayPatternSuggestion<TValue> = TValue extends readonly (infer TItem)[]
-  ? readonly MatchPatternSuggestion<TItem>[]
+type ArrayPatternSuggestionAt<TValue, TDepth extends number> = TValue extends readonly unknown[]
+  ? number extends TValue['length']
+    ? [] extends TValue
+      ? Required<TValue> extends readonly [unknown, ...unknown[]]
+        ? { readonly [K in keyof TValue]: MatchPatternSuggestionAt<TValue[K], SuggestionDepth[TDepth]> }
+        : readonly MatchPatternSuggestionAt<TValue[number], SuggestionDepth[TDepth]>[]
+      : { readonly [K in keyof TValue]: MatchPatternSuggestionAt<TValue[K], SuggestionDepth[TDepth]> }
+    : { readonly [K in keyof TValue]: MatchPatternSuggestionAt<TValue[K], SuggestionDepth[TDepth]> }
   : never
+
+type MatchPatternSuggestionAt<TValue, TDepth extends number> = [TDepth] extends [never]
+  ? never
+  : IsUnsafe<TValue> extends true
+    ? never
+    :
+        | Extract<TValue, Primitive>
+        | ArrayPatternSuggestionAt<TValue, TDepth>
+        | (TValue extends readonly unknown[]
+            ? never
+            : TValue extends object
+              ? ObjectPatternSuggestionAt<TValue, TDepth>
+              : never)
+
+export type ObjectPatternSuggestion<TValue> = ObjectPatternSuggestionAt<TValue, 4>
+
+export type ArrayPatternSuggestion<TValue> = ArrayPatternSuggestionAt<TValue, 4>
 
 /**
  * Autocomplete-friendly structural pattern shape accepted by `match(...).with(...)`.
@@ -36,13 +96,7 @@ export type ArrayPatternSuggestion<TValue> = TValue extends readonly (infer TIte
  * @typeParam TValue - Value type currently remaining in a match chain.
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#match-a-value
  */
-export type MatchPatternSuggestion<TValue> =
-  IsUnsafe<TValue> extends true
-    ? never
-    :
-        | Extract<TValue, Primitive>
-        | ArrayPatternSuggestion<TValue>
-        | (TValue extends object ? ObjectPatternSuggestion<TValue> : never)
+export type MatchPatternSuggestion<TValue> = MatchPatternSuggestionAt<TValue, 4>
 
 /**
  * Object entry created by `group(...)` for grouped `matchBy(...).cases(...)` handling.

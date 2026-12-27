@@ -6,5 +6,8 @@
     "exactOptionalPropertyTypes": false
   },
   "include": [],
-  "files": ["type-tests/integration/optional-property-narrowing.typecheck.ts"]
+  "files": [
+    "type-tests/integration/optional-property-narrowing.typecheck.ts",
+    "type-tests/integration/optional-tuple-narrowing.typecheck.ts"
+  ]
 }

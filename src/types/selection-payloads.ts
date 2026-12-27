@@ -27,29 +27,17 @@ import type {
   RuntimeCaptureName,
   RuntimeCaptureNames,
 } from './capture-detection.js'
-import type { RuntimeComparableKey } from './collection-inference.js'
+import type { RuntimeComparableKey, TupleSlot } from './collection-inference.js'
 import type { MatchedValue } from './pattern-inference.js'
-import type { Simplify, UnionToIntersection } from './pattern-utilities.js'
-
-export type OptionalSelectionPayload<TPayload> = [TPayload] extends [never]
-  ? never
-  : TPayload extends object
-    ? { [K in keyof TPayload]: TPayload[K] | undefined }
-    : TPayload | undefined
-
-export type MergeSelectPayloads<TLeft, TRight> = [TLeft] extends [never]
-  ? TRight
-  : [TRight] extends [never]
-    ? TLeft
-    : TLeft extends unknown
-      ? TRight extends unknown
-        ? TLeft extends object
-          ? TRight extends object
-            ? Simplify<TLeft & TRight>
-            : TLeft
-          : TLeft
-        : never
-      : never
+import type {
+  ExpandIntersectionMembers,
+  HasDirectUnion,
+  MergeSelectPayloads,
+  OptionalSelectionPayload,
+  Simplify,
+  UnionToIntersection,
+} from './pattern-utilities.js'
+import type { ExpandedRestMatch, HasRestSelection } from './tuple-coverage.js'
 
 export type SelectPayloadFromIntersection<
   TValue,
@@ -137,15 +125,17 @@ export type AnonymousSelectPayload<TValue, TPattern> =
                       }[keyof TPattern]
                     : never
 
-export type AnonymousSelectPayloadFromTuple<TValue, TPatterns extends readonly unknown[]> = TValue extends readonly [
-  infer THead,
-  ...infer TTail,
+export type AnonymousSelectPayloadFromTuple<TValue, TPatterns extends readonly unknown[]> = TPatterns extends readonly [
+  infer PHead,
+  ...infer PTail,
 ]
-  ? TPatterns extends readonly [infer PHead, ...infer PTail]
-    ? PHead extends RestPattern<infer TRest>
+  ? PHead extends RestPattern<infer TRest>
+    ? TValue extends readonly [unknown, ...unknown[]]
       ? AnonymousSelectPayload<TValue[number], TRest>
-      : AnonymousSelectPayload<THead, PHead> | AnonymousSelectPayloadFromTuple<TTail, PTail>
-    : never
+      : never
+    : TupleSlot<TValue> extends readonly [infer THead, infer TTail]
+      ? AnonymousSelectPayload<THead, PHead> | AnonymousSelectPayloadFromTuple<TTail, PTail>
+      : never
   : never
 
 export type SelectPayloadFromObject<TValue, TPattern extends object> = UnionToIntersection<
@@ -156,15 +146,17 @@ export type SelectPayloadFromTuple<TValue, TPatterns extends readonly unknown[]>
   SelectPayloadFromTupleUnion<TValue, TPatterns>
 >
 
-export type SelectPayloadFromTupleUnion<TValue, TPatterns extends readonly unknown[]> = TValue extends readonly [
-  infer THead,
-  ...infer TTail,
+export type SelectPayloadFromTupleUnion<TValue, TPatterns extends readonly unknown[]> = TPatterns extends readonly [
+  infer PHead,
+  ...infer PTail,
 ]
-  ? TPatterns extends readonly [infer PHead, ...infer PTail]
-    ? PHead extends RestPattern<infer TRest>
+  ? PHead extends RestPattern<infer TRest>
+    ? TValue extends readonly [unknown, ...unknown[]]
       ? SelectPayload<TValue[number], TRest>
-      : SelectPayload<THead, PHead> | SelectPayloadFromTupleUnion<TTail, PTail>
-    : never
+      : never
+    : TupleSlot<TValue> extends readonly [infer THead, infer TTail]
+      ? SelectPayload<THead, PHead> | SelectPayloadFromTupleUnion<TTail, PTail>
+      : never
   : never
 
 export type OptionalCollectValue<TValue, TPattern, TName extends PropertyKey> =
@@ -249,36 +241,37 @@ export type MergeCapturePayload<TSelect, TCollect> = [TSelect] extends [never]
         : TSelect
       : TSelect
 
-type HasDirectUnion<TPatterns extends readonly unknown[]> =
-  Extract<TPatterns[number], UnionPattern<readonly unknown[]>> extends never ? false : true
-
-type ExpandIntersectionMembers<TPatterns extends readonly unknown[]> = TPatterns extends readonly []
-  ? readonly []
-  : TPatterns extends readonly [infer THead, ...infer TTail]
-    ? (THead extends UnionPattern<infer TOptions> ? TOptions[number] : THead) extends infer TMember
-      ? TMember extends unknown
-        ? ExpandIntersectionMembers<TTail> extends infer TRest extends readonly unknown[]
-          ? readonly [TMember, ...TRest]
-          : never
-        : never
-      : never
-    : TPatterns
-
-type HandlerInputForLeafPattern<TValue, TPattern> =
-  ContainsAnonymousSelection<TPattern> extends true
-    ? AnonymousSelectPayload<MatchedValue<TValue, TPattern>, TPattern> extends infer TAnonymous
+type RestCaptureInput<TMatched, TPattern> = TMatched extends unknown
+  ? ContainsAnonymousSelection<TPattern> extends true
+    ? AnonymousSelectPayload<TMatched, TPattern> extends infer TAnonymous
       ? [TAnonymous] extends [never]
-        ? MatchedValue<TValue, TPattern>
+        ? TMatched
         : TAnonymous
       : never
-    : MergeCapturePayload<
-          SelectPayload<MatchedValue<TValue, TPattern>, TPattern>,
-          CollectPayload<MatchedValue<TValue, TPattern>, TPattern>
-        > extends infer TCapture
+    : MergeCapturePayload<SelectPayload<TMatched, TPattern>, CollectPayload<TMatched, TPattern>> extends infer TCapture
       ? [TCapture] extends [never]
-        ? MatchedValue<TValue, TPattern>
+        ? TMatched
         : Simplify<TCapture>
       : never
+  : never
+
+type HandlerInputForLeafPattern<TValue, TPattern> =
+  HasRestSelection<TPattern> extends true
+    ? RestCaptureInput<ExpandedRestMatch<MatchedValue<TValue, TPattern>, TPattern>, TPattern>
+    : ContainsAnonymousSelection<TPattern> extends true
+      ? AnonymousSelectPayload<MatchedValue<TValue, TPattern>, TPattern> extends infer TAnonymous
+        ? [TAnonymous] extends [never]
+          ? MatchedValue<TValue, TPattern>
+          : TAnonymous
+        : never
+      : MergeCapturePayload<
+            SelectPayload<MatchedValue<TValue, TPattern>, TPattern>,
+            CollectPayload<MatchedValue<TValue, TPattern>, TPattern>
+          > extends infer TCapture
+        ? [TCapture] extends [never]
+          ? MatchedValue<TValue, TPattern>
+          : Simplify<TCapture>
+        : never
 
 /**
  * Computes the value passed to a `match(...).with(...)` handler.

@@ -1,7 +1,8 @@
-import type { RestPattern } from './pattern-collections.js'
+import type { RestPattern, TuplePattern } from './pattern-collections.js'
+import type { ContainsAnonymousSelection, NamedSelectNames } from './capture-detection.js'
 import type { IsUnsafe } from './pattern-utilities.js'
-import type { InferTuplePattern } from './pattern-inference.js'
-import type { TupleCompatible } from './collection-inference.js'
+import type { InferTuplePattern, MatchedValue } from './pattern-inference.js'
+import type { HasLeadingOptionalTupleItem, OptionalTupleItem, TupleCompatible } from './collection-inference.js'
 import type { AllItemsCovered, RemainingAfterPattern } from './pattern-coverage.js'
 
 /**
@@ -24,13 +25,29 @@ export type CoveredTuple<TValue, TPatterns extends readonly unknown[]> =
       : never
     : never
 
+export type TupleRestCovers<TArray extends readonly unknown[], TRest> = TArray extends readonly []
+  ? true
+  : TArray extends readonly [infer VHead, ...infer VTail]
+    ? AllItemsCovered<VHead, TRest> extends true
+      ? TupleRestCovers<VTail, TRest>
+      : false
+    : HasLeadingOptionalTupleItem<TArray> extends true
+      ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+        ? AllItemsCovered<OptionalTupleItem<VHead>, TRest> extends true
+          ? TupleRestCovers<VTail, TRest>
+          : false
+        : false
+      : number extends TArray['length']
+        ? AllItemsCovered<TArray[number], TRest>
+        : false
+
 export type TupleCovers<
   TArray extends readonly unknown[],
   TPatterns extends readonly unknown[],
 > = TPatterns extends readonly [infer THead, ...infer TTail]
   ? THead extends RestPattern<infer TRest>
     ? TTail extends readonly []
-      ? AllItemsCovered<TArray[number], TRest>
+      ? TupleRestCovers<TArray, TRest>
       : false
     : TArray extends readonly [infer VHead, ...infer VTail]
       ? AllItemsCovered<VHead, THead> extends true
@@ -62,11 +79,15 @@ export type RemainingAfterTuplePattern<TValue, TPatterns extends readonly unknow
  * the same array with at least one item, so a later `[head, P.rest(...)]` can
  * cover it. Arrays with a fixed leading part cannot be empty and stay whole.
  */
-export type NonEmptyArrayRemaining<TArray extends readonly unknown[]> = TArray extends readonly [unknown, ...unknown[]]
-  ? TArray
-  : TArray extends unknown[]
-    ? [TArray[number], ...TArray[number][]]
-    : readonly [TArray[number], ...TArray[number][]]
+export type NonEmptyArrayRemaining<TArray extends readonly unknown[]> = [] extends TArray
+  ? HasLeadingOptionalTupleItem<TArray> extends true
+    ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+      ? TupleWithItem<TArray, [], OptionalTupleItem<VHead>, VTail>
+      : TArray
+    : TArray extends unknown[]
+      ? [TArray[number], ...TArray[number][]]
+      : readonly [TArray[number], ...TArray[number][]]
+  : TArray
 
 export type TupleFailureUnion<
   TOriginal extends readonly unknown[],
@@ -76,8 +97,12 @@ export type TupleFailureUnion<
   TFailures = never,
 > = TItems extends readonly [infer VHead, ...infer VTail]
   ? TPatterns extends readonly [infer PHead, ...infer PTail]
-    ? PHead extends RestPattern<unknown>
-      ? TOriginal
+    ? PHead extends RestPattern<infer TRest>
+      ? PTail extends readonly []
+        ? TupleRestCovers<TItems, TRest> extends true
+          ? TFailures
+          : TOriginal
+        : TOriginal
       : TupleFailureUnion<
           TOriginal,
           VTail,
@@ -86,9 +111,132 @@ export type TupleFailureUnion<
           TFailures | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<VHead, PHead>, VTail>
         >
     : TOriginal
-  : TPatterns extends readonly []
-    ? TFailures
-    : TOriginal
+  : TItems extends readonly []
+    ? TPatterns extends readonly []
+      ? TFailures
+      : TOriginal
+    : TItems extends readonly [(infer VHead)?, ...infer VTail]
+      ? TPatterns extends readonly []
+        ? TFailures | TupleWithItem<TOriginal, TPrefix, OptionalTupleItem<VHead>, VTail>
+        : TPatterns extends readonly [infer PHead, ...infer PTail]
+          ? PHead extends RestPattern<infer TRest>
+            ? PTail extends readonly []
+              ? TupleRestCovers<TItems, TRest> extends true
+                ? TFailures
+                : TOriginal
+              : TOriginal
+            : TupleFailureUnion<
+                TOriginal,
+                VTail,
+                PTail,
+                [...TPrefix, OptionalTupleItem<VHead>],
+                | TFailures
+                | TupleOf<TOriginal, TPrefix>
+                | TupleWithItem<TOriginal, TPrefix, RemainingAfterPattern<OptionalTupleItem<VHead>, PHead>, VTail>
+              >
+          : TOriginal
+      : TOriginal
+
+export type RefineTupleRest<
+  TArray extends readonly unknown[],
+  TRest,
+  TAcc extends readonly unknown[] = [],
+> = TArray extends readonly []
+  ? TAcc
+  : TArray extends readonly [infer VHead, ...infer VTail]
+    ? RefineTupleRest<VTail, TRest, [...TAcc, MatchedValue<VHead, TRest>]>
+    : HasLeadingOptionalTupleItem<TArray> extends true
+      ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+        ? [MatchedValue<OptionalTupleItem<VHead>, TRest>] extends [never]
+          ? TAcc
+          : RefineTupleRest<VTail, TRest, [...TAcc, MatchedValue<OptionalTupleItem<VHead>, TRest>?]>
+        : TAcc
+      : number extends TArray['length']
+        ? [MatchedValue<TArray[number], TRest>] extends [never]
+          ? TAcc
+          : [...TAcc, ...MatchedValue<TArray[number], TRest>[]]
+        : TAcc
+
+export type RefineTupleItems<
+  TArray extends readonly unknown[],
+  TPatterns extends readonly unknown[],
+  TAcc extends readonly unknown[] = [],
+> = TPatterns extends readonly [infer PHead, ...infer PTail]
+  ? PHead extends RestPattern<infer TRest>
+    ? [...TAcc, ...RefineTupleRest<TArray, TRest>]
+    : TArray extends readonly [infer VHead, ...infer VTail]
+      ? RefineTupleItems<VTail, PTail, [...TAcc, MatchedValue<VHead, PHead>]>
+      : HasLeadingOptionalTupleItem<TArray> extends true
+        ? TArray extends readonly [(infer VHead)?, ...infer VTail]
+          ? RefineTupleItems<VTail, PTail, [...TAcc, MatchedValue<OptionalTupleItem<VHead>, PHead>]>
+          : TAcc
+        : number extends TArray['length']
+          ? RefineTupleItems<TArray, PTail, [...TAcc, MatchedValue<TArray[number], PHead>]>
+          : TAcc
+  : TAcc
+
+export type TupleMatchOutput<
+  TSource extends readonly unknown[],
+  TItems extends readonly unknown[],
+> = TSource extends unknown[] ? [...TItems] : readonly [...TItems]
+
+export type HasRestSelection<TPattern> = TPattern extends
+  | readonly [...unknown[], RestPattern<infer TRest>]
+  | TuplePattern<readonly [...unknown[], RestPattern<infer TRest>]>
+  ? ContainsAnonymousSelection<TRest> extends true
+    ? true
+    : [NamedSelectNames<TRest>] extends [never]
+      ? false
+      : true
+  : false
+
+/**
+ * Splits a matched tuple whose trailing `P.rest(...)` slice may be empty into its
+ * empty-tail shape and its non-empty-tail shape, so selection payloads reflect
+ * both zero-iteration and non-empty runtime rest matches.
+ */
+export type SplitMaybeEmptyRestTuple<
+  TOriginal extends readonly unknown[],
+  TItems extends readonly unknown[],
+  TPatterns extends readonly unknown[],
+  TPrefix extends readonly unknown[] = [],
+> = TPatterns extends readonly [infer PHead, ...infer PTail]
+  ? PHead extends RestPattern<unknown>
+    ? TItems extends readonly []
+      ? TOriginal
+      : TItems extends readonly [unknown, ...unknown[]]
+        ? TOriginal
+        : HasLeadingOptionalTupleItem<TItems> extends true
+          ? TItems extends readonly [(infer VHead)?, ...infer VTail]
+            ?
+                | TupleMatchOutput<TOriginal, TPrefix>
+                | TupleMatchOutput<TOriginal, [...TPrefix, OptionalTupleItem<VHead>, ...VTail]>
+            : TOriginal
+          : number extends TItems['length']
+            ?
+                | TupleMatchOutput<TOriginal, TPrefix>
+                | TupleMatchOutput<TOriginal, [...TPrefix, TItems[number], ...TItems]>
+            : TOriginal
+    : TItems extends readonly [infer VHead, ...infer VTail]
+      ? SplitMaybeEmptyRestTuple<TOriginal, VTail, PTail, [...TPrefix, VHead]>
+      : TOriginal
+  : TOriginal
+
+export type ExpandedRestMatch<TMatched, TPattern> =
+  HasRestSelection<TPattern> extends true
+    ? TMatched extends readonly unknown[]
+      ? TPattern extends TuplePattern<infer TItems>
+        ? SplitMaybeEmptyRestTuple<TMatched, TMatched, TItems>
+        : TPattern extends readonly unknown[]
+          ? SplitMaybeEmptyRestTuple<TMatched, TMatched, TPattern>
+          : TMatched
+      : TMatched
+    : TMatched
+
+export type TupleOf<
+  TOriginal extends readonly unknown[],
+  TItems extends readonly unknown[],
+> = TOriginal extends unknown[] ? [...TItems] : readonly [...TItems]
 
 export type TupleWithItem<
   TOriginal extends readonly unknown[],
