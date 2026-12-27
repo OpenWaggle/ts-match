@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { bunBuild } from './bun-build.js'
 import { bundleEntries, isToolingInput, type BundleEntry, type BundleLibrary } from './bundle-entries.js'
+import { bundleModules, type BundleModule } from './bundle-modules.js'
 
 const GZIP_LEVEL = 9
 
@@ -20,6 +21,8 @@ export interface BundleMeasurement {
   readonly id: string
   readonly library: BundleLibrary
   readonly sizes: BundleSizes
+  /** Modules in the bundle with their minified bytes, largest first. */
+  readonly modules: readonly BundleModule[]
   /** Entry rule violations (tooling modules in a runtime bundle, non-empty side-effect check). */
   readonly problems: readonly string[]
 }
@@ -53,14 +56,20 @@ function entryProblems(entry: BundleEntry, sizes: BundleSizes, inputs: readonly 
 async function measureEntry(entry: BundleEntry, directory: string, index: number): Promise<BundleMeasurement> {
   const entryPath = join(directory, `entry-${index}.${entry.format === 'cjs' ? 'cjs' : 'mjs'}`)
   writeFileSync(entryPath, entry.source)
-  const { text, inputs } = await bunBuild({
+  const { text, inputs, bytesInOutput } = await bunBuild({
     entrypoints: [entryPath],
     format: entry.format,
     target: entry.format === 'cjs' ? 'node' : 'browser',
     minify: true,
   })
   const sizes = measureText(text)
-  return { id: entry.id, library: entry.library, sizes, problems: entryProblems(entry, sizes, inputs) }
+  return {
+    id: entry.id,
+    library: entry.library,
+    sizes,
+    modules: bundleModules(bytesInOutput),
+    problems: entryProblems(entry, sizes, inputs),
+  }
 }
 
 /** Builds and measures every bundle entry with `Bun.build` (minified, tree-shaken). */

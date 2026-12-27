@@ -1,7 +1,7 @@
 import { assertMatching, P } from 'ts-match-stable'
 import { evaluateCeilings, type CeilingMeasurement } from './budgets.js'
 import { measureBundles, type BundleMeasurement, type BundleSizes } from './bundle-measure.js'
-import { exitWithFailures, hasFlag, readJsonFile } from './cli.js'
+import { exitWithFailures, flagValue, hasFlag, readJsonFile } from './cli.js'
 import { CLI_ARGUMENT_OFFSET, JSON_INDENT_SPACES } from '../script-utils.js'
 
 const BUDGET_FILE = 'benchmarks/bundle-budgets.json'
@@ -26,6 +26,22 @@ function printMeasurements(measurements: readonly BundleMeasurement[]) {
     const cells = METRICS.map((metric) => String(sizes[metric]).padStart(SIZE_WIDTH))
     console.log([id.padEnd(ID_WIDTH), library.padEnd(LIBRARY_WIDTH), ...cells].join(' '))
   }
+}
+
+const PERCENT = 100
+
+/** Prints the modules of one ts-match bundle (`--modules '{ match }'`) with their minified bytes and share. */
+function printModules(measurements: readonly BundleMeasurement[], id: string): readonly string[] {
+  const measurement = measurements.find((m) => m.library === 'ts-match' && m.id === id)
+  if (measurement === undefined) {
+    return [`--modules: no ts-match bundle "${id}"; pass an id from the bundle column above, for example '{ match }'`]
+  }
+  console.log(`\nmodules of ${id} (minified bytes; gzip and brotli compress across modules, so they are not split)`)
+  for (const { path, bytes } of measurement.modules) {
+    const share = ((bytes / measurement.sizes.minified) * PERCENT).toFixed(1)
+    console.log(`${path.padEnd(ID_WIDTH)} ${String(bytes).padStart(SIZE_WIDTH)} ${`${share}%`.padStart(SIZE_WIDTH)}`)
+  }
+  return []
 }
 
 /** Flattens `{ id: { gzip: n } }` into `"id (gzip)": n` so one ceiling check covers every metric. */
@@ -58,13 +74,15 @@ const args = process.argv.slice(CLI_ARGUMENT_OFFSET)
 const measurements = await measureBundles()
 printMeasurements(measurements)
 if (hasFlag(args, '--propose')) proposeBudgets(measurements)
+const modulesId = flagValue(args, '--modules')
 
 const failures = measurements.flatMap(({ id, problems }) => problems.map((problem) => `${id}: ${problem}`))
+if (modulesId !== undefined) failures.push(...printModules(measurements, modulesId))
 if (hasFlag(args, '--check')) failures.push(...checkBudgets(measurements))
 
 exitWithFailures(
   'bundle benchmark failed',
   failures,
-  `Find what grew with \`bun build --minify --metafile\`. Budgets live in ${BUDGET_FILE}; raising one needs a stated reason (no-cheating "budget").`,
+  `Find what grew with \`bun run bench:bundle -- --modules '<bundle>'\`. Budgets live in ${BUDGET_FILE}; raising one needs a stated reason (no-cheating "budget").`,
 )
 if (failures.length === 0) console.log(`\nbundle benchmark ok (${measurements.length} bundles)`)

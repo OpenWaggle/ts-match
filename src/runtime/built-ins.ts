@@ -14,13 +14,10 @@ import {
 import { captureUndefinedSelections } from './undefined-captures.js'
 import { matchPrimitivePattern } from './primitive-built-ins.js'
 import {
-  assertNoArraySelection,
-  assertNoMapSelection,
-  assertNoSelect,
-  assertNoSetSelection,
   ensureCollectedArrays,
   isValidatedContainer,
   markValidatedContainer,
+  validateContainerPattern,
 } from './selection-rules.js'
 import { matchTuple, type PatternMatcher } from './object-structures.js'
 import {
@@ -107,7 +104,7 @@ function matchUnaryPattern(
   const kind = pattern[PATTERN_TOKEN]
   if (kind === 'exclude') {
     if (!isValidatedContainer(pattern)) {
-      assertNoSelect(pattern.pattern, 'P.exclude(pattern) cannot contain P.select(...).')
+      validateContainerPattern(pattern)
       markValidatedContainer(pattern)
     }
     return !matcher(value, pattern.pattern, undefined, options)
@@ -165,14 +162,14 @@ function matchCollectionPattern(
   const kind = pattern[PATTERN_TOKEN]
   if (kind === 'array') {
     if (!isValidatedContainer(pattern)) {
-      assertNoArraySelection(pattern.item, 'array')
+      validateContainerPattern(pattern)
       markValidatedContainer(pattern)
     }
     return matchArrayItems(matcher, value, pattern.item, false, selection, options)
   }
   if (kind === 'non-empty-array') {
     if (!isValidatedContainer(pattern)) {
-      assertNoArraySelection(pattern.item, 'nonEmptyArray')
+      validateContainerPattern(pattern)
       markValidatedContainer(pattern)
     }
     return matchArrayItems(matcher, value, pattern.item, true, selection, options)
@@ -224,7 +221,7 @@ function matchMapOrSetPattern(
   const kind = pattern[PATTERN_TOKEN]
   if (kind === 'map') {
     if (!isValidatedContainer(pattern)) {
-      assertNoMapSelection(pattern)
+      validateContainerPattern(pattern)
       markValidatedContainer(pattern)
     }
     if (pattern.mode === 'homogeneous')
@@ -234,7 +231,7 @@ function matchMapOrSetPattern(
 
   if (kind !== 'set') return undefined
   if (!isValidatedContainer(pattern)) {
-    assertNoSetSelection(pattern)
+    validateContainerPattern(pattern)
     markValidatedContainer(pattern)
   }
   if (pattern.mode === 'homogeneous')

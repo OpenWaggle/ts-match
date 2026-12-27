@@ -20,44 +20,12 @@ export function containsCollect(pattern: unknown) {
   return getPatternCaptureSummary(pattern).hasCollect
 }
 
-export function assertNoSelect(pattern: unknown, message: string) {
+function assertNoSelect(pattern: unknown, message: string) {
   if (containsSelect(pattern)) throw new TypeError(message)
 }
 
-export function assertNoArraySelection(item: unknown, label: 'array' | 'nonEmptyArray') {
-  assertNoSelect(item, `P.select(...) cannot be used inside P.${label}(...).`)
-}
-
-export function assertNoRecordSelection(
-  keyPattern: unknown,
-  valuePattern: unknown,
-  label: 'record' | 'nonEmptyRecord',
-) {
-  if (containsSelect(keyPattern) || containsSelect(valuePattern)) {
-    throw new TypeError(`P.select(...) cannot be used inside P.${label}(...).`)
-  }
-}
-
-export function assertNoMapSelection(pattern: BuiltInPattern) {
-  if (pattern[PATTERN_TOKEN] !== 'map') return
-
-  if (pattern.mode === 'homogeneous') {
-    if (containsSelect(pattern.key) || containsSelect(pattern.value)) {
-      throw new TypeError('P.select(...) cannot be used inside P.map(...).')
-    }
-    return
-  }
-
-  for (const [keyPattern, valuePattern] of pattern.entries) {
-    if (containsSelect(keyPattern) || containsSelect(valuePattern)) {
-      throw new TypeError('P.select(...) cannot be used inside P.map(...).')
-    }
-  }
-}
-
-export function assertNoSetSelection(pattern: BuiltInPattern) {
-  if (pattern[PATTERN_TOKEN] !== 'set') return
-  if (pattern.values.some(containsSelect)) throw new TypeError('P.select(...) cannot be used inside P.set(...).')
+function assertNoContainerSelection(children: readonly unknown[], helper: string) {
+  if (children.some(containsSelect)) throw new TypeError(`P.select(...) cannot be used inside P.${helper}(...).`)
 }
 
 function validateEntryCollectPlacement(entries: readonly MapEntryPattern[], insideExclude: boolean) {
@@ -130,6 +98,33 @@ export function validateCollectPlacement(pattern: unknown, allowCollect: boolean
     for (const key of ownPatternKeys(pattern))
       validateCollectPlacement(readProperty(pattern, key), allowCollect, insideExclude)
   }
+}
+
+/**
+ * Enforces the selection rules of `P.exclude` and of the repeated container
+ * helpers (`P.array`, `P.nonEmptyArray`, `P.record`, `P.nonEmptyRecord`,
+ * `P.map`, `P.set`). `validateCollectPlacement` covers `P.collect` placement.
+ *
+ * @param pattern - Built-in pattern to validate; other kinds pass.
+ * @throws {TypeError} When the pattern holds a `P.select(...)`.
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/diagnostics.md#invalid-pattern-helper-placement
+ */
+export function validateContainerPattern(pattern: BuiltInPattern) {
+  const kind = pattern[PATTERN_TOKEN]
+  if (kind === 'exclude') {
+    assertNoSelect(pattern.pattern, 'P.exclude(pattern) cannot contain P.select(...).')
+    return
+  }
+  if (kind === 'array' || kind === 'non-empty-array') {
+    assertNoContainerSelection([pattern.item], kind === 'array' ? 'array' : 'nonEmptyArray')
+  } else if (kind === 'record' || kind === 'non-empty-record') {
+    assertNoContainerSelection([pattern.key, pattern.value], kind === 'record' ? 'record' : 'nonEmptyRecord')
+  } else if (kind === 'map') {
+    assertNoContainerSelection(
+      pattern.mode === 'homogeneous' ? [pattern.key, pattern.value] : pattern.entries.flat(),
+      'map',
+    )
+  } else if (kind === 'set') assertNoContainerSelection(pattern.values, 'set')
 }
 
 export function ensureCollectedArrays(selection: SelectionState | undefined, pattern: unknown) {
