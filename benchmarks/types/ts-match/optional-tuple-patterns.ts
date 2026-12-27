@@ -16,3 +16,11 @@ export const tripleLabel: string = match(triple)
 export const selectedCount: number = match(pair)
   .with([P.string, P.select()], (count) => count)
   .otherwise(() => 0)
+
+type TreeTuple = [string, TreeTuple?]
+declare const tree: TreeTuple
+
+export const treeRoot: string = match(tree)
+  .with([P.string], ([name]) => name)
+  .with([P.string, P._], ([name]) => name)
+  .exhaustive()

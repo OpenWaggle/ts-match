@@ -175,14 +175,71 @@ const _leadingOptionalRest = match(leadingOptionalVariadic)
   .exhaustive()
 type _leadingOptionalRest = Expect<Equal<typeof _leadingOptionalRest, 'ok'>>
 
+const _leadingOptionalNarrowed = match(leadingOptionalVariadic)
+  .with([P.string], (v) => {
+    type _v = Expect<Equal<typeof v, [string]>>
+    return v[0].length
+  })
+  .with([P.rest(P.boolean)], (v) => {
+    type _v = Expect<Equal<typeof v, []>>
+    return v.length
+  })
+  .otherwise(() => 0)
+type _leadingOptionalNarrowed = Expect<Equal<typeof _leadingOptionalNarrowed, number>>
+
 // @ts-expect-error index 0 can only be string when present, never number
 match(leadingOptionalVariadic).with([P.number, P.string], () => 'bad')
+
+// @ts-expect-error index 1 in [string?, ...number[]] can never be a string literal
+match(leadingOptionalVariadic).with(['hello', 'NOT_A_NUMBER'], () => 'bad')
 
 // @ts-expect-error under exactOptionalPropertyTypes, index 0 cannot be explicit undefined
 match(leadingOptionalVariadic).with([P.undefined], () => 'bad')
 
 // @ts-expect-error trailing required number cannot match P.rest(P.boolean)
 match(trailingRequiredVariadic).with([P.rest(P.boolean)], () => 'bad')
+
+// @ts-expect-error trailing required number cannot match [P.string]
+match(trailingRequiredVariadic).with([P.string], () => 'bad')
+
+// @ts-expect-error trailing required number cannot match ['ONLY_STRING']
+match(trailingRequiredVariadic).with(['ONLY_STRING'], () => 'bad')
+
+// @ts-expect-error trailing required number cannot match [P.number, P.string]
+match(trailingRequiredVariadic).with([P.number, P.string], () => 'bad')
+
+// @ts-expect-error trailing required number cannot match [P.string, P.rest(P.string)]
+match(trailingRequiredVariadic).with([P.string, P.rest(P.string)], () => 'bad')
+
+const _trailingRequiredValid = match(trailingRequiredVariadic)
+  .with([P.string, P.rest(P.number)], () => 'ok')
+  .otherwise(() => 'other')
+type _trailingRequiredValid = Expect<Equal<typeof _trailingRequiredValid, 'ok' | 'other'>>
+
+// Multi-pattern .with(p1, p2, ...) and P.union(p1, p2) exhaust optional tuples sequentially.
+const _multiPatternPair = match(pair)
+  .with([P.string], [P.string, P.number], () => 'ok')
+  .exhaustive()
+type _multiPatternPair = Expect<Equal<typeof _multiPatternPair, 'ok'>>
+
+const _unionPatternPair = match(pair)
+  .with(P.union([P.string], [P.string, P.number]), () => 'ok')
+  .exhaustive()
+type _unionPatternPair = Expect<Equal<typeof _unionPatternPair, 'ok'>>
+
+// Discriminated prefix with trailing P.rest(...) narrows remaining variants cleanly.
+declare const taggedOptionalPair: ['ping' | 'pong', number?]
+const _taggedOptionalExhaustive = match(taggedOptionalPair)
+  .with(['ping', P.rest(P.number)], () => 'ping')
+  .with(['pong', P.rest(P.number)], () => 'pong')
+  .exhaustive()
+type _taggedOptionalExhaustive = Expect<Equal<typeof _taggedOptionalExhaustive, 'ping' | 'pong'>>
+
+// P.array(P.string) does not exhaust [string, number?] because index 1 can be number.
+// @ts-expect-error not exhaustive: [string, number] does not match P.array(P.string)
+match(pair)
+  .with(P.array(P.string), () => 'strings')
+  .exhaustive()
 
 // All-optional tuples accept [], [string], [string, number] and exhaust across all three.
 const _allOptionalExhaustive = match(allOptional)

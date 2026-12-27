@@ -41,7 +41,11 @@ type MatchPatternSuggestionAt<TValue, TDepth extends number> = [TDepth] extends 
     :
         | Extract<TValue, Primitive>
         | ArrayPatternSuggestionAt<TValue, TDepth>
-        | (TValue extends object ? ObjectPatternSuggestionAt<TValue, TDepth> : never)
+        | (TValue extends readonly unknown[]
+            ? never
+            : TValue extends object
+              ? ObjectPatternSuggestionAt<TValue, TDepth>
+              : never)
 
 export type ObjectPatternSuggestion<TValue> = ObjectPatternSuggestionAt<TValue, 4>
 

@@ -51,9 +51,23 @@ export type TupleCompatible<
               ? EveryTupleItemMatches<VTail, TRestTail>
               : TupleCompatible<VTail, TTail>
           : false
-        : number extends TArray['length']
-          ? BroadArrayTupleCompatible<TArray[number], TPatterns>
-          : false
+        : TArray extends readonly [...infer VInit, infer VLast]
+          ? TPatterns extends readonly [...infer PInit, infer PLast]
+            ? PLast extends RestPattern<infer TRest>
+              ? TupleCompatible<TArray, PInit> extends true
+                ? true
+                : [MatchedValue<VLast, TRest>] extends [never]
+                  ? false
+                  : TupleCompatible<VInit, PInit> extends true
+                    ? true
+                    : TupleCompatible<VInit, TPatterns>
+              : [MatchedValue<VLast, PLast>] extends [never]
+                ? false
+                : TupleCompatible<VInit, PInit>
+            : false
+          : number extends TArray['length']
+            ? BroadArrayTupleCompatible<TArray[number], TPatterns>
+            : false
   : [] extends TArray
     ? true
     : false

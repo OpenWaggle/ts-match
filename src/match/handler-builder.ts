@@ -7,7 +7,7 @@ import type {
   NextBranchOutput,
   NonExhaustiveMatchArgument,
   RemainingAfterPattern,
-  RemainingAfterPatterns,
+  RemainingAfterPatternList,
   ReturnTypeCompatibilityArgument,
   TerminalBranchOutput,
   UnsetReturnType,
@@ -85,7 +85,7 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
     ]
   ): SyncMatchHandlerBuilder<
     TValue,
-    RemainingAfterPatterns<TRemaining, TPatterns[number]>,
+    RemainingAfterPatternList<TRemaining, TPatterns>,
     NextBranchOutput<TOutput, TExpected, TResult>,
     TExpected
   >
@@ -98,7 +98,7 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
     ]
   ): SyncMatchHandlerBuilder<
     TValue,
-    RemainingAfterPatterns<TRemaining, TPatterns[number]>,
+    RemainingAfterPatternList<TRemaining, TPatterns>,
     NextBranchOutput<TOutput, TExpected, TResult>,
     TExpected
   >

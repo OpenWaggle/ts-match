@@ -68,7 +68,7 @@ export type {
 
 export type { InferPattern, MatchedValue } from './pattern-inference.js'
 
-export type { RemainingAfterPattern, RemainingAfterPatterns } from './pattern-coverage.js'
+export type { RemainingAfterPattern, RemainingAfterPatternList, RemainingAfterPatterns } from './pattern-coverage.js'
 
 export type { DiagnosticArgs } from './pattern-diagnostics.js'
 
