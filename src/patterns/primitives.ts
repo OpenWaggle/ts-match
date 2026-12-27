@@ -39,7 +39,7 @@ function primitive<TPrimitive extends Primitive>(name: PrimitiveName<TPrimitive>
  * ```ts
  * match(value).with(P._, () => 'fallback').exhaustive()
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pWildcard: WildcardPattern = /* @__PURE__ */ kindPattern('wildcard')
 
@@ -53,7 +53,7 @@ export const pWildcard: WildcardPattern = /* @__PURE__ */ kindPattern('wildcard'
  * ```ts
  * match(value).with(P.any, () => 'accepted').exhaustive()
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pAny: WildcardPattern = pWildcard
 
@@ -67,7 +67,7 @@ export const pAny: WildcardPattern = pWildcard
  * ```ts
  * match(value).with(P.string, (text) => text.toUpperCase()).otherwise(() => '')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pString: PrimitivePattern<string> = /* @__PURE__ */ primitive('string')
 
@@ -81,7 +81,7 @@ export const pString: PrimitivePattern<string> = /* @__PURE__ */ primitive('stri
  * ```ts
  * match(value).with(P.number, (amount) => amount.toString()).otherwise(() => 'n/a')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pNumber: PrimitivePattern<number> = /* @__PURE__ */ primitive('number')
 
@@ -95,7 +95,7 @@ export const pNumber: PrimitivePattern<number> = /* @__PURE__ */ primitive('numb
  * ```ts
  * match(value).with(P.boolean, (flag) => String(flag)).otherwise(() => 'unknown')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pBoolean: PrimitivePattern<boolean> = /* @__PURE__ */ primitive('boolean')
 
@@ -109,7 +109,7 @@ export const pBoolean: PrimitivePattern<boolean> = /* @__PURE__ */ primitive('bo
  * ```ts
  * match(value).with(P.bigint, (id) => id.toString()).otherwise(() => '')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pBigint: PrimitivePattern<bigint> = /* @__PURE__ */ primitive('bigint')
 
@@ -122,7 +122,7 @@ export const pBigint: PrimitivePattern<bigint> = /* @__PURE__ */ primitive('bigi
  * ```ts
  * match(value).with(P.symbol, (key) => key.description).otherwise(() => undefined)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pSymbol: PrimitivePattern<symbol> = /* @__PURE__ */ primitive('symbol')
 
@@ -136,7 +136,7 @@ export const pSymbol: PrimitivePattern<symbol> = /* @__PURE__ */ primitive('symb
  * ```ts
  * match(value).with(P.null, () => 'empty').otherwise(() => 'present')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pNull: PrimitivePattern<null> = /* @__PURE__ */ primitive('null')
 
@@ -150,7 +150,7 @@ export const pNull: PrimitivePattern<null> = /* @__PURE__ */ primitive('null')
  * ```ts
  * match(value).with(P.undefined, () => 'missing').otherwise(() => 'present')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pUndefined: PrimitivePattern<undefined> = /* @__PURE__ */ primitive('undefined')
 
@@ -164,7 +164,7 @@ export const pUndefined: PrimitivePattern<undefined> = /* @__PURE__ */ primitive
  * ```ts
  * match(value).with(P.nan, () => 'not a number').otherwise(() => 'number-like')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pNan: NanPattern = /* @__PURE__ */ kindPattern('nan')
 
@@ -178,7 +178,7 @@ export const pNan: NanPattern = /* @__PURE__ */ kindPattern('nan')
  * ```ts
  * match(value).with(P.finite, (amount) => amount.toFixed(2)).otherwise(() => 'n/a')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pFinite: FinitePattern = /* @__PURE__ */ kindPattern('finite')
 
@@ -192,7 +192,7 @@ export const pFinite: FinitePattern = /* @__PURE__ */ kindPattern('finite')
  * ```ts
  * match(value).with(P.integer, (index) => index + 1).otherwise(() => 0)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const pInteger: IntegerPattern = /* @__PURE__ */ kindPattern('integer')
 
@@ -206,7 +206,7 @@ export const pInteger: IntegerPattern = /* @__PURE__ */ kindPattern('integer')
  * @param regex - Regular expression used to match string values.
  * @returns A frozen regular-expression string pattern helper.
  * @throws {TypeError} When `regex` is not a `RegExp` instance.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pRegex(regex: RegExp): RegexPattern {
   if (!(regex instanceof RegExp)) throw new TypeError('P.regex(...) requires a RegExp instance.')
@@ -276,7 +276,7 @@ export const pTemporalPlainMonthDay: TemporalPattern<'PlainMonthDay'> = /* @__PU
  * const key = { id: 1 }
  * match(value).with(P.literal(key), () => 'same reference').otherwise(() => 'other')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pLiteral<const TLiteral>(literal: TLiteral): LiteralPattern<TLiteral> {
   return freezePattern({ [PATTERN_TOKEN]: 'literal', literal })

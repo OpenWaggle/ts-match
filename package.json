@@ -27,7 +27,10 @@
   "files": [
     "dist",
     "dist-cjs",
+    "docs/benchmarks.md",
     "docs/design.md",
+    "docs/guides",
+    "docs/reference",
     "docs/release.md",
     "diagnostics",
     "examples",

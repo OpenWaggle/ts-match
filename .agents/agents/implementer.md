@@ -58,7 +58,8 @@ hold neither, so stay inside the task and ask when the task does not settle some
 - Before you submit, run the tests that cover what you changed, for example
   `bun --bun vitest run src/match/__tests__/index.test.ts` and `bun run test:type`. Report the
   exact commands.
-- A change to the public API updates `README.md` and `skills/ts-match/` in the same task. A change
+- A change to the public API updates the user docs (`docs/reference/api.md` and the guide that covers it) and
+  `skills/ts-match/` in the same task. A change
   that makes an ADR, a doc, a memory topic or a skill wrong updates it too.
 - Never push. Never run `git reset`, `clean`, `checkout`, `restore` or `stash`, never delete a
   branch, and never skip a hook. Every worktree of the repository shares one `git stash`.

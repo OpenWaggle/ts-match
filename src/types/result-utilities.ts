@@ -46,7 +46,7 @@ export type ReturnTypeCompatibilityArgument<TOutput, TResult> = [TOutput] extend
  *
  * @typeParam TActual - User-supplied object map.
  * @typeParam TAllowedKeys - Keys allowed for the selected tag union.
- * @see https://github.com/OpenWaggle/ts-match#object-map-case-mistakes
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/diagnostics.md#object-map-case-mistakes
  */
 export type NoExtraKeys<TActual, TAllowedKeys extends PropertyKey> =
   Exclude<keyof TActual, TAllowedKeys> extends infer TExtra
@@ -67,7 +67,7 @@ export type NoExtraKeys<TActual, TAllowedKeys extends PropertyKey> =
  * callers get straightforward control-flow narrowing without annotations.
  *
  * @typeParam T - Successful resolved output value.
- * @see https://github.com/OpenWaggle/ts-match#matchpromise
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/promises.md#match-a-promised-value
  */
 export type MatchPromiseResult<T> = { ok: true; value: T } | { ok: false; error: unknown }
 
@@ -75,6 +75,6 @@ export type MatchPromiseResult<T> = { ok: true; value: T } | { ok: false; error:
  * Recursively unwraps promise-like return types from promise match handlers.
  *
  * @typeParam T - Handler return type to unwrap.
- * @see https://github.com/OpenWaggle/ts-match#matchpromise
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/promises.md#match-a-promised-value
  */
 export type AwaitedReturn<T> = T extends PromiseLike<infer TResult> ? AwaitedReturn<TResult> : T

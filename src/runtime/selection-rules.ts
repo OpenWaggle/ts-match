@@ -107,7 +107,7 @@ export function validateCollectPlacement(pattern: unknown, allowCollect: boolean
  *
  * @param pattern - Built-in pattern to validate; other kinds pass.
  * @throws {TypeError} When the pattern holds a `P.select(...)`.
- * @see https://github.com/OpenWaggle/ts-match#invalid-pattern-helper-placement
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/diagnostics.md#invalid-pattern-helper-placement
  */
 export function validateContainerPattern(pattern: BuiltInPattern) {
   const kind = pattern[PATTERN_TOKEN]

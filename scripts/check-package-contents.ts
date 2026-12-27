@@ -14,6 +14,19 @@ const DIAGNOSTIC_FILES = [
   'pattern-helpers.errors.ts',
 ] as const
 
+const DOCS_GUIDES = [
+  'discriminated-unions.md',
+  'eslint-rules.md',
+  'getting-started.md',
+  'match-by.md',
+  'migrating-from-ts-pattern.md',
+  'promises.md',
+  'runtime-boundaries.md',
+  'structural-patterns.md',
+] as const
+
+const DOCS_REFERENCE = ['api.md', 'diagnostics.md', 'examples.md', 'limitations.md', 'patterns.md'] as const
+
 const EXAMPLE_FILES = [
   '01-basic-match.ts',
   '02-exhaustive-discriminated-union.ts',
@@ -82,7 +95,10 @@ const expectedPackageFiles = [
   'package/skills/ts-match/references/promises-and-errors.md',
   'package/CHANGELOG.md',
   'package/LICENSE',
+  'package/docs/benchmarks.md',
   'package/docs/design.md',
+  ...DOCS_GUIDES.map((fileName) => `package/docs/guides/${fileName}`),
+  ...DOCS_REFERENCE.map((fileName) => `package/docs/reference/${fileName}`),
   'package/docs/release.md',
   'package/benchmarks/benchmark-constants.ts',
   'package/benchmarks/benchmark-event-fixtures.ts',

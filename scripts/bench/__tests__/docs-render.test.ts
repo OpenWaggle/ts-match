@@ -40,7 +40,7 @@ describe('renderTypesSection', () => {
 })
 
 describe('renderBundleSection', () => {
-  it('shows README rows in kB with the ts-pattern gzip column', () => {
+  it('shows benchmark page rows in kB with the ts-pattern gzip column', () => {
     const row = { minified: 30700, gzip: 7900, brotli: 7300 }
     const section = renderBundleSection({
       bundler: 'Bun 1.5.0',

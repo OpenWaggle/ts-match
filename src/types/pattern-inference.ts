@@ -206,7 +206,7 @@ export type InferSetPattern<
  *
  * @typeParam TValue - Original candidate value type.
  * @typeParam TPattern - Pattern used for narrowing.
- * @see https://github.com/OpenWaggle/ts-match#handler-parameters-are-narrowed
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#what-typescript-infers
  */
 export type MatchedValue<TValue, TPattern> =
   TPattern extends RestPattern<unknown>

@@ -53,7 +53,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Adds one structural pattern branch.
    *
-   * @see https://github.com/OpenWaggle/ts-match#withpattern-handler
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#match-a-value
    */
   with<const TPattern extends MatchPatternSuggestion<TRemaining>, const TResult = never>(
     pattern: TPattern & SuggestedPattern<TPattern>,
@@ -68,7 +68,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Adds one validated structural pattern branch, including `P.*` helper patterns.
    *
-   * @see https://github.com/OpenWaggle/ts-match#patterns
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
    */
   with<const TPattern, const TResult = never>(
     pattern: TPattern & MatchPatternArgument<TRemaining, TPattern>,
@@ -83,7 +83,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Adds several alternative patterns that share one handler.
    *
-   * @see https://github.com/OpenWaggle/ts-match#withpattern-handler
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#match-a-value
    */
   with<
     const TPatterns extends readonly [
@@ -107,7 +107,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Adds several validated structural patterns, including `P.*` helper patterns.
    *
-   * @see https://github.com/OpenWaggle/ts-match#patterns
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
    */
   with<const TPatterns extends readonly [unknown, unknown, ...unknown[]], const TResult = never>(
     ...args: [
@@ -124,7 +124,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Adds a type-guard predicate branch.
    *
-   * @see https://github.com/OpenWaggle/ts-match#whenpredicate-handler
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#add-a-condition
    */
   when<TGuarded extends TRemaining, const TResult = never>(
     predicate: (value: TRemaining) => value is TGuarded,
@@ -134,7 +134,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Adds a boolean predicate branch.
    *
-   * @see https://github.com/OpenWaggle/ts-match#whenpredicate-handler
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#add-a-condition
    */
   when<const TResult = never>(
     predicate: (value: TRemaining) => boolean,
@@ -144,7 +144,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
   /**
    * Finishes the match with an explicit fallback handler.
    *
-   * @see https://github.com/OpenWaggle/ts-match#otherwisehandler
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#close-the-match
    */
   otherwise<const TResult = never>(
     handler: (value: TRemaining) => ExpectedBranchReturn<TExpected, TResult>,
@@ -154,7 +154,7 @@ export interface SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected = Unset
    * Finishes the match and requires all known cases to be covered.
    *
    * @throws {NonExhaustiveMatchError} When no branch handles the runtime value.
-   * @see https://github.com/OpenWaggle/ts-match#exhaustive
+   * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/getting-started.md#close-the-match
    */
   exhaustive(
     this: SyncMatchBuilder<TValue, TRemaining, TOutput, TExpected> & NonExhaustiveMatchArgument<TRemaining, 'match'>,

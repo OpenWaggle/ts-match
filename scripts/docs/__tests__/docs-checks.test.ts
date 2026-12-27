@@ -1,3 +1,5 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +11,7 @@ import {
 } from '../code-blocks.js'
 import { parseFrontmatter } from '../frontmatter.js'
 import { readReferenceFiles, skillFrontmatterProblems } from '../skills.js'
-import { missingLocalLinks } from '../../validate-docs.js'
+import { headingAnchors, missingAnchors, missingLocalLinks } from '../../validate-docs.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 
@@ -126,5 +128,45 @@ describe('code blocks', () => {
 describe('missingLocalLinks', () => {
   it('ignores external links and anchors, and reports missing files', () => {
     expect(missingLocalLinks('[a](https://x.dev) [b](#top) [c](./nope.md) [d](README.md)', ROOT)).toEqual(['./nope.md'])
+  })
+})
+
+describe('headingAnchors and missingAnchors', () => {
+  it('slugs headings like GitHub, numbers repeats and skips fenced code', () => {
+    const markdown = [
+      '# Read a `PatternMismatchError`',
+      '## Cafe\u0301 au lait',
+      '## `@openwaggle/ts-match/match-by`',
+      '## Notes',
+      '## Notes',
+      '```bash',
+      '# not a heading',
+      '```',
+    ].join('\n')
+    expect([...headingAnchors(markdown)]).toEqual([
+      'read-a-patternmismatcherror',
+      'cafe\u0301-au-lait',
+      'openwagglets-matchmatch-by',
+      'notes',
+      'notes-1',
+    ])
+  })
+
+  it('reports a fragment with no heading in the same file or another markdown file, ignoring fenced code', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'ts-match-anchors-'))
+    try {
+      writeFileSync(path.join(directory, 'other.md'), '# Choose a path\n## Use [`group`](x.md) here\n')
+      const content = [
+        '# Top',
+        '[a](#top) [b](#gone) [c](other.md#choose-a-path) [d](other.md#nope) [e](https://x.dev#y)',
+        '[f](other.md#use-group-here)',
+        '```md',
+        '[g](#inside-a-fence)',
+        '```',
+      ].join('\n')
+      expect(missingAnchors(content, path.join(directory, 'page.md'))).toEqual(['#gone', 'other.md#nope'])
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 })

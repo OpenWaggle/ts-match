@@ -14,7 +14,7 @@ import { TYPE_SCENARIOS, type TypeLibrary, type TypeScenario } from './type-scen
 
 const TYPES_RESULTS = 'benchmarks/results/types.json'
 const BUNDLE_RESULTS = 'benchmarks/results/bundle.json'
-const README = 'README.md'
+const BENCHMARKS_PAGE = 'docs/benchmarks.md'
 
 function countsFor(
   measurements: readonly TypeMeasurement[],
@@ -55,12 +55,18 @@ const [types, bundles] = await Promise.all([
   measureBundles().then(bundleResults),
 ])
 
-const currentReadme = readRepositoryFile(README) ?? ''
-const withTypes = replaceBetweenMarkers(currentReadme, 'types', renderTypesSection(types))
+const currentPage = readRepositoryFile(BENCHMARKS_PAGE) ?? ''
+const withTypes = replaceBetweenMarkers(currentPage, 'types', renderTypesSection(types))
 const expected: readonly (readonly [string, string])[] = [
   [TYPES_RESULTS, await formatForRepository(TYPES_RESULTS, JSON.stringify(types))],
   [BUNDLE_RESULTS, await formatForRepository(BUNDLE_RESULTS, JSON.stringify(bundles))],
-  [README, await formatForRepository(README, replaceBetweenMarkers(withTypes, 'bundle', renderBundleSection(bundles)))],
+  [
+    BENCHMARKS_PAGE,
+    await formatForRepository(
+      BENCHMARKS_PAGE,
+      replaceBetweenMarkers(withTypes, 'bundle', renderBundleSection(bundles)),
+    ),
+  ],
 ]
 
 if (check) {
@@ -70,7 +76,7 @@ if (check) {
     stale.map((path) => `${path} differs from the measurement`),
     'Run `bun run build && bun run docs:benchmarks` and commit the result. Do not edit these files by hand.',
   )
-  if (stale.length === 0) console.log('benchmark results and README tables are up to date')
+  if (stale.length === 0) console.log('benchmark results and the docs/benchmarks.md tables are up to date')
 } else {
   for (const [path, text] of expected) writeRepositoryFile(path, text)
   console.log(`wrote ${expected.map(([path]) => path).join(', ')}`)

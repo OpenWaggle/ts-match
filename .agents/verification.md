@@ -52,7 +52,7 @@ Husky runs three hooks from `.husky/`:
 
 ## No cheating
 
-`bun run check:no-cheating` compares the change with `origin/main` and fails when it checks less: new suppressions, removed negative assertions, casts, weaker tsconfig or lint config, raised budgets, skipped or deleted tests, a grown only-shrinks list, or stale generated README tables. The kinds are in `.agents/standards.md#no-cheating`. `verify` and `check` run it.
+`bun run check:no-cheating` compares the change with `origin/main` and fails when it checks less: new suppressions, removed negative assertions, casts, weaker tsconfig or lint config, raised budgets, skipped or deleted tests, a grown only-shrinks list, or stale generated benchmark tables. The kinds are in `.agents/standards.md#no-cheating`. `verify` and `check` run it.
 
 ## CI lanes
 

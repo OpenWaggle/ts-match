@@ -117,25 +117,31 @@ export function compileMarkdownModules(modules: readonly MarkdownModule[], paths
   }
 }
 
-function markdownFiles(root: string, relative: string): string[] {
+function markdownFilesUnder(root: string, relative: string): string[] {
   return readdirSync(path.join(root, relative), { withFileTypes: true }).flatMap((entry) => {
     const child = `${relative}/${entry.name}`
-    if (entry.isDirectory()) return markdownFiles(root, child)
+    if (entry.isDirectory()) return markdownFilesUnder(root, child)
     return entry.isFile() && entry.name.endsWith('.md') ? [child] : []
   })
 }
 
-/** Compiles every `ts` block under `directory` against the built `dist/` declarations. */
-export function checkCodeBlocks(root: string, directory: string) {
+/** Markdown files named by `entries`: each is a `.md` file or a directory searched recursively. */
+export function markdownFiles(root: string, entries: readonly string[]) {
+  return entries
+    .flatMap((entry) => (entry.endsWith('.md') ? [entry] : markdownFilesUnder(root, entry)))
+    .sort((left, right) => left.localeCompare(right))
+}
+
+/** Compiles the `ts` blocks of every markdown file in `entries` against the built `dist/` declarations. */
+export function checkCodeBlocks(root: string, entries: readonly string[]) {
   const paths = distributionPaths(root)
   const missing = Object.values(paths)
     .flat()
     .filter((file) => !existsSync(file))
   if (missing.length > 0) {
-    return [`${directory}: ${path.relative(root, missing[0] ?? '')} is missing; run \`bun run build\` first`]
+    return [`${path.relative(root, missing[0] ?? '')} is missing; run \`bun run build\` first`]
   }
-  const modules = markdownFiles(root, directory)
-    .sort()
+  const modules = markdownFiles(root, entries)
     .map((file) => ({ file, blocks: extractTypeScriptBlocks(readFileSync(path.join(root, file), 'utf8')) }))
     .filter((module) => module.blocks.length > 0)
   return compileMarkdownModules(modules, paths)

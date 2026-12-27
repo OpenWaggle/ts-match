@@ -93,7 +93,7 @@ release-please owns `CHANGELOG.md` and may generate Markdown that differs from P
 
 ## Local preflight
 
-Before running release preflight for any public API, example, diagnostic, limitation, or recommended-usage change, update both user-facing docs and agent-facing docs. `README.md` is the user-facing source of truth, and `skills/ts-match/SKILL.md` (with `skills/ts-match/references/`) is the portable usage guide for downstream coding agents. Public helper/API releases are not release-ready until both are aligned with the new surface.
+Before running release preflight for any public API, example, diagnostic, limitation, or recommended-usage change, update both user-facing docs and agent-facing docs. `README.md` with the guides and reference under `docs/guides/` and `docs/reference/` is the user-facing source of truth, and `skills/ts-match/SKILL.md` (with `skills/ts-match/references/`) is the portable usage guide for downstream coding agents. Public helper/API releases are not release-ready until both are aligned with the new surface.
 
 Run this before merging release-sensitive changes or before manually checking a release branch:
 
@@ -162,14 +162,15 @@ The package intentionally includes:
 - `dist` ESM JavaScript and declaration files;
 - `dist-cjs` CommonJS compatibility JavaScript files;
 - `README.md`;
+- the user docs `docs/guides/`, `docs/reference/` and `docs/benchmarks.md`, which the README links to;
 - `CHANGELOG.md`;
 - `LICENSE`;
-- `docs`;
+- `docs/design.md` and `docs/release.md`;
 - `examples`;
 - `diagnostics`;
 - `benchmarks/native.ts` and its native benchmark helper modules.
 
-The package intentionally excludes source maps, declaration maps, tests, type tests, and internal comparison/dispatch benchmarks.
+The package intentionally excludes source maps, declaration maps, tests, type tests, internal comparison/dispatch benchmarks, the ADRs and the agent docs.
 
 ## Verifying a published release
 

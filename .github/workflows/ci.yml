@@ -185,7 +185,7 @@ jobs:
       - name: Bundle size budgets
         run: bun run bench:bundle:check
 
-      - name: Generated benchmark results and README tables
+      - name: Generated benchmark results and benchmark page tables
         run: bun run docs:benchmarks --check
 
   runtime-budgets:

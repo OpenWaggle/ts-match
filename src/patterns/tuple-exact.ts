@@ -21,7 +21,7 @@ import type {
  * ```ts
  * match(value).with(P.tuple([P.string, P.number]), ([name, count]) => count)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#tuple-and-array-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#tuples-and-arrays
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#arraytuple-semantics
  */
 export function pTuple<const TPatterns extends readonly unknown[]>(
@@ -44,7 +44,7 @@ export function pTuple(items: readonly unknown[]): TuplePattern<readonly unknown
  * ```ts
  * match(value).with(P.tuple([P.string, P.rest(P.number)]), ([head]) => head)
  * ```
- * @see https://github.com/OpenWaggle/ts-match#tuple-and-array-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#tuples-and-arrays
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#arraytuple-semantics
  */
 export function pRest<const TPattern>(
@@ -68,8 +68,8 @@ export function pRest<const TPattern>(
  * ```ts
  * match(value).with(P.exact({ type: 'ready' }), () => 'ready').otherwise(() => 'other')
  * ```
- * @see https://github.com/OpenWaggle/ts-match#object-patterns
- * @see https://github.com/OpenWaggle/ts-match#map-and-set-patterns
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#objects
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/structural-patterns.md#map-and-set
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/design.md#object-semantics
  */
 export function pExact<const TPattern>(

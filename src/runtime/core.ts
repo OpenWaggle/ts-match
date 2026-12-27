@@ -75,7 +75,7 @@ export function isPlainRecord(value: unknown): value is IndexableObject {
  *
  * @param value - Candidate pattern or literal value.
  * @returns `true` when `value` carries the internal pattern token.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function isPattern(value: unknown): value is BuiltInPattern {
   return isObject(value) && PATTERN_TOKEN in value
@@ -126,7 +126,7 @@ export function readProperty(value: IndexableObject, key: PropertyKey): unknown 
  * @param value - Candidate runtime value.
  * @param primitive - Primitive helper name stored in the pattern.
  * @returns `true` when the value satisfies the primitive helper.
- * @see https://github.com/OpenWaggle/ts-match#pattern-guide-p-namespace
+ * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function primitiveMatches(value: unknown, primitive: string) {
   if (primitive === 'string') return typeof value === 'string'

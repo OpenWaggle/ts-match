@@ -20,4 +20,4 @@ ts-match aims to have the fastest types, the smallest practical bundle and the f
 ## Consequences
 
 - Every new public type pattern ships with a type scenario and budget, and every runtime hot path change with a benchmark scenario.
-- The README's comparison numbers are generated from the deterministic measurements and checked as generated content.
+- The comparison numbers in `docs/benchmarks.md` (formerly in the README) are generated from the deterministic measurements and checked as generated content.

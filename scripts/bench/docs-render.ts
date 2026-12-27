@@ -36,8 +36,8 @@ export interface BundleResults {
   readonly bundles: readonly BundleResultRow[]
 }
 
-/** Bundle rows shown in the README, in order. */
-export const README_BUNDLE_ENTRIES: readonly string[] = [
+/** Bundle rows shown on the benchmarks page, in order. */
+export const BENCHMARK_PAGE_BUNDLE_ENTRIES: readonly string[] = [
   '{ match }',
   '{ matchBy }',
   '{ P }',
@@ -69,7 +69,7 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]) 
 }
 
 /**
- * Renders the type-cost comparison table for the README.
+ * Renders the type-cost comparison table for `docs/benchmarks.md`.
  *
  * @param results - Committed type results.
  */
@@ -82,7 +82,7 @@ export function renderTypesSection(results: TypeResults): string {
   ])
   const versions = majors.map((major) => results.compilers[major]).join(' and ')
   return [
-    '#### Type-check cost',
+    '## Type-check cost',
     '',
     `Type instantiations per consumer scenario (\`benchmarks/types/\`), compiled one at a time against the built declarations with TypeScript ${versions}, \`skipLibCheck\` off. Lower is better. ${NO_EQUIVALENT} means ts-pattern has no equivalent API; an error code marks a scenario that fails to compile by design or as a tracked known failure.`,
     '',
@@ -91,14 +91,14 @@ export function renderTypesSection(results: TypeResults): string {
 }
 
 /**
- * Renders the bundle-size comparison table for the README.
+ * Renders the bundle-size comparison table for `docs/benchmarks.md`.
  *
  * @param results - Committed bundle results.
  */
 export function renderBundleSection(results: BundleResults): string {
   const find = (library: string, entry: string) =>
     results.bundles.find((row) => row.library === library && row.entry === entry)
-  const rows = README_BUNDLE_ENTRIES.flatMap((entry) => {
+  const rows = BENCHMARK_PAGE_BUNDLE_ENTRIES.flatMap((entry) => {
     const own = find('ts-match', entry)
     if (own === undefined) return []
     const other = find('ts-pattern', entry)
@@ -113,7 +113,7 @@ export function renderBundleSection(results: BundleResults): string {
     ]
   })
   return [
-    '#### Bundle size',
+    '## Bundle size',
     '',
     `Minified and tree-shaken with ${results.bundler} (ESM; \`require()\` is the whole CommonJS entry). \`import {}\` bundles to 0 bytes.`,
     '',
