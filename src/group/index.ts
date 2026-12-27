@@ -10,6 +10,8 @@ export {}
 import { GROUP_TOKEN } from './token.js'
 import type { Discriminant, GroupEntry } from '../types/index.js'
 
+export type { GroupEntry }
+
 type CaseHandler = (value: never) => unknown
 
 function isUnknownArray(value: unknown): value is readonly unknown[] {
