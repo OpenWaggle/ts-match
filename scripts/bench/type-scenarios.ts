@@ -24,21 +24,11 @@ export interface TypeScenario {
   readonly knownFailures?: Readonly<Record<string, KnownTypeFailure>>
 }
 
-const DEEP_INSTANTIATION_FAILURE: KnownTypeFailure = {
-  code: 'TS2589',
-  reason: 'match(...).with(...) x100 on a 100-variant union exceeds the instantiation depth limit on TypeScript 6',
-}
-
 export const TYPE_SCENARIOS: readonly TypeScenario[] = [
   { id: 'import-only', title: 'Import only (checks the declarations)', tsPattern: true },
   { id: 'match-exhaustive-5', title: '`match` exhaustive, 5 variants', tsPattern: true },
   { id: 'match-exhaustive-25', title: '`match` exhaustive, 25 variants', tsPattern: true },
-  {
-    id: 'match-exhaustive-100',
-    title: '`match` exhaustive, 100 variants',
-    tsPattern: true,
-    knownFailures: { '5': DEEP_INSTANTIATION_FAILURE, '6': DEEP_INSTANTIATION_FAILURE },
-  },
+  { id: 'match-exhaustive-100', title: '`match` exhaustive, 100 variants', tsPattern: true },
   {
     id: 'match-non-exhaustive',
     title: '`match` non-exhaustive error, 25 variants',

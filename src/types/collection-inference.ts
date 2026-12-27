@@ -24,7 +24,11 @@ export type TupleCompatible<
         : false
   : TArray extends readonly []
     ? true
-    : false
+    : TArray extends readonly [unknown, ...unknown[]]
+      ? false
+      : number extends TArray['length']
+        ? true
+        : false
 
 export type BroadArrayTupleCompatible<TItem, TPatterns extends readonly unknown[]> = TPatterns extends readonly [
   infer THead,

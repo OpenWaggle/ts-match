@@ -30,7 +30,7 @@ A review finding cites the same thing in brackets: `[@typescript-eslint/no-expli
 
 ## Type safety
 
-- TypeScript stays `strict`, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`. A tsconfig change may only check more files and more strictly (`typecheck:only`, `no-cheating/tsconfig`).
+- TypeScript stays `strict`, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`. A tsconfig change may only check more files and more strictly (`typecheck:only`, `no-cheating/tsconfig`). The one looser config is `tsconfig.type-tests.optional-loose.json`: it re-checks the optional-property type test with `exactOptionalPropertyTypes` off, as many consumers compile, on top of the strict run, which it never replaces (review only: `no-cheating/tsconfig` compares only tsconfigs that exist on both sides).
 - No type assertions other than `as const`, in source, tests, benchmarks and scripts (`@typescript-eslint/consistent-type-assertions`, `local/no-non-const-assertions`, `@typescript-eslint/no-unsafe-type-assertion`). `as any`, `as unknown as` and `as never` outside type-test folders are also `no-cheating/cast`.
 - No `any` and no unsafe flows of it (`@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-unsafe-argument`, `-assignment`, `-call`, `-member-access`, `-return`). No non-null assertions (`@typescript-eslint/no-non-null-assertion`).
 - An internal function infers its return type; type the returned value when inference is too wide (`local/prefer-inferred-internal-return-types`).

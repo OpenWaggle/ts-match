@@ -16,11 +16,11 @@ declare function takesSplitTagState(state: SplitTagState): number
 const _splitTagWith = matchBy(splitTagState, 'status')
   .with('ready', () => 0)
   .with('loading', (value) => {
-    type _value = Expect<Equal<typeof value, { status: 'loading'; readonly message?: string }>>
+    type _value = Expect<Equal<typeof value, { readonly status: 'loading'; readonly message?: string }>>
     return value.status
   })
   .with('live', (value) => {
-    type _value = Expect<Equal<typeof value, { status: 'live'; readonly message?: string }>>
+    type _value = Expect<Equal<typeof value, { readonly status: 'live'; readonly message?: string }>>
     return value.status
   })
   .exhaustive()
@@ -223,7 +223,7 @@ const _nestedSplitTag = matchBy(nestedSplitTagState, 'meta.phase')
   .with('idle', () => 0)
   .with('start', () => 1)
   .with('end', (value) => {
-    type _value = Expect<Equal<typeof value, { meta: { phase: 'end'; readonly at: number } }>>
+    type _value = Expect<Equal<typeof value, { readonly meta: { readonly phase: 'end'; readonly at: number } }>>
     return value.meta.phase
   })
   .exhaustive()

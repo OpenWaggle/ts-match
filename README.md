@@ -499,6 +499,8 @@ function labelSource(event: SourceEvent) {
 
 Checked example: [`examples/05-match-by-nested-path.ts`](examples/05-match-by-nested-path.ts).
 
+A path through an optional or nullish property reads `undefined` when that property is missing. A handler for a tag that is not `undefined` therefore sees the property as required and not nullish (`geo?: Geo` becomes `geo: Geo` for `matchBy(value, 'geo.kind').with('gps', ...)`); a handler for `undefined` keeps it optional.
+
 Autocomplete intentionally suggests finite tag-like paths, such as literal string/number/boolean unions. Broad payload leaves such as `number` coordinates or arbitrary `string` labels can still be typed manually when you want fallback-based matching, but they are not suggested as primary discriminant paths.
 
 Dot-path limitation: a dot string always means nesting. Use tuple paths for literal keys that contain dots.
@@ -952,11 +954,14 @@ Object semantics:
 - pattern keys use `Reflect.ownKeys(...)`, including symbol keys;
 - value reads use normal JavaScript property access, so getters can run or throw;
 - inherited/prototype properties can match through normal lookup;
+- a key whose pattern is not `P.optional(...)` must be present, so a pattern that cannot match `undefined` makes an optional property required in the handler (`{ geo: { lat: P.number } }` narrows `geo?: Geo` to `geo: Geo`);
 - use `P.exact(...)` to reject enumerable own extra keys.
 
 ### Tuple and array patterns
 
 Bare arrays are exact tuple patterns. `P.array(...)` is variable-length.
+
+For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A variable-length array is covered by `[]` followed by `[P.string, P.rest(P.string)]` (in that order), or by `P.array(P.string)`.
 
 ```ts
 const total = match(values)
@@ -1262,7 +1267,7 @@ const summary = match(items)
 
 ### Exhaustiveness catches missing cases
 
-For closed unions, `.exhaustive()` is available only after all remaining variants are covered. `matchBy(...).cases({...})` requires a complete object map when object keys can represent every discriminant.
+For closed unions, `.exhaustive()` is available only after all remaining variants are covered. A literal on a wider field handles only that value: after `.with({ status: 'error', code: 404 }, ...)` on a `code: number` member, the member stays in the remaining union until a branch such as `.with({ status: 'error' }, ...)` covers every code. `matchBy(...).cases({...})` requires a complete object map when object keys can represent every discriminant.
 
 ## TypeScript diagnostics and troubleshooting
 
@@ -1421,24 +1426,24 @@ The repository also contains the development-only `benchmarks/dispatch.ts` strat
 
 Type instantiations per consumer scenario (`benchmarks/types/`), compiled one at a time against the built declarations with TypeScript 7.1.2 and 6.0.3, `skipLibCheck` off. Lower is better. — means ts-pattern has no equivalent API; an error code marks a scenario that fails to compile by design or as a tracked known failure.
 
-| Scenario                                  | ts-match TS 7               | ts-pattern TS 7           | ts-match TS 6               | ts-pattern TS 6           |
-| ----------------------------------------- | --------------------------- | ------------------------- | --------------------------- | ------------------------- |
-| Import only (checks the declarations)     | 127,709                     | 68,926                    | 97,038                      | 64,002                    |
-| `match` exhaustive, 5 variants            | 185,835                     | 83,206                    | 155,012                     | 77,950                    |
-| `match` exhaustive, 25 variants           | 1,137,105                   | 198,755                   | 4,001,824                   | 193,503                   |
-| `match` exhaustive, 100 variants          | 13,284,884                  | 1,771,280                 | 16,974,694 (TS2589)         | 1,766,028                 |
-| `match` non-exhaustive error, 25 variants | 1,131,518 (error by design) | 207,602 (error by design) | 3,996,185 (error by design) | 202,234 (error by design) |
-| `matchBy` `.cases`, 25 tags               | 169,000                     | —                         | 138,171                     | —                         |
-| `matchBy` nested path                     | 143,639                     | 110,811                   | 112,715                     | 105,555                   |
-| Deep object patterns                      | 277,235                     | 92,610                    | 244,897                     | 86,964                    |
-| Tuple, rest and array patterns            | 171,770                     | 89,243                    | 141,394                     | 82,188                    |
-| Named and anonymous `P.select`            | 191,179                     | 92,487                    | 159,616                     | 86,772                    |
-| `P.collect` in arrays and maps            | 170,813                     | —                         | 138,468                     | —                         |
-| `P.union` and `P.intersection` chains     | 205,729                     | 98,215                    | 174,183                     | 92,080                    |
-| `match.promise` and `matchBy.promise`     | 194,964                     | —                         | 163,363                     | —                         |
-| `match.handler` and `matchBy.handler`     | 188,824                     | —                         | 157,404                     | —                         |
-| `isMatching` on records and objects       | 130,891                     | 70,767                    | 99,921                      | 64,760                    |
-| `assertMatching` on a record config       | 132,162                     | —                         | 101,181                     | —                         |
+| Scenario                                  | ts-match TS 7             | ts-pattern TS 7           | ts-match TS 6             | ts-pattern TS 6           |
+| ----------------------------------------- | ------------------------- | ------------------------- | ------------------------- | ------------------------- |
+| Import only (checks the declarations)     | 128,109                   | 68,926                    | 98,878                    | 64,002                    |
+| `match` exhaustive, 5 variants            | 142,537                   | 83,206                    | 113,140                   | 77,950                    |
+| `match` exhaustive, 25 variants           | 277,540                   | 198,755                   | 248,105                   | 193,503                   |
+| `match` exhaustive, 100 variants          | 1,954,090                 | 1,771,280                 | 1,924,505                 | 1,766,028                 |
+| `match` non-exhaustive error, 25 variants | 275,591 (error by design) | 207,602 (error by design) | 246,153 (error by design) | 202,234 (error by design) |
+| `matchBy` `.cases`, 25 tags               | 168,909                   | —                         | 139,386                   | —                         |
+| `matchBy` nested path                     | 144,761                   | 110,811                   | 115,162                   | 105,555                   |
+| Deep object patterns                      | 179,514                   | 92,610                    | 149,662                   | 86,964                    |
+| Tuple, rest and array patterns            | 152,223                   | 89,243                    | 124,069                   | 82,188                    |
+| Named and anonymous `P.select`            | 167,259                   | 92,487                    | 137,667                   | 86,772                    |
+| `P.collect` in arrays and maps            | 163,633                   | —                         | 133,143                   | —                         |
+| `P.union` and `P.intersection` chains     | 180,585                   | 98,215                    | 150,807                   | 92,080                    |
+| `match.promise` and `matchBy.promise`     | 159,311                   | —                         | 129,148                   | —                         |
+| `match.handler` and `matchBy.handler`     | 165,259                   | —                         | 135,166                   | —                         |
+| `isMatching` on records and objects       | 131,518                   | 70,767                    | 101,761                   | 64,760                    |
+| `assertMatching` on a record config       | 132,806                   | —                         | 103,021                   | —                         |
 
 <!-- benchmarks:types:end -->
 
@@ -1450,15 +1455,15 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 | Import                  | ts-match minified | ts-match gzip | ts-match brotli | ts-pattern gzip |
 | ----------------------- | ----------------- | ------------- | --------------- | --------------- |
-| `{ match }`             | 28.7 kB           | 7.6 kB        | 7.0 kB          | 1.8 kB          |
+| `{ match }`             | 27.6 kB           | 7.6 kB        | 6.9 kB          | 1.8 kB          |
 | `{ matchBy }`           | 16.5 kB           | 4.7 kB        | 4.3 kB          | —               |
 | `{ P }`                 | 3.6 kB            | 1.3 kB        | 1.2 kB          | 2.3 kB          |
-| `{ isMatching }`        | 20.7 kB           | 5.3 kB        | 4.9 kB          | 1.5 kB          |
-| `{ assertMatching }`    | 28.9 kB           | 7.6 kB        | 6.9 kB          | —               |
-| `{ match, P }`          | 32.4 kB           | 8.7 kB        | 8.0 kB          | 2.7 kB          |
-| `{ match, matchBy, P }` | 44.0 kB           | 11.1 kB       | 10.1 kB         | —               |
-| Everything (`export *`) | 50.5 kB           | 12.6 kB       | 11.5 kB         | 2.7 kB          |
-| `require()`             | 74.9 kB           | 16.7 kB       | 14.9 kB         | —               |
+| `{ isMatching }`        | 19.6 kB           | 5.3 kB        | 4.9 kB          | 1.5 kB          |
+| `{ assertMatching }`    | 27.8 kB           | 7.5 kB        | 6.9 kB          | —               |
+| `{ match, P }`          | 31.3 kB           | 8.6 kB        | 7.9 kB          | 2.7 kB          |
+| `{ match, matchBy, P }` | 42.9 kB           | 11.0 kB       | 10.1 kB         | —               |
+| Everything (`export *`) | 49.4 kB           | 12.6 kB       | 11.5 kB         | 2.7 kB          |
+| `require()`             | 73.7 kB           | 16.7 kB       | 14.8 kB         | —               |
 
 <!-- benchmarks:bundle:end -->
 
@@ -1544,6 +1549,7 @@ These are mainly for library authors and advanced integrations:
 - `CollectPattern`
 - `DatePattern`
 - `Discriminant`
+- `EntryMapPattern`
 - `ErrorPattern`
 - `ExactPattern`
 - `ExcludePattern`
@@ -1551,7 +1557,9 @@ These are mainly for library authors and advanced integrations:
 - `FinitePattern`
 - `GroupedCaseEntry`
 - `GroupEntry`
+- `GuardedValue`
 - `GuardPattern`
+- `HomogeneousMapPattern`
 - `InferPattern`
 - `InstanceOfPattern`
 - `IntegerPattern`
@@ -1592,6 +1600,7 @@ These are mainly for library authors and advanced integrations:
 - `TruthyPattern`
 - `TuplePattern`
 - `UnionPattern`
+- `UnsetReturnType`
 - `WildcardPattern`
 
 Advanced type helpers are useful when you are building wrappers around ts-match:
@@ -1611,18 +1620,20 @@ async function load() {
 }
 ```
 
+The types that guards, patterns and builders name are exported from the root and from the subpath that returns them, so a library compiled with `declaration: true` can export an `isMatching` guard, a `P.*` pattern or an unfinished builder without a type annotation. `GuardedValue<TValue, TPattern>` is the type `isMatching` and `assertMatching` narrow to. `UnsetReturnType` is the default last type argument of a builder before `.returnType<T>()`; it exists only so declarations can name that builder.
+
 Builder types (`SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`) are mainly for libraries that accept a partially built matcher and return it. Application code should normally rely on inference from `match(...)`, `match.promise(...)`, `match.handler<T>()`, `matchBy(...)`, `matchBy.promise(...)`, and `matchBy.handler<T>()(path)`.
 
 ### Focused subpath exports
 
-| Published subpath                 | Public exports                                                                                                                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@openwaggle/ts-match/match`      | `match`, `SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `MatchFunction`, `MatchedValue`, `MatchPromiseResult`                                                     |
-| `@openwaggle/ts-match/match-by`   | `matchBy`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`, `MatchByBuilder`, `MatchByFunction`, `MatchByPath`, `MatchPromiseResult` |
-| `@openwaggle/ts-match/patterns`   | `P` and every public `p*` helper                                                                                                                                                         |
-| `@openwaggle/ts-match/assertions` | `isMatching`, `assertMatching`                                                                                                                                                           |
-| `@openwaggle/ts-match/errors`     | `NonExhaustiveMatchError`, `PatternMismatchError`, `preview`, `MatchErrorMetadata`, `PatternMismatchMetadata`                                                                            |
-| `@openwaggle/ts-match/group`      | `group`                                                                                                                                                                                  |
+| Published subpath                 | Public exports                                                                                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@openwaggle/ts-match/match`      | `match`, `SyncMatchBuilder`, `PromiseMatchBuilder`, `SyncMatchHandlerBuilder`, `MatchFunction`, `MatchedValue`, `MatchPromiseResult`, `UnsetReturnType`                                                     |
+| `@openwaggle/ts-match/match-by`   | `matchBy`, `SyncMatchByBuilder`, `PromiseMatchByBuilder`, `SyncMatchByHandlerBuilder`, `MatchByHandlerFactory`, `MatchByBuilder`, `MatchByFunction`, `MatchByPath`, `MatchPromiseResult`, `UnsetReturnType` |
+| `@openwaggle/ts-match/patterns`   | `P` and every public `p*` helper                                                                                                                                                                            |
+| `@openwaggle/ts-match/assertions` | `isMatching`, `assertMatching`, `GuardedValue`                                                                                                                                                              |
+| `@openwaggle/ts-match/errors`     | `NonExhaustiveMatchError`, `PatternMismatchError`, `preview`, `MatchErrorMetadata`, `PatternMismatchMetadata`                                                                                               |
+| `@openwaggle/ts-match/group`      | `group`, `GroupEntry`                                                                                                                                                                                       |
 
 ## Acknowledgements
 

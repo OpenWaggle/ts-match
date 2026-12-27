@@ -287,6 +287,15 @@ export type HandlerInput<TValue, TPattern> = TPattern extends unknown
   ? Simplify<HandlerInputForPattern<TValue, TPattern>>
   : never
 
+/**
+ * Parameter type of a `match(...).with(...)` handler: `HandlerInput` behind `NoInfer`.
+ *
+ * While a `.with(...)` call is resolved, `TPattern` is still generic, and inferring
+ * into a conditional type instantiates every branch. Without `NoInfer` that walked
+ * all of `HandlerInput` against the remaining union on every `.with(...)`.
+ */
+export type HandlerParameter<TValue, TPattern> = NoInfer<HandlerInput<TValue, TPattern>>
+
 export type HandlerInputForPattern<TValue, TPattern> =
   TPattern extends UnionPattern<infer TPatterns>
     ? HandlerInput<TValue, TPatterns[number]>

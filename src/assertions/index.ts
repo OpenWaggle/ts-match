@@ -16,6 +16,8 @@ import {
 } from '../runtime/index.js'
 import type { GuardedValue, PatternStructureArgument } from '../types/index.js'
 
+export type { GuardedValue }
+
 /**
  * Creates a reusable type guard from a pattern, or checks one value immediately.
  *

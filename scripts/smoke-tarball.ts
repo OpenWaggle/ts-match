@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -194,6 +194,47 @@ console.log('tarball commonjs smoke ok')
     cwd: scriptDirectory,
     stdio: 'inherit',
   })
+  // A consumer that exports ts-match results must emit declarations: each inferred type has to be
+  // nameable through the package's exports, or tsc reports TS2883 / TS2527 (issue #55).
+  // tsc names a type only through an entry point already in the program, so the subpath fixture (no root,
+  // no /patterns import) compiles alone: each subpath must re-export the types its results print.
+  for (const fixture of ['declaration-emit', 'declaration-emit-subpaths']) {
+    copyFileSync(
+      join(process.cwd(), `type-tests/public-api/${fixture}.typecheck.ts`),
+      join(scriptDirectory, `${fixture}.mts`),
+    )
+    writeFileSync(
+      join(scriptDirectory, `tsconfig.${fixture}.json`),
+      `{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "declaration": true, "emitDeclarationOnly": true, "outDir": "declarations", "rootDir": "." },
+  "include": ["${fixture}.mts"]
+}
+`,
+    )
+    execFileSync('node', ['node_modules/typescript/bin/tsc', '-p', `tsconfig.${fixture}.json`], {
+      cwd: scriptDirectory,
+      stdio: 'inherit',
+    })
+    if (!readFileSync(join(scriptDirectory, 'declarations', `${fixture}.d.mts`), 'utf8').includes('GuardedValue')) {
+      throw new Error(`tarball declaration emit did not name GuardedValue in ${fixture}.d.mts`)
+    }
+  }
+  // The emitted declarations must load in another program: each `import("...")` and `typeof` they print resolves.
+  writeFileSync(
+    join(scriptDirectory, 'tsconfig.emitted-declarations.json'),
+    `{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "skipLibCheck": false },
+  "include": ["declarations/*.d.mts"]
+}
+`,
+  )
+  execFileSync('node', ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.emitted-declarations.json'], {
+    cwd: scriptDirectory,
+    stdio: 'inherit',
+  })
+  console.log('tarball declaration emit smoke ok')
   execFileSync('npm', ['exec', '--no', '--', 'tsx', 'script.ts'], { cwd: scriptDirectory, stdio: 'inherit' })
   const skillPathOutput = execFileSync('npm', ['exec', '--no', '--', 'ts-match', 'skill', 'path'], {
     cwd: scriptDirectory,
