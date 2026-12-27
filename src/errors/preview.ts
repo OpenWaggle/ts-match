@@ -113,12 +113,18 @@ function formatBuiltInObject(value: object, nested: NestedFormatter, budget: Pre
 
 function formatArray(value: readonly unknown[], nested: NestedFormatter, budget: PreviewBudget) {
   const parts: string[] = []
-  for (const item of value) {
-    if (parts.length >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
+  for (let index = 0; index < value.length; index += 1) {
+    if (index >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
       parts.push('…')
       break
     }
-    parts.push(nested(item))
+    let formattedItem: string
+    try {
+      formattedItem = nested(value[index])
+    } catch {
+      formattedItem = UNPRINTABLE_VALUE_PREVIEW
+    }
+    parts.push(formattedItem)
   }
   return `[${parts.join(', ')}]`
 }
@@ -204,12 +210,13 @@ export function previewValue(value: unknown, formatCustom?: CustomObjectFormatte
     }
   }
 
+  let text: string
   try {
-    const text = visit(value, 0)
-    return text.length > MAX_PREVIEW_LENGTH ? `${text.slice(0, MAX_PREVIEW_LENGTH)}…` : text
+    text = visit(value, 0)
   } catch {
-    return safeString(value)
+    text = safeString(value)
   }
+  return text.length > MAX_PREVIEW_LENGTH ? `${text.slice(0, MAX_PREVIEW_LENGTH)}…` : text
 }
 
 /**

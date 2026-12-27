@@ -114,11 +114,75 @@ describe('match', () => {
     expect(patternAsValue.valuePreview).not.toBe('P.string')
     expect(patternAsValue.valuePreview).toContain('"primitive": "string"')
 
+    const matchByPatternTag = new NonExhaustiveMatchError(
+      { kind: P.string },
+      { matcher: 'matchBy', path: 'kind', tag: P.string },
+    )
+    expect(matchByPatternTag.message).not.toContain('for tag P.string')
+    expect(matchByPatternTag.message).toContain('"primitive": "string"')
+
     expect(preview(P.string)).toBe('P.string')
     expect(new PatternMismatchError(P.string, 42).patternPreview).toBe('P.string')
 
     const exactLimit = Array.from({ length: 20 }, (_, index) => index)
     expect(preview(exactLimit)).not.toContain('…')
     expect(preview([...exactLimit, 20])).toContain('…')
+
+    const exactMap = new Map(exactLimit.map((index) => [`k${String(index)}`, index]))
+    expect(preview(exactMap)).not.toContain('…')
+    expect(preview(new Map([...exactMap, ['k20', 20]]))).toContain('…')
+
+    const exactSet = new Set(exactLimit)
+    expect(preview(exactSet)).not.toContain('…')
+    expect(preview(new Set([...exactLimit, 20]))).toContain('…')
+
+    const exactObject = Object.fromEntries(exactLimit.map((index) => [`k${String(index)}`, index]))
+    expect(preview(exactObject)).not.toContain('…')
+    expect(preview({ ...exactObject, k20: 20 })).toContain('…')
+
+    // Indexed array traversal ignores custom iterators and isolates throwing getters.
+    const customIterArray: number[] = [1, 2]
+    Object.defineProperty(customIterArray, Symbol.iterator, {
+      value: () => ({ next: () => ({ done: true, value: undefined }) }),
+    })
+    expect(preview(customIterArray)).toBe('[1, 2]')
+
+    const getterArray: unknown[] = [1]
+    Object.defineProperty(getterArray, 1, {
+      enumerable: true,
+      get() {
+        throw new Error('boom')
+      },
+    })
+    expect(preview(getterArray)).toBe('[1, [Unserializable value]]')
+
+    // Past-limit throwing getters are never read.
+    const pastLimitGetter = Array.from({ length: 20 }, (_, index) => index)
+    Object.defineProperty(pastLimitGetter, 20, {
+      enumerable: true,
+      get() {
+        throw new Error('should not read')
+      },
+    })
+    expect(preview(pastLimitGetter)).toContain('…')
+    expect(preview(pastLimitGetter)).not.toContain('[Unserializable value]')
+
+    // Fallback safeString is capped to MAX_PREVIEW_LENGTH.
+    const longText = 'x'.repeat(600)
+    const hostileProxy = new Proxy(
+      {
+        [Symbol.toPrimitive]() {
+          return longText
+        },
+      },
+      {
+        getPrototypeOf() {
+          throw new Error('proto trap')
+        },
+      },
+    )
+    const fallbackPreview = preview(hostileProxy)
+    expect(fallbackPreview.length).toBe(501)
+    expect(fallbackPreview.endsWith('…')).toBe(true)
   })
 })
