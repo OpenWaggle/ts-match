@@ -219,4 +219,21 @@ describe('match terminal behavior', () => {
         .safeOtherwise(() => 0),
     ).resolves.toEqual({ ok: false, error: new Error('handler failed') })
   })
+
+  it('keeps branched promise and handler builders isolated across single- and multi-pattern clauses', async () => {
+    const input: Promise<'a' | 'b' | 'c'> = Promise.resolve('b')
+    const basePromise = match.promise(input).with('a', () => 'first')
+    const branchMulti = basePromise.with('b', 'c', (value) => `multi:${value}`).otherwise(() => 'none')
+    const branchSingle = basePromise.with('c', () => 'only-c').otherwise(() => 'fallback')
+
+    await expect(branchMulti).resolves.toBe('multi:b')
+    await expect(branchSingle).resolves.toBe('fallback')
+
+    const baseHandler = match.handler<'a' | 'b' | 'c'>().with('a', () => 'first')
+    const compiledMulti = baseHandler.with('b', 'c', (value) => `multi:${value}`).exhaustive()
+    const compiledFallback = baseHandler.with('c', () => 'only-c').otherwise(() => 'fallback')
+
+    expect(compiledMulti('b')).toBe('multi:b')
+    expect(compiledFallback('b')).toBe('fallback')
+  })
 })

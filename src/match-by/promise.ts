@@ -1,4 +1,4 @@
-import { evaluatePromiseExhaustive, evaluatePromiseOtherwise, safeResult } from '../promise/index.js'
+import { safeResult } from '../promise/index.js'
 import type { PropertyPath } from '../types/index.js'
 import type { RuntimeTagCase } from './types.js'
 import {
@@ -50,25 +50,18 @@ export class PromiseMatchByBuilderImpl {
   }
 
   safeOtherwise(handler: unknown): Promise<unknown> {
-    return safeResult(() => this.otherwiseUnchecked(handler))
+    return safeResult(() => this.otherwise(handler))
   }
 
   otherwise(handler: unknown): Promise<unknown> {
-    return this.otherwiseUnchecked(handler)
-  }
-
-  private otherwiseUnchecked(handler: unknown): Promise<unknown> {
-    return evaluatePromiseOtherwise(
-      this.input,
-      handler,
-      assertFunction,
-      'matchBy.promise(...).otherwise(...) handler',
-      (value, fallback) => evaluate(value, this.path, this.handled, false, fallback),
-    )
+    return Promise.resolve(this.input).then((value) => {
+      assertFunction(handler, 'matchBy.promise(...).otherwise(...) handler')
+      return evaluate(value, this.path, this.handled, false, handler)
+    })
   }
 
   exhaustive(): Promise<unknown> {
-    return evaluatePromiseExhaustive(this.input, (value) => evaluate(value, this.path, this.handled, true, undefined))
+    return Promise.resolve(this.input).then((value) => evaluate(value, this.path, this.handled, true, undefined))
   }
 
   safeExhaustive(): Promise<unknown> {

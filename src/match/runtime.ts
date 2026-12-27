@@ -1,5 +1,5 @@
 import { NonExhaustiveMatchError } from '../errors/index.js'
-import { evaluatePromiseExhaustive, evaluatePromiseOtherwise, safeResult } from '../promise/index.js'
+import { safeResult } from '../promise/index.js'
 import { attemptMatch, attemptSingleMatch } from '../runtime/index.js'
 import type { SyncMatchHandlerBuilder } from './handler-builder.js'
 import type { PromiseMatchBuilder } from './promise-builder.js'
@@ -9,6 +9,11 @@ type UnknownHandler = (value: unknown) => unknown
 type UnknownPredicate = (value: unknown) => boolean
 
 type StoredMatchClause =
+  | {
+      readonly type: 'pattern'
+      readonly pattern: unknown
+      readonly handler: UnknownHandler
+    }
   | {
       readonly type: 'patterns'
       readonly patterns: readonly unknown[]
@@ -21,25 +26,33 @@ type StoredMatchClause =
     }
 
 const MIN_WITH_ARGUMENTS = 2
+const EMPTY_CLAUSES: readonly StoredMatchClause[] = []
 
 /** Validates that an unknown runtime argument is callable before using it as a handler or predicate. */
 function assertFunction(value: unknown, label: string): asserts value is UnknownHandler & UnknownPredicate {
   if (typeof value !== 'function') throw new TypeError(`${label} must be a function.`)
 }
 
-/** Splits a variadic `.with(...)` call into patterns and a trailing handler. */
-function splitPatternsAndHandler(
+/** Appends one validated clause to an immutable clause list without copying when empty. */
+function pushClause(clauses: readonly StoredMatchClause[], clause: StoredMatchClause): readonly StoredMatchClause[] {
+  return clauses.length === 0 ? [clause] : [...clauses, clause]
+}
+
+/** Validates a variadic `.with(...)` call and returns a new clause list with it appended. */
+function appendWithClause(
+  clauses: readonly StoredMatchClause[],
   args: readonly unknown[],
-  apiLabel: 'match(...).with(...)' | 'match.promise(...).with(...)' | 'match.handler().with(...)',
-): {
-  readonly patterns: readonly unknown[]
-  readonly handler: UnknownHandler
-} {
+  apiLabel: 'match.promise(...).with(...)' | 'match.handler().with(...)',
+): readonly StoredMatchClause[] {
   if (args.length < MIN_WITH_ARGUMENTS) throw new TypeError(`${apiLabel} requires a pattern and handler.`)
 
   const handler = args[args.length - 1]
   assertFunction(handler, `${apiLabel} handler`)
-  return { patterns: args.slice(0, -1), handler }
+  const clause: StoredMatchClause =
+    args.length === MIN_WITH_ARGUMENTS
+      ? { type: 'pattern', pattern: args[0], handler }
+      : { type: 'patterns', patterns: args.slice(0, -1), handler }
+  return pushClause(clauses, clause)
 }
 
 /**
@@ -57,16 +70,13 @@ function evaluateClauses(
   for (let index = 0; index < clauses.length; index += 1) {
     const clause = clauses[index]
     if (!clause) continue
-    if (clause.type === 'patterns') {
-      const attempt =
-        clause.patterns.length === 1
-          ? attemptSingleMatch(value, clause.patterns[0])
-          : attemptMatch(value, clause.patterns)
-      if (attempt.matched) return clause.handler(attempt.payload)
+    if (clause.type === 'predicate') {
+      if (clause.predicate(value)) return clause.handler(value)
       continue
     }
-
-    if (clause.predicate(value)) return clause.handler(value)
+    const attempt =
+      clause.type === 'pattern' ? attemptSingleMatch(value, clause.pattern) : attemptMatch(value, clause.patterns)
+    if (attempt.matched) return clause.handler(attempt.payload)
   }
 
   if (!exhaustive && fallback) return fallback(value)
@@ -129,14 +139,13 @@ class SyncMatchHandlerBuilderImpl {
   constructor(private readonly clauses: readonly StoredMatchClause[]) {}
 
   with(...args: readonly unknown[]): unknown {
-    const { patterns, handler } = splitPatternsAndHandler(args, 'match.handler().with(...)')
-    return new SyncMatchHandlerBuilderImpl([...this.clauses, { type: 'patterns', patterns, handler }])
+    return new SyncMatchHandlerBuilderImpl(appendWithClause(this.clauses, args, 'match.handler().with(...)'))
   }
 
   when(predicate: unknown, handler: unknown): unknown {
     assertFunction(predicate, 'match.handler().when(...) predicate')
     assertFunction(handler, 'match.handler().when(...) handler')
-    return new SyncMatchHandlerBuilderImpl([...this.clauses, { type: 'predicate', predicate, handler }])
+    return new SyncMatchHandlerBuilderImpl(pushClause(this.clauses, { type: 'predicate', predicate, handler }))
   }
 
   returnType(): unknown {
@@ -145,13 +154,11 @@ class SyncMatchHandlerBuilderImpl {
 
   otherwise(handler: unknown): (value: unknown) => unknown {
     assertFunction(handler, 'match.handler().otherwise(...) handler')
-    const compiled = this.clauses
-    return (value: unknown) => evaluateClauses(value, compiled, false, handler)
+    return (value: unknown) => evaluateClauses(value, this.clauses, false, handler)
   }
 
   exhaustive(): (value: unknown) => unknown {
-    const compiled = this.clauses
-    return (value: unknown) => evaluateClauses(value, compiled, true, undefined)
+    return (value: unknown) => evaluateClauses(value, this.clauses, true, undefined)
   }
 }
 
@@ -163,14 +170,13 @@ class PromiseMatchBuilderImpl {
   ) {}
 
   with(...args: readonly unknown[]): unknown {
-    const { patterns, handler } = splitPatternsAndHandler(args, 'match.promise(...).with(...)')
-    return new PromiseMatchBuilderImpl(this.input, [...this.clauses, { type: 'patterns', patterns, handler }])
+    return new PromiseMatchBuilderImpl(this.input, appendWithClause(this.clauses, args, 'match.promise(...).with(...)'))
   }
 
   when(predicate: unknown, handler: unknown): unknown {
     assertFunction(predicate, 'match.promise(...).when(...) predicate')
     assertFunction(handler, 'match.promise(...).when(...) handler')
-    return new PromiseMatchBuilderImpl(this.input, [...this.clauses, { type: 'predicate', predicate, handler }])
+    return new PromiseMatchBuilderImpl(this.input, pushClause(this.clauses, { type: 'predicate', predicate, handler }))
   }
 
   returnType(): unknown {
@@ -178,25 +184,18 @@ class PromiseMatchBuilderImpl {
   }
 
   otherwise(handler: unknown): Promise<unknown> {
-    return this.otherwiseUnchecked(handler)
+    return Promise.resolve(this.input).then((value) => {
+      assertFunction(handler, 'match.promise(...).otherwise(...) handler')
+      return evaluateClauses(value, this.clauses, false, handler)
+    })
   }
 
   safeOtherwise(handler: unknown): Promise<unknown> {
-    return safeResult(() => this.otherwiseUnchecked(handler))
-  }
-
-  private otherwiseUnchecked(handler: unknown): Promise<unknown> {
-    return evaluatePromiseOtherwise(
-      this.input,
-      handler,
-      assertFunction,
-      'match.promise(...).otherwise(...) handler',
-      (value, fallback) => evaluateClauses(value, this.clauses, false, fallback),
-    )
+    return safeResult(() => this.otherwise(handler))
   }
 
   exhaustive(): Promise<unknown> {
-    return evaluatePromiseExhaustive(this.input, (value) => evaluateClauses(value, this.clauses, true, undefined))
+    return Promise.resolve(this.input).then((value) => evaluateClauses(value, this.clauses, true, undefined))
   }
 
   safeExhaustive(): Promise<unknown> {
@@ -211,12 +210,12 @@ export function createSyncMatchBuilder(value: unknown): unknown {
 
 export function createSyncMatchHandlerBuilder<TValue>(): SyncMatchHandlerBuilder<TValue, TValue, never>
 export function createSyncMatchHandlerBuilder(): unknown {
-  return new SyncMatchHandlerBuilderImpl([])
+  return new SyncMatchHandlerBuilderImpl(EMPTY_CLAUSES)
 }
 
 export function createPromiseMatchBuilder<const TInput>(
   value: TInput,
 ): PromiseMatchBuilder<TInput, Awaited<TInput>, never>
 export function createPromiseMatchBuilder(value: unknown): unknown {
-  return new PromiseMatchBuilderImpl(value, [])
+  return new PromiseMatchBuilderImpl(value, EMPTY_CLAUSES)
 }
