@@ -192,4 +192,27 @@ describe('match terminal behavior', () => {
       ),
     ).toBe(turnsOfAwaiting)
   })
+
+  it('adopts a thenable a promise handler returns and rejects when a handler throws', async () => {
+    const thenable: PromiseLike<number> = {
+      then: (onfulfilled, onrejected) => Promise.resolve(7).then(onfulfilled, onrejected),
+    }
+    const input: Promise<{ type: 'delta' | 'stop' }> = Promise.resolve({ type: 'delta' })
+
+    await expect(
+      match
+        .promise(input)
+        .with({ type: 'delta' }, () => thenable)
+        .otherwise(() => 0),
+    ).resolves.toBe(7)
+    await expect(matchBy.promise(input, 'type').cases({ delta: () => thenable, stop: () => 0 })).resolves.toBe(7)
+    await expect(
+      match
+        .promise(input)
+        .with({ type: 'delta' }, () => {
+          throw new Error('handler failed')
+        })
+        .safeOtherwise(() => 0),
+    ).resolves.toEqual({ ok: false, error: new Error('handler failed') })
+  })
 })
