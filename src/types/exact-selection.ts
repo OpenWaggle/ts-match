@@ -235,9 +235,7 @@ export type SelectionModeOf<TPattern> = TPattern extends LeafPattern
                     : TPattern extends TuplePattern<infer TItems>
                       ? SelectionModeFromTuple<TItems>
                       : TPattern extends RestPattern<infer TInner>
-                        ? SelectionModeOf<TInner> extends 'none'
-                          ? 'none'
-                          : 'invalid'
+                        ? SelectionModeOf<TInner>
                         : TPattern extends ExactPattern<infer TInner>
                           ? SelectionModeOf<TInner>
                           : TPattern extends RecordPattern<infer TKey, infer TValue>

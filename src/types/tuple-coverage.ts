@@ -1,4 +1,5 @@
-import type { RestPattern } from './pattern-collections.js'
+import type { RestPattern, TuplePattern } from './pattern-collections.js'
+import type { ContainsAnonymousSelection, NamedSelectNames } from './capture-detection.js'
 import type { IsUnsafe } from './pattern-utilities.js'
 import type { InferTuplePattern, MatchedValue } from './pattern-inference.js'
 import type { HasLeadingOptionalTupleItem, OptionalTupleItem, TupleCompatible } from './collection-inference.js'
@@ -178,6 +179,59 @@ export type TupleMatchOutput<
   TSource extends readonly unknown[],
   TItems extends readonly unknown[],
 > = TSource extends unknown[] ? [...TItems] : readonly [...TItems]
+
+export type HasRestSelection<TPattern> = TPattern extends
+  | readonly [...unknown[], RestPattern<infer TRest>]
+  | TuplePattern<readonly [...unknown[], RestPattern<infer TRest>]>
+  ? ContainsAnonymousSelection<TRest> extends true
+    ? true
+    : [NamedSelectNames<TRest>] extends [never]
+      ? false
+      : true
+  : false
+
+/**
+ * Splits a matched tuple whose trailing `P.rest(...)` slice may be empty into its
+ * empty-tail shape and its non-empty-tail shape, so selection payloads reflect
+ * both zero-iteration and non-empty runtime rest matches.
+ */
+export type SplitMaybeEmptyRestTuple<
+  TOriginal extends readonly unknown[],
+  TItems extends readonly unknown[],
+  TPatterns extends readonly unknown[],
+  TPrefix extends readonly unknown[] = [],
+> = TPatterns extends readonly [infer PHead, ...infer PTail]
+  ? PHead extends RestPattern<unknown>
+    ? TItems extends readonly []
+      ? TOriginal
+      : TItems extends readonly [unknown, ...unknown[]]
+        ? TOriginal
+        : HasLeadingOptionalTupleItem<TItems> extends true
+          ? TItems extends readonly [(infer VHead)?, ...infer VTail]
+            ?
+                | TupleMatchOutput<TOriginal, TPrefix>
+                | TupleMatchOutput<TOriginal, [...TPrefix, OptionalTupleItem<VHead>, ...VTail]>
+            : TOriginal
+          : number extends TItems['length']
+            ?
+                | TupleMatchOutput<TOriginal, TPrefix>
+                | TupleMatchOutput<TOriginal, [...TPrefix, TItems[number], ...TItems]>
+            : TOriginal
+    : TItems extends readonly [infer VHead, ...infer VTail]
+      ? SplitMaybeEmptyRestTuple<TOriginal, VTail, PTail, [...TPrefix, VHead]>
+      : TOriginal
+  : TOriginal
+
+export type ExpandedRestMatch<TMatched, TPattern> =
+  HasRestSelection<TPattern> extends true
+    ? TMatched extends readonly unknown[]
+      ? TPattern extends TuplePattern<infer TItems>
+        ? SplitMaybeEmptyRestTuple<TMatched, TMatched, TItems>
+        : TPattern extends readonly unknown[]
+          ? SplitMaybeEmptyRestTuple<TMatched, TMatched, TPattern>
+          : TMatched
+      : TMatched
+    : TMatched
 
 export type TupleOf<
   TOriginal extends readonly unknown[],

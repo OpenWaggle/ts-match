@@ -97,6 +97,17 @@ describe('match', () => {
         .with([P.string, P.optional(P.number)], () => 'len2')
         .otherwise(() => 'len1'),
     ).toBe('len1')
+
+    // P.select inside P.rest yields the raw tuple when the rest slice is empty and the capture object when non-empty.
+    const restSelect = (input: [string, number?]) =>
+      match(input)
+        .with([P.string, P.rest(P.select('n', P.number))], (payload) =>
+          Array.isArray(payload) ? `raw:${payload[0]}` : `num:${String(payload.n)}`,
+        )
+        .exhaustive()
+
+    expect(restSelect(['a'])).toBe('raw:a')
+    expect(restSelect(['a', 7])).toBe('num:7')
   })
 
   it('supports exact deep object matching', () => {

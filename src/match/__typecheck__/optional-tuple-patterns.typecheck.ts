@@ -97,11 +97,39 @@ const _bothSelect = match(pair)
   .otherwise(() => 0)
 type _bothSelect = Expect<Equal<typeof _bothSelect, number>>
 
-// P.select inside P.rest is rejected as an invalid repeated-container selection.
-// @ts-expect-error P.select(...) cannot be used inside P.rest(...)
-match(pair).with([P.string, P.rest(P.select('n', P.number))], () => 'bad')
-// @ts-expect-error anonymous P.select() cannot be used inside P.rest(...)
-match(pair).with([P.string, P.rest(P.select())], () => 'bad')
+// P.select inside P.rest reflects both zero-item and non-empty rest runtime payloads.
+const _restNamedSelect = match(pair)
+  .with([P.string, P.rest(P.select('n', P.number))], (payload) => {
+    type _payload = Expect<Equal<typeof payload, [string] | { n: number }>>
+    return Array.isArray(payload) ? payload[0] : String(payload.n)
+  })
+  .exhaustive()
+type _restNamedSelect = Expect<Equal<typeof _restNamedSelect, string>>
+
+const _restCombinedSelect = match(pair)
+  .with([P.select('s', P.string), P.rest(P.select('n', P.number))], (payload) => {
+    type _payload = Expect<Equal<typeof payload, { s: string } | { s: string; n: number }>>
+    return 'n' in payload ? `${payload.s}:${String(payload.n)}` : payload.s
+  })
+  .exhaustive()
+type _restCombinedSelect = Expect<Equal<typeof _restCombinedSelect, string>>
+
+const _restAnonSelect = match(pair)
+  .with([P.string, P.rest(P.select())], (payload) => {
+    type _payload = Expect<Equal<typeof payload, [string] | number>>
+    return Array.isArray(payload) ? payload[0] : String(payload)
+  })
+  .exhaustive()
+type _restAnonSelect = Expect<Equal<typeof _restAnonSelect, string>>
+
+declare const oneOrTwo: [string] | [string, number]
+const _restUnionSelect = match(oneOrTwo)
+  .with([P.string, P.rest(P.select('n', P.number))], (payload) => {
+    type _payload = Expect<Equal<typeof payload, [string] | { n: number }>>
+    return Array.isArray(payload) ? payload[0] : String(payload.n)
+  })
+  .exhaustive()
+type _restUnionSelect = Expect<Equal<typeof _restUnionSelect, string>>
 
 // Soundness: a single length does not exhaust a tuple with optional elements.
 // @ts-expect-error not exhaustive: [string, number] is not handled

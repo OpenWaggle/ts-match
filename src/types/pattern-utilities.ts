@@ -1,6 +1,41 @@
 import type { GROUP_TOKEN } from '../group/token.js'
-import type { Discriminant, OptionalPattern, Primitive } from './pattern-core.js'
+import type { Discriminant, OptionalPattern, Primitive, UnionPattern } from './pattern-core.js'
 import type { BuiltInPattern, PatternKey, PatternValueAtKey } from './pattern-collections.js'
+
+export type OptionalSelectionPayload<TPayload> = [TPayload] extends [never]
+  ? never
+  : TPayload extends object
+    ? { [K in keyof TPayload]: TPayload[K] | undefined }
+    : TPayload | undefined
+
+export type MergeSelectPayloads<TLeft, TRight> = [TLeft] extends [never]
+  ? TRight
+  : [TRight] extends [never]
+    ? TLeft
+    : TLeft extends unknown
+      ? TRight extends unknown
+        ? TLeft extends object
+          ? TRight extends object
+            ? Simplify<TLeft & TRight>
+            : TLeft
+          : TLeft
+        : never
+      : never
+
+export type HasDirectUnion<TPatterns extends readonly unknown[]> =
+  Extract<TPatterns[number], UnionPattern<readonly unknown[]>> extends never ? false : true
+
+export type ExpandIntersectionMembers<TPatterns extends readonly unknown[]> = TPatterns extends readonly []
+  ? readonly []
+  : TPatterns extends readonly [infer THead, ...infer TTail]
+    ? (THead extends UnionPattern<infer TOptions> ? TOptions[number] : THead) extends infer TMember
+      ? TMember extends unknown
+        ? ExpandIntersectionMembers<TTail> extends infer TRest extends readonly unknown[]
+          ? readonly [TMember, ...TRest]
+          : never
+        : never
+      : never
+    : TPatterns
 
 export type IsPlainObjectPattern<TPattern> = TPattern extends BuiltInPattern | readonly unknown[]
   ? false
