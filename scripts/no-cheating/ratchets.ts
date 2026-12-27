@@ -103,9 +103,8 @@ function keyedEntry(list: ShrinkingList, item: unknown) {
 
 /**
  * A list's entries: JSON leaves as `path=value` (counts as numbers), keyed JSON entries as their
- * cap, TS string literals. Undefined
- * when the file does not declare the list: a list new since the base is left to review, like a
- * new file.
+ * highest cap, TS string literals. Undefined when the file does not declare the list: a list new
+ * since the base is left to review, like a new file.
  */
 function listEntries(list: ShrinkingList, text: string) {
   const entries = new Map<string, number>()
@@ -126,7 +125,11 @@ function listEntries(list: ShrinkingList, text: string) {
       for (const item of value) {
         const keyed = keyedEntry(list, item)
         if (keyed === undefined) visit(`${prefix}[${JSON.stringify(item)}]`, undefined)
-        else entries.set(`${prefix}[${keyed.name}]`, keyed.cap)
+        else {
+          // A repeated name keeps its highest cap, so a duplicate entry cannot hide a raised one.
+          const key = `${prefix}[${keyed.name}]`
+          entries.set(key, Math.max(entries.get(key) ?? 0, keyed.cap))
+        }
       }
       return
     }

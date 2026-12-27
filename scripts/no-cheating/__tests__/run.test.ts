@@ -114,6 +114,11 @@ describe('no-cheating', () => {
       'benchmarks/runtime-exceptions.json:1 [no-cheating/only-shrinks] ts-pattern runtime exceptions only shrink; new /exceptions[array collect]; fix the code instead',
     ])
 
+    write('benchmarks/runtime-exceptions.json', exceptions(exception(1.5, 'lower'), exception(5, 'duplicate')))
+    expect(await findings('HEAD')).toEqual([
+      'benchmarks/runtime-exceptions.json:1 [no-cheating/only-shrinks] ts-pattern runtime exceptions only shrink; new /exceptions[array collect]; fix the code instead',
+    ])
+
     write(
       'benchmarks/runtime-exceptions.json',
       exceptions(exception(4, 'slow'), { scenario: 'object pattern', maxSlowdown: 1.2, reason: 'new' }),
