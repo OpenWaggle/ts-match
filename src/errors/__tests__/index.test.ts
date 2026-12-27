@@ -95,4 +95,30 @@ describe('match', () => {
     expect(() => new NonExhaustiveMatchError(hostileValue)).not.toThrow()
     expect(() => new PatternMismatchError(P.string, hostileValue)).not.toThrow()
   })
+
+  it('formats runtime values in NonExhaustiveMatchError without bundling the P.* pattern printer', () => {
+    const circular: Record<string, unknown> = { tag: 'loop' }
+    circular['self'] = circular
+    const rich = new NonExhaustiveMatchError({
+      date: new Date('2026-01-02T03:04:05.000Z'),
+      map: new Map([['k', 1]]),
+      set: new Set(['a']),
+      circular,
+    })
+
+    expect(rich.valuePreview).toBe(
+      '{ "date": Date(2026-01-02T03:04:05.000Z), "map": Map(1) { "k" => 1 }, "set": Set(1) { "a" }, "circular": { "tag": "loop", "self": [Circular] } }',
+    )
+
+    const patternAsValue = new NonExhaustiveMatchError(P.string)
+    expect(patternAsValue.valuePreview).not.toBe('P.string')
+    expect(patternAsValue.valuePreview).toContain('"primitive": "string"')
+
+    expect(preview(P.string)).toBe('P.string')
+    expect(new PatternMismatchError(P.string, 42).patternPreview).toBe('P.string')
+
+    const exactLimit = Array.from({ length: 20 }, (_, index) => index)
+    expect(preview(exactLimit)).not.toContain('…')
+    expect(preview([...exactLimit, 20])).toContain('…')
+  })
 })

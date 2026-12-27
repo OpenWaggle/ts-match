@@ -9,6 +9,7 @@ const MAX_PREVIEW_NODES = 200
 const UNPRINTABLE_VALUE_PREVIEW = '[Unserializable value]'
 
 type NestedFormatter = (child: unknown) => string
+type CustomObjectFormatter = (value: object, nested: NestedFormatter) => string | undefined
 
 interface PreviewBudget {
   remainingNodes: number
@@ -26,8 +27,8 @@ function isObjectRecord(value: unknown): value is Record<PropertyKey, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function isBuiltInPattern(value: unknown): value is BuiltInPattern {
-  return isObjectRecord(value) && PATTERN_TOKEN in value
+function isBuiltInPattern(value: object): value is BuiltInPattern {
+  return PATTERN_TOKEN in value
 }
 
 function formatKey(key: PropertyKey) {
@@ -63,41 +64,38 @@ function formatPatternArguments(pattern: BuiltInPattern, nested: NestedFormatter
 }
 
 /** Formats a `P.*` pattern as the helper call that builds it, for example `P.array(P.string)`. */
-function formatPattern(pattern: BuiltInPattern, nested: NestedFormatter): string {
-  const kind = pattern[PATTERN_TOKEN]
-  if (kind === 'primitive') return `P.${pattern.primitive}`
-  if (kind === 'temporal') return pattern.temporal === 'any' ? 'P.temporal' : `P.temporal${pattern.temporal}`
-  if (kind === 'when') return `P.when(${pattern.predicate.name || '[Function]'})`
-  if (kind === 'instance-of') return `P.instanceOf(${pattern.constructor.name || 'Function'})`
+function formatPattern(value: object, nested: NestedFormatter): string | undefined {
+  if (!isBuiltInPattern(value)) return undefined
+  const kind = value[PATTERN_TOKEN]
+  if (kind === 'primitive') return `P.${value.primitive}`
+  if (kind === 'temporal') return value.temporal === 'any' ? 'P.temporal' : `P.temporal${value.temporal}`
+  if (kind === 'when') return `P.when(${value.predicate.name || '[Function]'})`
+  if (kind === 'instance-of') return `P.instanceOf(${value.constructor.name || 'Function'})`
   const name = `P.${helperName(kind)}`
-  const args = formatPatternArguments(pattern, nested)
+  const args = formatPatternArguments(value, nested)
   return args === undefined ? name : `${name}(${args})`
 }
 
 function formatMapObject(value: Map<unknown, unknown>, nested: NestedFormatter, budget: PreviewBudget) {
   const parts: string[] = []
-  let count = 0
   for (const [k, v] of value) {
-    if (count >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
+    if (parts.length >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
       parts.push('…')
       break
     }
     parts.push(`${nested(k)} => ${nested(v)}`)
-    count += 1
   }
   return `Map(${String(value.size)}) {${parts.length > 0 ? ` ${parts.join(', ')} ` : ''}}`
 }
 
 function formatSetObject(value: Set<unknown>, nested: NestedFormatter, budget: PreviewBudget) {
   const parts: string[] = []
-  let count = 0
   for (const item of value) {
-    if (count >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
+    if (parts.length >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
       parts.push('…')
       break
     }
     parts.push(nested(item))
-    count += 1
   }
   return `Set(${String(value.size)}) {${parts.length > 0 ? ` ${parts.join(', ')} ` : ''}}`
 }
@@ -114,17 +112,14 @@ function formatBuiltInObject(value: object, nested: NestedFormatter, budget: Pre
 }
 
 function formatArray(value: readonly unknown[], nested: NestedFormatter, budget: PreviewBudget) {
-  const limit = Math.min(value.length, MAX_COLLECTION_ITEMS)
   const parts: string[] = []
-  let truncated = value.length > MAX_COLLECTION_ITEMS
-  for (let index = 0; index < limit; index += 1) {
-    if (budget.remainingNodes <= 0) {
-      truncated = true
+  for (const item of value) {
+    if (parts.length >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
+      parts.push('…')
       break
     }
-    parts.push(nested(value[index]))
+    parts.push(nested(item))
   }
-  if (truncated) parts.push('…')
   return `[${parts.join(', ')}]`
 }
 
@@ -144,17 +139,12 @@ function formatPlainObject(value: Record<PropertyKey, unknown>, nested: NestedFo
     }
   }
 
-  const keys = ownEnumerableKeys(value)
-  const limit = Math.min(keys.length, MAX_COLLECTION_ITEMS)
   const parts: string[] = []
-  let truncated = keys.length > MAX_COLLECTION_ITEMS
-  for (let index = 0; index < limit; index += 1) {
-    if (budget.remainingNodes <= 0) {
-      truncated = true
+  for (const key of ownEnumerableKeys(value)) {
+    if (parts.length >= MAX_COLLECTION_ITEMS || budget.remainingNodes <= 0) {
+      parts.push('…')
       break
     }
-    const key = keys[index]
-    if (key === undefined) continue
     let formattedValue: string
     try {
       formattedValue = nested(value[key])
@@ -163,54 +153,62 @@ function formatPlainObject(value: Record<PropertyKey, unknown>, nested: NestedFo
     }
     parts.push(`${formatKey(key)}: ${formattedValue}`)
   }
-  if (truncated) parts.push('…')
   return `{${parts.length > 0 ? ` ${parts.join(', ')} ` : ''}}`
 }
 
 function formatPrimitive(value: unknown): string | undefined {
-  if (value === null) return 'null'
-  if (value === undefined) return 'undefined'
-  if (typeof value === 'string') return JSON.stringify(value)
-  if (typeof value === 'number') {
-    if (Number.isNaN(value)) return 'NaN'
-    if (Object.is(value, -0)) return '-0'
+  if (value === null || value === undefined || typeof value === 'boolean' || typeof value === 'symbol') {
     return String(value)
   }
+  if (typeof value === 'string') return JSON.stringify(value)
+  if (typeof value === 'number') return Object.is(value, -0) ? '-0' : String(value)
   if (typeof value === 'bigint') return `${String(value)}n`
-  if (typeof value === 'boolean') return String(value)
-  if (typeof value === 'symbol') return String(value)
   if (typeof value === 'function') return `[Function ${value.name || 'anonymous'}]`
   return undefined
 }
 
-function formatValue(value: unknown, ancestors: Set<object>, depth: number, budget: PreviewBudget): string {
-  if (budget.remainingNodes <= 0) return '…'
-  budget.remainingNodes -= 1
+/**
+ * Formats an unknown runtime value without bundling the `P.*` pattern printer.
+ */
+export function previewValue(value: unknown, formatCustom?: CustomObjectFormatter): string {
+  const ancestors = new Set<object>()
+  const budget: PreviewBudget = { remainingNodes: MAX_PREVIEW_NODES }
 
-  const primitive = formatPrimitive(value)
-  if (primitive !== undefined) return primitive
-  if (!isObjectRecord(value)) return safeString(value)
-  if (ancestors.has(value)) return '[Circular]'
-  if (depth >= MAX_PREVIEW_DEPTH) return Array.isArray(value) ? '[Array]' : '[Object]'
+  const visit = (current: unknown, depth: number): string => {
+    if (budget.remainingNodes <= 0) return '…'
+    budget.remainingNodes -= 1
 
-  const nested: NestedFormatter = (child) => {
+    const primitive = formatPrimitive(current)
+    if (primitive !== undefined) return primitive
+    if (!isObjectRecord(current)) return safeString(current)
+    if (ancestors.has(current)) return '[Circular]'
+    if (depth >= MAX_PREVIEW_DEPTH) return Array.isArray(current) ? '[Array]' : '[Object]'
+
+    const nested: NestedFormatter = (child) => {
+      try {
+        return visit(child, depth + 1)
+      } catch {
+        return UNPRINTABLE_VALUE_PREVIEW
+      }
+    }
+    ancestors.add(current)
     try {
-      return formatValue(child, ancestors, depth + 1, budget)
-    } catch {
-      return UNPRINTABLE_VALUE_PREVIEW
+      const custom = formatCustom ? formatCustom(current, nested) : undefined
+      if (custom !== undefined) return custom
+      const builtIn = formatBuiltInObject(current, nested, budget)
+      if (builtIn !== undefined) return builtIn
+      if (Array.isArray(current)) return formatArray(current, nested, budget)
+      return formatPlainObject(current, nested, budget)
+    } finally {
+      ancestors.delete(current)
     }
   }
-  ancestors.add(value)
+
   try {
-    if (isBuiltInPattern(value)) {
-      return formatPattern(value, nested)
-    }
-    const builtIn = formatBuiltInObject(value, nested, budget)
-    if (builtIn !== undefined) return builtIn
-    if (Array.isArray(value)) return formatArray(value, nested, budget)
-    return formatPlainObject(value, nested, budget)
-  } finally {
-    ancestors.delete(value)
+    const text = visit(value, 0)
+    return text.length > MAX_PREVIEW_LENGTH ? `${text.slice(0, MAX_PREVIEW_LENGTH)}…` : text
+  } catch {
+    return safeString(value)
   }
 }
 
@@ -227,10 +225,5 @@ function formatValue(value: unknown, ancestors: Set<object>, depth: number, budg
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md
  */
 export function preview(value: unknown): string {
-  try {
-    const text = formatValue(value, new Set<object>(), 0, { remainingNodes: MAX_PREVIEW_NODES })
-    return text.length > MAX_PREVIEW_LENGTH ? `${text.slice(0, MAX_PREVIEW_LENGTH)}…` : text
-  } catch {
-    return safeString(value)
-  }
+  return previewValue(value, formatPattern)
 }
