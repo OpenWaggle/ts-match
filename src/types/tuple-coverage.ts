@@ -78,15 +78,15 @@ export type RemainingAfterTuplePattern<TValue, TPatterns extends readonly unknow
  * the same array with at least one item, so a later `[head, P.rest(...)]` can
  * cover it. Arrays with a fixed leading part cannot be empty and stay whole.
  */
-export type NonEmptyArrayRemaining<TArray extends readonly unknown[]> = TArray extends readonly [unknown, ...unknown[]]
-  ? TArray
-  : HasLeadingOptionalTupleItem<TArray> extends true
+export type NonEmptyArrayRemaining<TArray extends readonly unknown[]> = [] extends TArray
+  ? HasLeadingOptionalTupleItem<TArray> extends true
     ? TArray extends readonly [(infer VHead)?, ...infer VTail]
       ? TupleWithItem<TArray, [], OptionalTupleItem<VHead>, VTail>
       : TArray
     : TArray extends unknown[]
       ? [TArray[number], ...TArray[number][]]
       : readonly [TArray[number], ...TArray[number][]]
+  : TArray
 
 export type TupleFailureUnion<
   TOriginal extends readonly unknown[],

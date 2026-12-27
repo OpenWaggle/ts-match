@@ -141,10 +141,8 @@ export type AnonymousSelectPayloadFromTuple<TValue, TPatterns extends readonly u
   infer PHead,
   ...infer PTail,
 ]
-  ? PHead extends RestPattern<infer TRest>
-    ? TValue extends readonly [unknown, ...unknown[]]
-      ? AnonymousSelectPayload<TValue[number], TRest>
-      : never
+  ? PHead extends RestPattern<unknown>
+    ? never
     : TupleSlot<TValue> extends readonly [infer THead, infer TTail]
       ? AnonymousSelectPayload<THead, PHead> | AnonymousSelectPayloadFromTuple<TTail, PTail>
       : never
@@ -162,10 +160,8 @@ export type SelectPayloadFromTupleUnion<TValue, TPatterns extends readonly unkno
   infer PHead,
   ...infer PTail,
 ]
-  ? PHead extends RestPattern<infer TRest>
-    ? TValue extends readonly [unknown, ...unknown[]]
-      ? SelectPayload<TValue[number], TRest>
-      : never
+  ? PHead extends RestPattern<unknown>
+    ? never
     : TupleSlot<TValue> extends readonly [infer THead, infer TTail]
       ? SelectPayload<THead, PHead> | SelectPayloadFromTupleUnion<TTail, PTail>
       : never

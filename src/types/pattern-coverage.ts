@@ -43,6 +43,7 @@ import type {
   CoveredLiteral,
   CoveredRecord,
   CoveredSet,
+  EveryTupleItemMatches,
   HasLeadingOptionalTupleItem,
   OptionalTupleItem,
   TupleCompatible,
@@ -224,8 +225,8 @@ export type MatchedNonEmptyArray<TValue, TItemPattern> =
       ? never
       : TArray extends readonly (infer TItem)[]
         ? TArray extends readonly [unknown, ...unknown[]]
-          ? EveryKnownArrayItemMatches<TArray, TItemPattern> extends true
-            ? TArray
+          ? EveryTupleItemMatches<TArray, TItemPattern> extends true
+            ? TupleMatchOutput<TArray, RefineTupleRest<TArray, TItemPattern>>
             : never
           : HasLeadingOptionalTupleItem<TArray> extends true
             ? TArray extends readonly [(infer VHead)?, ...infer VTail]
@@ -237,9 +238,11 @@ export type MatchedNonEmptyArray<TValue, TItemPattern> =
                   >
               : never
             : number extends TArray['length']
-              ? [MatchedValue<TItem, TItemPattern>] extends [never]
-                ? never
-                : NonEmptyArrayOutput<TArray, MatchedValue<TItem, TItemPattern>>
+              ? EveryTupleItemMatches<TArray, TItemPattern> extends true
+                ? [MatchedValue<TItem, TItemPattern>] extends [never]
+                  ? never
+                  : NonEmptyArrayOutput<TArray, MatchedValue<TItem, TItemPattern>>
+                : never
               : never
         : never
     : never

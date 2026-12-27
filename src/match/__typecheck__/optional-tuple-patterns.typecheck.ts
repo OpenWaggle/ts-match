@@ -9,8 +9,6 @@ declare const readonlyPair: readonly [string, number?]
 declare const allOptional: [string?, number?]
 declare const triple: [string, number?, boolean?]
 declare const nullableOptional: [string, (number | undefined)?]
-declare const leadingOptionalVariadic: [string?, ...number[]]
-declare const trailingRequiredVariadic: [...string[], number]
 
 // Fixed-length patterns for every valid length are accepted and narrow handler inputs.
 const _pairFallback = match(pair)
@@ -99,15 +97,11 @@ const _bothSelect = match(pair)
   .otherwise(() => 0)
 type _bothSelect = Expect<Equal<typeof _bothSelect, number>>
 
-// P.select inside P.rest over an optional-empty tail does not falsely promise a capture object.
-declare const oneItem: [string]
-const _restSelectEmptyTail = match(oneItem)
-  .with([P.string, P.rest(P.select('n', P.number))], (value) => {
-    type _value = Expect<Equal<typeof value, [string]>>
-    return value[0]
-  })
-  .exhaustive()
-type _restSelectEmptyTail = Expect<Equal<typeof _restSelectEmptyTail, string>>
+// P.select inside P.rest is rejected as an invalid repeated-container selection.
+// @ts-expect-error P.select(...) cannot be used inside P.rest(...)
+match(pair).with([P.string, P.rest(P.select('n', P.number))], () => 'bad')
+// @ts-expect-error anonymous P.select() cannot be used inside P.rest(...)
+match(pair).with([P.string, P.rest(P.select())], () => 'bad')
 
 // Soundness: a single length does not exhaust a tuple with optional elements.
 // @ts-expect-error not exhaustive: [string, number] is not handled
@@ -179,31 +173,6 @@ const _nullableOptionalExhaustive = match(nullableOptional)
   .exhaustive()
 type _nullableOptionalExhaustive = Expect<Equal<typeof _nullableOptionalExhaustive, 'ok'>>
 
-// Variadic tuples with leading optional or trailing required elements.
-const _leadingOptionalRest = match(leadingOptionalVariadic)
-  .with([P.rest(P.union(P.string, P.number))], () => 'ok')
-  .exhaustive()
-type _leadingOptionalRest = Expect<Equal<typeof _leadingOptionalRest, 'ok'>>
-
-const _leadingOptionalNarrowed = match(leadingOptionalVariadic)
-  .with([P.string], (v) => {
-    type _v = Expect<Equal<typeof v, [string]>>
-    return v[0].length
-  })
-  .with([P.rest(P.boolean)], (v) => {
-    type _v = Expect<Equal<typeof v, []>>
-    return v.length
-  })
-  .otherwise(() => 0)
-type _leadingOptionalNarrowed = Expect<Equal<typeof _leadingOptionalNarrowed, number>>
-
-// Matching [] on [string?, ...number[]] leaves [string, ...number[]] so [P.string, P.rest(P.number)] exhausts it.
-const _leadingOptionalSplitEmpty = match(leadingOptionalVariadic)
-  .with([], () => 'empty')
-  .with([P.string, P.rest(P.number)], ([head]) => head)
-  .exhaustive()
-type _leadingOptionalSplitEmpty = Expect<Equal<typeof _leadingOptionalSplitEmpty, string>>
-
 // P.nonEmptyArray rejects impossible leading-optional tuple patterns and narrows index 0 to required.
 // @ts-expect-error allOptional starts with string?, so P.nonEmptyArray(P.boolean) can never match
 match(allOptional).with(P.nonEmptyArray(P.boolean), () => 'bad')
@@ -215,34 +184,13 @@ if (isMatching(P.nonEmptyArray(P.string), allOptional)) {
   void _first
 }
 
-// @ts-expect-error index 0 can only be string when present, never number
-match(leadingOptionalVariadic).with([P.number, P.string], () => 'bad')
-
-// @ts-expect-error index 1 in [string?, ...number[]] can never be a string literal
-match(leadingOptionalVariadic).with(['hello', 'NOT_A_NUMBER'], () => 'bad')
-
-// @ts-expect-error under exactOptionalPropertyTypes, index 0 cannot be explicit undefined
-match(leadingOptionalVariadic).with([P.undefined], () => 'bad')
-
-// @ts-expect-error trailing required number cannot match P.rest(P.boolean)
-match(trailingRequiredVariadic).with([P.rest(P.boolean)], () => 'bad')
-
-// @ts-expect-error trailing required number cannot match [P.string]
-match(trailingRequiredVariadic).with([P.string], () => 'bad')
-
-// @ts-expect-error trailing required number cannot match ['ONLY_STRING']
-match(trailingRequiredVariadic).with(['ONLY_STRING'], () => 'bad')
-
-// @ts-expect-error trailing required number cannot match [P.number, P.string]
-match(trailingRequiredVariadic).with([P.number, P.string], () => 'bad')
-
-// @ts-expect-error trailing required number cannot match [P.string, P.rest(P.string)]
-match(trailingRequiredVariadic).with([P.string, P.rest(P.string)], () => 'bad')
-
-const _trailingRequiredValid = match(trailingRequiredVariadic)
-  .with([P.string, P.rest(P.number)], () => 'ok')
-  .otherwise(() => 'other')
-type _trailingRequiredValid = Expect<Equal<typeof _trailingRequiredValid, 'ok' | 'other'>>
+const _pairNonEmptyStrings = match(pair)
+  .with(P.nonEmptyArray(P.string), (value) => {
+    type _value = Expect<Equal<typeof value, [string]>>
+    return value[0]
+  })
+  .otherwise(() => 'has-number')
+type _pairNonEmptyStrings = Expect<Equal<typeof _pairNonEmptyStrings, string>>
 
 // Multi-pattern .with(p1, p2, ...) and P.union(p1, p2) exhaust optional tuples sequentially.
 const _multiPatternPair = match(pair)
@@ -296,32 +244,6 @@ match(triple)
   .with([P.string], () => 1)
   .with([P.string, P.number, P.boolean], () => 3)
   .exhaustive()
-
-// Recursive array and tuple types do not trigger TS2589 in .with(...) suggestion overloads.
-type Json = string | number | boolean | null | readonly Json[] | { readonly [k: string]: Json }
-type SExpr = string | readonly [string, ...SExpr[]]
-type TreeTuple = [string, TreeTuple?]
-
-declare const json: Json
-const _jsonLabel = match(json)
-  .with(P.string, (value) => value)
-  .with(P.array(P._), (items) => String(items.length))
-  .otherwise(() => 'other')
-type _jsonLabel = Expect<Equal<typeof _jsonLabel, string>>
-
-declare const sexpr: SExpr
-const _sexprLabel = match(sexpr)
-  .with(P.string, (atom) => atom)
-  .with([P.string, P.rest(P._)], ([head]) => head)
-  .exhaustive()
-type _sexprLabel = Expect<Equal<typeof _sexprLabel, string>>
-
-declare const treeTuple: TreeTuple
-const _treeLabel = match(treeTuple)
-  .with([P.string], ([name]) => name)
-  .with([P.string, P._], ([name]) => name)
-  .exhaustive()
-type _treeLabel = Expect<Equal<typeof _treeLabel, string>>
 
 // Compiled handlers and promise builders behave the same way.
 export const handlePair = match

@@ -70,3 +70,21 @@ if (isMatching([P.string, P.number], pair)) {
   const _n: number = pair[1]
   void _n
 }
+
+// Leading-optional variadic tuples preserve loose-mode undefined after [] and in P.nonEmptyArray.
+type RemainingAfterEmptyLeadingOptional = RemainingAfterPattern<[string?, ...number[]], readonly []>
+type _checkRemainingAfterEmptyLeadingOptional = Expect<
+  Equal<
+    RemainingAfterEmptyLeadingOptional,
+    IsLooseOptional extends true ? [string | undefined, ...number[]] : [string, ...number[]]
+  >
+>
+
+declare const leadingOptional: [string?, ...number[]]
+const _nonEmptyLeadingOptional = match(leadingOptional)
+  .with(P.nonEmptyArray(P.string), (value) => {
+    type _value = Expect<Equal<typeof value, [string]>>
+    return value[0]
+  })
+  .otherwise(() => '')
+type _nonEmptyLeadingOptional = Expect<Equal<typeof _nonEmptyLeadingOptional, string>>
