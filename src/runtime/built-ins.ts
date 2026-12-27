@@ -15,8 +15,6 @@ import { captureUndefinedSelections } from './undefined-captures.js'
 import { matchPrimitivePattern } from './primitive-built-ins.js'
 import {
   assertNoArraySelection,
-  assertNoCollect,
-  assertNoCollectInsideExclude,
   assertNoMapSelection,
   assertNoSelect,
   assertNoSetSelection,
@@ -110,7 +108,6 @@ function matchUnaryPattern(
   if (kind === 'exclude') {
     if (!isValidatedContainer(pattern)) {
       assertNoSelect(pattern.pattern, 'P.exclude(pattern) cannot contain P.select(...).')
-      assertNoCollect(pattern.pattern, 'P.exclude(pattern) cannot contain P.collect(...).')
       markValidatedContainer(pattern)
     }
     return !matcher(value, pattern.pattern, undefined, options)
@@ -169,7 +166,6 @@ function matchCollectionPattern(
   if (kind === 'array') {
     if (!isValidatedContainer(pattern)) {
       assertNoArraySelection(pattern.item, 'array')
-      assertNoCollectInsideExclude(pattern.item)
       markValidatedContainer(pattern)
     }
     return matchArrayItems(matcher, value, pattern.item, false, selection, options)
@@ -177,7 +173,6 @@ function matchCollectionPattern(
   if (kind === 'non-empty-array') {
     if (!isValidatedContainer(pattern)) {
       assertNoArraySelection(pattern.item, 'nonEmptyArray')
-      assertNoCollectInsideExclude(pattern.item)
       markValidatedContainer(pattern)
     }
     return matchArrayItems(matcher, value, pattern.item, true, selection, options)
@@ -230,7 +225,6 @@ function matchMapOrSetPattern(
   if (kind === 'map') {
     if (!isValidatedContainer(pattern)) {
       assertNoMapSelection(pattern)
-      assertNoCollectInsideExclude(pattern)
       markValidatedContainer(pattern)
     }
     if (pattern.mode === 'homogeneous')
@@ -241,7 +235,6 @@ function matchMapOrSetPattern(
   if (kind !== 'set') return undefined
   if (!isValidatedContainer(pattern)) {
     assertNoSetSelection(pattern)
-    assertNoCollectInsideExclude(pattern)
     markValidatedContainer(pattern)
   }
   if (pattern.mode === 'homogeneous')

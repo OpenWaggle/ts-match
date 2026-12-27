@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { match, NonExhaustiveMatchError, P } from '../../index.js'
+import { match, matchBy, NonExhaustiveMatchError, P } from '../../index.js'
 
 function enumerableKeys(value: unknown): string[] {
   if ((typeof value !== 'object' && typeof value !== 'function') || value === null) {
@@ -157,5 +157,28 @@ describe('match terminal behavior', () => {
 
     // @ts-expect-error runtime coverage for impossible promise non-exhaustive data
     await expect(match.promise(Promise.resolve('x' as const)).exhaustive()).rejects.toThrow(NonExhaustiveMatchError)
+  })
+
+  it('adopts a thenable a promise handler returns and rejects when a handler throws', async () => {
+    const thenable: PromiseLike<number> = {
+      then: (onfulfilled, onrejected) => Promise.resolve(7).then(onfulfilled, onrejected),
+    }
+    const input: Promise<{ type: 'delta' | 'stop' }> = Promise.resolve({ type: 'delta' })
+
+    await expect(
+      match
+        .promise(input)
+        .with({ type: 'delta' }, () => thenable)
+        .otherwise(() => 0),
+    ).resolves.toBe(7)
+    await expect(matchBy.promise(input, 'type').cases({ delta: () => thenable, stop: () => 0 })).resolves.toBe(7)
+    await expect(
+      match
+        .promise(input)
+        .with({ type: 'delta' }, () => {
+          throw new Error('handler failed')
+        })
+        .safeOtherwise(() => 0),
+    ).resolves.toEqual({ ok: false, error: new Error('handler failed') })
   })
 })
