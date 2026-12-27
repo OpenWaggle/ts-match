@@ -1,6 +1,13 @@
 import { NORMAL_OPTIONS, isObject, isPattern, type MatchOptions } from './core.js'
 import { selectedPayload, type SelectionState } from './selection.js'
-import { getPatternCaptureSummary, hasAnyCapture, isDeeplyImmutableBuiltIn } from './pattern-cache.js'
+import {
+  COLLECT_FLAG,
+  captureFlags,
+  closeAttemptSummaries,
+  getPatternCaptureSummary,
+  isDeeplyImmutableBuiltIn,
+  openAttemptSummaries,
+} from './pattern-cache.js'
 import { validatePatternCaptureUsage } from './selection-rules.js'
 import { matchBuiltInPattern } from './built-ins.js'
 import { matchTuple, objectPatternMatches } from './object-structures.js'
@@ -36,10 +43,29 @@ export function matchesPattern(
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/runtime-boundaries.md#check-without-throwing-ismatching
  */
 export function matchesPatternWithSelectionValidation(value: unknown, pattern: unknown): boolean {
-  if (!hasAnyCapture(pattern)) return matchesPattern(value, pattern)
-  validatePatternCaptureUsage(pattern, true)
-  const selection: SelectionState = { mode: 'none', anonymous: undefined, named: undefined, collected: undefined }
-  return matchesPattern(value, pattern, selection)
+  const flags = captureFlags(pattern)
+  if (flags === 0) return matchesPattern(value, pattern)
+  return matchCaptures(value, pattern, flags) !== undefined
+}
+
+/**
+ * Matches a pattern that contains captures with fresh capture state.
+ *
+ * Only `P.collect(...)` has placement rules to check before matching; the
+ * `P.select(...)` rules are checked while matching.
+ *
+ * @param flags - The pattern's `captureFlags`.
+ * @returns The filled capture state, or `undefined` when the value does not match.
+ */
+function matchCaptures(value: unknown, pattern: unknown, flags: number) {
+  const outer = openAttemptSummaries()
+  try {
+    if (flags & COLLECT_FLAG) validatePatternCaptureUsage(pattern)
+    const selection: SelectionState = { mode: 'none', anonymous: undefined, named: undefined, collected: undefined }
+    return matchesPattern(value, pattern, selection) ? selection : undefined
+  } finally {
+    closeAttemptSummaries(outer)
+  }
 }
 
 /**
@@ -80,14 +106,13 @@ const UNMATCHED_ATTEMPT: MatchAttempt = { matched: false, payload: undefined }
  * Evaluates a single pattern against a value without wrapping in an array.
  */
 export function attemptSingleMatch(value: unknown, pattern: unknown): MatchAttempt {
-  if (!hasAnyCapture(pattern)) {
+  const flags = captureFlags(pattern)
+  if (flags === 0) {
     return matchesPattern(value, pattern) ? { matched: true, payload: value } : UNMATCHED_ATTEMPT
   }
 
-  validatePatternCaptureUsage(pattern, true)
-  const selection: SelectionState = { mode: 'none', anonymous: undefined, named: undefined, collected: undefined }
-  if (!matchesPattern(value, pattern, selection)) return UNMATCHED_ATTEMPT
-
+  const selection = matchCaptures(value, pattern, flags)
+  if (!selection) return UNMATCHED_ATTEMPT
   if (selection.mode === 'anonymous') return { matched: true, payload: selection.anonymous }
   if (selection.mode === 'named') return { matched: true, payload: selectedPayload(selection) }
   return { matched: true, payload: value }

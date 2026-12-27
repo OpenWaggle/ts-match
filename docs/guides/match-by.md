@@ -69,6 +69,8 @@ function labelSource(event: SourceEvent) {
 
 Checked example: [`examples/05-match-by-nested-path.ts`](../../examples/05-match-by-nested-path.ts).
 
+A path through an optional or nullish property reads `undefined` when that property is missing. A handler for a tag that is not `undefined` therefore sees the property as required and not nullish (`geo?: Geo` becomes `geo: Geo` for `matchBy(value, 'geo.kind').with('gps', ...)`); a handler for `undefined` keeps it optional.
+
 - A dot in a string path always means nesting. Use a tuple path for a literal key such as `'a.b'`.
 - Autocomplete suggests only paths that end in a finite tag-like type: a union of string, number or boolean literals. You can still type a path to a broad leaf such as a `number` coordinate and match it with a fallback; the editor just does not suggest it.
 - Tuple paths autocomplete one segment at a time.

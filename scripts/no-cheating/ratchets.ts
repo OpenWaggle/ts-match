@@ -22,6 +22,12 @@ interface ShrinkingList {
   readonly files: RegExp
   /** For TypeScript files: the declaration whose string literals are the list. */
   readonly declaration?: string
+  /**
+   * For JSON lists of objects: the field naming an entry and the numeric field that caps it. A
+   * keyed entry grows when it is new or its cap goes up; lowering the cap or rewording the rest
+   * of the entry passes.
+   */
+  readonly keyed?: { readonly name: string; readonly cap: string }
 }
 
 export const BUDGETS: readonly Budget[] = [
@@ -38,7 +44,11 @@ export const BUDGETS: readonly Budget[] = [
 ]
 
 export const SHRINKING_LISTS: readonly ShrinkingList[] = [
-  { name: 'ts-pattern runtime exceptions', files: /^benchmarks\/runtime-exceptions\.json$/u },
+  {
+    name: 'ts-pattern runtime exceptions',
+    files: /^benchmarks\/runtime-exceptions\.json$/u,
+    keyed: { name: 'scenario', cap: 'maxSlowdown' },
+  },
 ]
 
 const TS_NUMBER = /(?<key>[A-Za-z_$][\w$]*)\s*[:=]\s*(?<value>\d[\d_]*(?:\.\d+)?)(?:\s*\*\s*(?<factor>\d[\d_]*))?/gu
@@ -82,10 +92,19 @@ function parseJson(text: string) {
   }
 }
 
+/** An object entry's name and cap, when the list is keyed and the entry has both. */
+function keyedEntry(list: ShrinkingList, item: unknown) {
+  if (list.keyed === undefined || item === null || typeof item !== 'object') return undefined
+  const name: unknown = Reflect.get(item, list.keyed.name)
+  const cap: unknown = Reflect.get(item, list.keyed.cap)
+  if (typeof name !== 'string' || typeof cap !== 'number') return undefined
+  return { name, cap }
+}
+
 /**
- * A list's entries: JSON leaves as `path=value` (counts as numbers), TS string literals. Undefined
- * when the file does not declare the list: a list new since the base is left to review, like a
- * new file.
+ * A list's entries: JSON leaves as `path=value` (counts as numbers), keyed JSON entries as their
+ * highest cap, TS string literals. Undefined when the file does not declare the list: a list new
+ * since the base is left to review, like a new file.
  */
 function listEntries(list: ShrinkingList, text: string) {
   const entries = new Map<string, number>()
@@ -103,7 +122,15 @@ function listEntries(list: ShrinkingList, text: string) {
   }
   const visit = (prefix: string, value: unknown) => {
     if (Array.isArray(value)) {
-      for (const item of value) visit(`${prefix}[${JSON.stringify(item)}]`, undefined)
+      for (const item of value) {
+        const keyed = keyedEntry(list, item)
+        if (keyed === undefined) visit(`${prefix}[${JSON.stringify(item)}]`, undefined)
+        else {
+          // A repeated name keeps its highest cap, so a duplicate entry cannot hide a raised one.
+          const key = `${prefix}[${keyed.name}]`
+          entries.set(key, Math.max(entries.get(key) ?? 0, keyed.cap))
+        }
+      }
       return
     }
     if (value !== null && typeof value === 'object') {

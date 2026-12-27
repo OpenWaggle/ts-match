@@ -60,10 +60,6 @@ export function assertNoSetSelection(pattern: BuiltInPattern) {
   if (pattern.values.some(containsSelect)) throw new TypeError('P.select(...) cannot be used inside P.set(...).')
 }
 
-export function assertNoCollect(pattern: unknown, message: string) {
-  if (containsCollect(pattern)) throw new TypeError(message)
-}
-
 function validateEntryCollectPlacement(entries: readonly MapEntryPattern[], insideExclude: boolean) {
   for (const [keyPattern, valuePattern] of entries) {
     validateCollectPlacement(keyPattern, true, insideExclude)
@@ -94,12 +90,6 @@ function validateRepeatedContainerCollectPlacement(pattern: BuiltInPattern, insi
 
 function validateBuiltInCollectPlacement(pattern: BuiltInPattern, allowCollect: boolean, insideExclude: boolean) {
   const kind = pattern[PATTERN_TOKEN]
-  if (kind === 'collect') {
-    if (insideExclude) throw new TypeError('P.exclude(pattern) cannot contain P.collect(...).')
-    if (!allowCollect) throw new TypeError('P.collect(name, pattern) can only be used inside repeated containers.')
-    validateCollectPlacement(pattern.pattern, true, false)
-    return
-  }
   if ('pattern' in pattern) {
     validateCollectPlacement(pattern.pattern, allowCollect, kind === 'exclude' || insideExclude)
     return
@@ -120,6 +110,13 @@ function validateBuiltInCollectPlacement(pattern: BuiltInPattern, allowCollect: 
 }
 
 export function validateCollectPlacement(pattern: unknown, allowCollect: boolean, insideExclude = false): void {
+  // Checked before the summary, so an inline P.collect(...) is not summarized and cached on every call.
+  if (isPattern(pattern) && pattern[PATTERN_TOKEN] === 'collect') {
+    if (insideExclude) throw new TypeError('P.exclude(pattern) cannot contain P.collect(...).')
+    if (!allowCollect) throw new TypeError('P.collect(name, pattern) can only be used inside repeated containers.')
+    validateCollectPlacement(pattern.pattern, true, false)
+    return
+  }
   if (!containsCollect(pattern)) return
   if (isPattern(pattern)) {
     validateBuiltInCollectPlacement(pattern, allowCollect, insideExclude)
@@ -133,11 +130,6 @@ export function validateCollectPlacement(pattern: unknown, allowCollect: boolean
     for (const key of ownPatternKeys(pattern))
       validateCollectPlacement(readProperty(pattern, key), allowCollect, insideExclude)
   }
-}
-
-export function assertNoCollectInsideExclude(pattern: unknown) {
-  if (!containsCollect(pattern)) return
-  validateCollectPlacement(pattern, true, false)
 }
 
 export function ensureCollectedArrays(selection: SelectionState | undefined, pattern: unknown) {
@@ -182,9 +174,9 @@ function collectSelectCompatibility(pattern: unknown, state: { hasAnonymous: boo
   for (const key of ownPatternKeys(pattern)) collectSelectCompatibility(readProperty(pattern, key), state)
 }
 
-export function validatePatternCaptureUsage(pattern: unknown, knownHasCapture = false) {
+export function validatePatternCaptureUsage(pattern: unknown) {
   if (isValidatedRootPattern(pattern)) return
-  const summary = getPatternCaptureSummary(pattern, knownHasCapture)
+  const summary = getPatternCaptureSummary(pattern)
   if (!summary.hasCollect) {
     markValidatedRootPattern(pattern)
     return

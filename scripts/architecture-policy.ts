@@ -51,6 +51,7 @@ export const architecturePolicy = {
     'pattern-utilities.ts': 'Shared type-level utilities used by the type engine.',
     'result-utilities.ts': 'Promise builder result and awaited-value type helpers.',
     'selection-payloads.ts': 'Selection and collection-capture handler payload construction.',
+    'tuple-coverage.ts': 'Tuple-pattern coverage and remaining-value calculations.',
   },
 
   sharedFiles: {

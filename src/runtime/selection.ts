@@ -130,6 +130,11 @@ function cloneSelectionRecord<T>(record: Record<PropertyKey, T>): Record<Propert
 }
 
 function defineSelectionProperty<T>(target: Record<PropertyKey, T>, key: PropertyKey, value: T) {
+  // Assigning a key the record neither owns nor inherits creates the same own data property, faster.
+  if (!(key in target)) {
+    target[key] = value
+    return
+  }
   Object.defineProperty(target, key, {
     configurable: true,
     enumerable: true,
@@ -173,11 +178,12 @@ function selectionHasOwn(record: Record<PropertyKey, unknown> | undefined, name:
   return record !== undefined && Object.prototype.hasOwnProperty.call(record, name)
 }
 
+/** Builds the named payload in place: the attempt that owns `selection` is over, so its records are free to reuse. */
 export function selectedPayload(selection: SelectionState): Record<PropertyKey, unknown> {
-  const payload: Record<PropertyKey, unknown> = {}
-  copySelectionProperties(payload, selection.named)
-  copySelectionProperties(payload, selection.collected)
-  return payload
+  const { named, collected } = selection
+  if (!named) return collected ?? {}
+  copySelectionProperties(named, collected)
+  return named
 }
 
 /**

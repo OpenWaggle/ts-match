@@ -61,7 +61,7 @@ CI runs on GitHub Actions (ADR 0005). A PR shows these lanes:
 - **Commit messages**: Conventional Commit subjects of the PR's commits.
 - **Static checks / Bun**: `bun run check` without the library's Vitest steps (coverage, editor DX), the budgets and the benchmark tables; the scripts' own tests run here on Bun. It also runs the zero-runtime-dependencies check and `bun audit --prod`.
 - **Tests / Node 20, 22, 24**: build, `test:coverage` and `test:editor-dx` with Vitest on that Node version, the examples on Node 22 and 24 (type stripping), then the package contents and tarball smoke.
-- **TypeScript range / floor, 6, 7**: `bun run test:type:compat` on that lane: type tests, diagnostics and type scenarios on TypeScript 6.0.2, 6.0.x and 7.x.
+- **TypeScript range / floor, 6, 7**: `bun run test:type:compat` on that lane: type tests (strict and the optional-loose config), diagnostics and type scenarios on TypeScript 6.0.2, 6.0.x and 7.x.
 - **Budgets / types and bundle**: `bench:types:check` on TypeScript 6 and 7, `bench:bundle:check` and `docs:benchmarks --check`.
 - **Budgets / runtime / Node 20, 22, 24**: `bench:runtime:check`, which fails only on Node 24 and is report-only on the others.
 - **Native Temporal / Node 26, Chromium, Firefox**: Temporal helpers against real Temporal objects.

@@ -12,7 +12,7 @@ import {
 } from './core.js'
 import type { SelectionState } from './selection.js'
 import { captureUndefinedSelections } from './undefined-captures.js'
-import { containsCollect, ensureCollectedArrays, validateCollectPlacement } from './selection-rules.js'
+import { ensureCollectedArrays } from './selection-rules.js'
 
 export type PatternMatcher = (
   value: unknown,
@@ -41,7 +41,6 @@ function restTupleMatches(
   options: MatchOptions,
 ) {
   if (value.length < startIndex) return false
-  if (selection && containsCollect(restPattern)) validateCollectPlacement(restPattern, options.allowCollect)
   for (let valueIndex = startIndex; valueIndex < value.length; valueIndex += 1) {
     if (!matcher(value[valueIndex], restPattern, selection, options)) return false
   }

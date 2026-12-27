@@ -70,4 +70,5 @@ Breaking one of these rules is a compile error ([diagnostics reference](diagnost
 
 - Keys come from `Reflect.ownKeys(...)`, symbols included.
 - Values are read with normal property access: getters run and can throw, and inherited properties can match.
+- A key whose pattern is not `P.optional(...)` must be present, so a pattern that cannot match `undefined` makes an optional property required in the handler (`{ geo: { lat: P.number } }` narrows `geo?: Geo` to `geo: Geo`).
 - `P.exact(...)` rejects enumerable own keys the pattern does not name.

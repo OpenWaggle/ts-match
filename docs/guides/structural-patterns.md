@@ -48,11 +48,15 @@ const profileName = match(payload)
 
 - Pattern keys come from `Reflect.ownKeys(...)`, so symbol keys work.
 - Values are read with normal property access: getters run and can throw, and inherited properties can match.
+- A key whose pattern is not `P.optional(...)` must be present, so a pattern that cannot match `undefined` makes an optional property required in the handler (`{ geo: { lat: P.number } }` narrows `geo?: Geo` to `geo: Geo`).
 - `P.exact(pattern)` rejects enumerable own keys the pattern does not name.
+- For exhaustiveness, a literal on a wider field handles only that value: after `.with({ status: 'error', code: 404 }, ...)` on a `code: number` member, the member stays in the remaining union until a branch such as `.with({ status: 'error' }, ...)` covers every code.
 
 ## Tuples and arrays
 
 A bare array is an exact tuple pattern. `P.array(pattern)` matches arrays of any length whose items all match. `P.rest(pattern)` matches the remaining items and must be the last item of a tuple.
+
+For exhaustiveness, a tuple pattern covers an array type only when the lengths agree and every position covers its whole element type. `['x']` does not cover `string[]`, and `[1, 'a']` does not cover `[number, string]`. A variable-length array is covered by `[]` followed by `[P.string, P.rest(P.string)]` (in that order), or by `P.array(P.string)`.
 
 ```ts
 type Point = readonly [number, number] | readonly [number, number, number]
