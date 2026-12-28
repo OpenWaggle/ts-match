@@ -120,6 +120,20 @@ export function pInstanceOf<TConstructor extends AbstractConstructor>(
   return freezePattern({ [PATTERN_TOKEN]: 'instance-of', [PATTERN_MATCHER]: matchInstanceOfPattern, constructor })
 }
 
+function createSelectPattern(
+  name: PropertyKey | undefined,
+  pattern: unknown,
+): SelectPattern<PropertyKey | undefined, unknown> {
+  return freezePattern({
+    [PATTERN_TOKEN]: 'select',
+    [PATTERN_MATCHER]: matchSelectPattern,
+    name,
+    pattern,
+  })
+}
+
+const ANONYMOUS_SELECT = /* @__PURE__ */ createSelectPattern(undefined, pWildcard)
+
 /**
  * Captures a matched value and passes that capture to the handler.
  *
@@ -174,7 +188,8 @@ export function pSelect(
   pattern: unknown = pWildcard,
 ): SelectPattern<PropertyKey | undefined, unknown> {
   registerCaptureEngine(CAPTURE_ENGINE)
-  return freezePattern({ [PATTERN_TOKEN]: 'select', [PATTERN_MATCHER]: matchSelectPattern, name, pattern })
+  if (name === undefined && pattern === pWildcard) return ANONYMOUS_SELECT
+  return createSelectPattern(name, pattern)
 }
 
 /**

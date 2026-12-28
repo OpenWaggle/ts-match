@@ -211,4 +211,13 @@ describe('pattern helpers', () => {
     expect(isMatching(inheritedTokenOnly, 'hello')).toBe(false)
     expect(isMatching(inheritedTokenOnly, { role: 'admin' })).toBe(true)
   })
+
+  it('returns a shared frozen instance for anonymous P.select()', () => {
+    const first = P.select()
+    const second = P.select()
+    expect(first).toBe(second)
+    expect(Object.isFrozen(first)).toBe(true)
+    expect(P.select('id')).not.toBe(first)
+    expect(P.select('id', P.string)).not.toBe(first)
+  })
 })
