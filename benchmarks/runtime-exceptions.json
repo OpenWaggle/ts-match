@@ -1,10 +1,4 @@
 {
   "policy": "Scenarios where ts-match may be slower than ts-pattern beyond the 5% margin, each with a cap it must not exceed. This list may only shrink: remove an entry once the scenario is within 5% of ts-pattern; never add one without a stated reason and a tracking issue.",
-  "exceptions": [
-    {
-      "scenario": "array collect",
-      "maxSlowdown": 1.5,
-      "reason": "P.collect over arrays against ts-pattern P.array with P.select; measured 1.01x-1.11x on three Node 24 CI runs of #71. Bimodal: a full GC that leaves no live P.select or P.collect drops their frozen hidden class and deoptimizes the capture path. Tracked in #72."
-    }
-  ]
+  "exceptions": []
 }

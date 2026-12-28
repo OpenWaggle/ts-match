@@ -13,9 +13,9 @@
       "brotli": 1284
     },
     "{ P }": {
-      "minified": 23004,
-      "gzip": 6509,
-      "brotli": 5917
+      "minified": 23087,
+      "gzip": 6540,
+      "brotli": 5941
     },
     "{ PatternMismatchError }": {
       "minified": 4531,
@@ -69,8 +69,8 @@
     },
     "{ pCollect }": {
       "minified": 13115,
-      "gzip": 3795,
-      "brotli": 3467
+      "gzip": 3797,
+      "brotli": 3463
     },
     "{ pDate }": {
       "minified": 251,
@@ -139,8 +139,8 @@
     },
     "{ pNonEmptyRecord }": {
       "minified": 1384,
-      "gzip": 675,
-      "brotli": 600
+      "gzip": 676,
+      "brotli": 602
     },
     "{ pNull }": {
       "minified": 236,
@@ -164,8 +164,8 @@
     },
     "{ pRecord }": {
       "minified": 1356,
-      "gzip": 663,
-      "brotli": 590
+      "gzip": 664,
+      "brotli": 589
     },
     "{ pRegex }": {
       "minified": 538,
@@ -183,9 +183,9 @@
       "brotli": 166
     },
     "{ pSelect }": {
-      "minified": 12865,
-      "gzip": 3754,
-      "brotli": 3435
+      "minified": 12948,
+      "gzip": 3779,
+      "brotli": 3458
     },
     "{ pSet }": {
       "minified": 1247,
@@ -278,39 +278,39 @@
       "brotli": 134
     },
     "{ match, P }": {
-      "minified": 30709,
-      "gzip": 8659,
-      "brotli": 7922
+      "minified": 30792,
+      "gzip": 8696,
+      "brotli": 7943
     },
     "{ matchBy, P }": {
-      "minified": 37877,
-      "gzip": 10184,
-      "brotli": 9287
+      "minified": 37960,
+      "gzip": 10214,
+      "brotli": 9326
     },
     "{ match, matchBy, P }": {
-      "minified": 42289,
-      "gzip": 11034,
-      "brotli": 10063
+      "minified": 42372,
+      "gzip": 11065,
+      "brotli": 10101
     },
     "{ isMatching, P }": {
-      "minified": 24634,
-      "gzip": 6878,
-      "brotli": 6267
+      "minified": 24717,
+      "gzip": 6904,
+      "brotli": 6305
     },
     "{ assertMatching, P }": {
-      "minified": 32574,
-      "gzip": 9087,
-      "brotli": 8290
+      "minified": 32657,
+      "gzip": 9112,
+      "brotli": 8314
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 48425,
-      "gzip": 12611,
-      "brotli": 11437
+      "minified": 48508,
+      "gzip": 12652,
+      "brotli": 11472
     },
     "everything": {
-      "minified": 50016,
-      "gzip": 13027,
-      "brotli": 11812
+      "minified": 50099,
+      "gzip": 13052,
+      "brotli": 11838
     },
     "subpath ./match": {
       "minified": 8657,
@@ -323,9 +323,9 @@
       "brotli": 3817
     },
     "subpath ./patterns": {
-      "minified": 23752,
-      "gzip": 6762,
-      "brotli": 6154
+      "minified": 23835,
+      "gzip": 6791,
+      "brotli": 6186
     },
     "subpath ./assertions": {
       "minified": 11545,
@@ -348,23 +348,25 @@
       "brotli": 4944
     },
     "require()": {
-      "minified": 75773,
-      "gzip": 17345,
-      "brotli": 15491
+      "minified": 75878,
+      "gzip": 17379,
+      "brotli": 15515
     }
   },
   "budgetReasons": {
-    "budgets.{ P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ pCollect }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ pSelect }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ match, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ matchBy, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ match, matchBy, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ isMatching, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ assertMatching, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ match, matchBy, P, isMatching, assertMatching }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.everything": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.subpath ./patterns": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.require()": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles."
+    "budgets.{ P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ pCollect }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ pSelect }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ match, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ matchBy, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ match, matchBy, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ isMatching, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ assertMatching, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ match, matchBy, P, isMatching, assertMatching }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.everything": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.subpath ./patterns": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.require()": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ pNonEmptyRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ pRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect)."
   }
 }

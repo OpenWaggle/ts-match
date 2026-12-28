@@ -70,7 +70,7 @@ Reach for ts-match for reducers and event routers, UI state, API result unions, 
 
 Keep a plain `if` or `switch` when it is already the clearest code. ts-match is for the branching that gets hard to read, not for every condition.
 
-It costs more than ts-pattern: a larger bundle and more type instantiations in most scenarios, and a few slower runtime scenarios. The [benchmarks page](docs/benchmarks.md) has the numbers.
+It costs more than ts-pattern at build time: a larger bundle for most imports and more type instantiations in most scenarios. The [benchmarks page](docs/benchmarks.md) has the numbers.
 
 ## Documentation
 

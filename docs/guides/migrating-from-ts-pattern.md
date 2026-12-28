@@ -2,7 +2,7 @@
 
 ts-match started from the ideas in [ts-pattern](https://github.com/gvergnaud/ts-pattern), and most ts-pattern code ports by changing the import. This guide lists what keeps its name, what changes, and what ts-match adds. It was checked against ts-pattern 5.9.0.
 
-Know the cost before you switch. ts-match is larger and makes the compiler do more work: `{ match }` bundles to several times ts-pattern's gzip size, and most type scenarios instantiate more types. It is also slower than ts-pattern in a few runtime scenarios. The [benchmarks page](../benchmarks.md) has the numbers. In exchange you get `matchBy`, promise matching, compiled handlers, `assertMatching`, collection captures and ESLint rules.
+Know the cost before you switch. ts-match is larger for most imports and makes the compiler do more work: `{ match, P }` bundles bigger than ts-pattern's gzip size, and most type scenarios instantiate more types. The [benchmarks page](../benchmarks.md) has the numbers. In exchange you get `matchBy`, promise matching, compiled handlers, `assertMatching`, collection captures and ESLint rules.
 
 ## Change the import
 
