@@ -48,7 +48,7 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 | `{ match, P }`          | 28.7 kB           | 8.2 kB        | 7.5 kB          | 2.7 kB          |
 | `{ match, matchBy, P }` | 35.1 kB           | 9.6 kB        | 8.8 kB          | —               |
 | Everything (`export *`) | 50.2 kB           | 13.1 kB       | 11.9 kB         | 2.7 kB          |
-| `require()`             | 77.0 kB           | 17.6 kB       | 15.7 kB         | —               |
+| `require()`             | 77.1 kB           | 17.6 kB       | 15.7 kB         | —               |
 
 <!-- benchmarks:bundle:end -->
 

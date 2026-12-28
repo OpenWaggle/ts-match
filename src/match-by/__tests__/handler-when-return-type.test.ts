@@ -131,7 +131,7 @@ describe('matcherBy, matchBy.when, and returnType', () => {
     expect(() => {
       // @ts-expect-error runtime validation for invalid predicate
       invalidHandlerBuilder.when('not-a-fn', () => 1)
-    }).toThrow('matcherBy(...).when(...) predicate must be a function.')
+    }).toThrow('matcherBy()(...).when(...) predicate must be a function.')
   })
 
   it('covers symbol keys, nested maps, grouped handlers, fallbacks, and matched-builder short-circuits', () => {

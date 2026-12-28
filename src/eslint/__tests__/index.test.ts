@@ -53,7 +53,7 @@ describe('@openwaggle/ts-match/eslint', () => {
 
     it('accepts finalized match, matchBy, matchAsync, matcher, matchByAsync, matcherBy, and multi-statement builders', () => {
       const code = `
-        import { match, matchAsync, matcher, matchBy, matcherBy } from '@openwaggle/ts-match'
+        import { match, matchAsync, matcher, matchBy, matchByAsync, matcherBy } from '@openwaggle/ts-match'
 
         const a = match(x).with('ok', () => 1).exhaustive()
         const b = match(x).with('ok', () => 1).otherwise(() => 0)
@@ -62,7 +62,9 @@ describe('@openwaggle/ts-match/eslint', () => {
         const e = matchBy(ev, 'type').partial({ ok: () => 1 }).otherwise(() => 0)
         const f = matcherBy<Ev>()('type').with('ok', () => 1).exhaustive()
         const g = matcher<Ev>().with('ok', () => 1).exhaustive()
-        const h = 'hello'.match(/h/)
+        const h = matchByAsync(p, 'type').cases({ ok: () => 1 })
+        const i = matchByAsync(p, 'type').with('ok', () => 1).safeExhaustive()
+        const j = 'hello'.match(/h/)
 
         function multi(val: string) {
           const builder = match(val).with('a', () => 1)
@@ -72,19 +74,25 @@ describe('@openwaggle/ts-match/eslint', () => {
       expect(lintCode(code, config)).toEqual([])
     })
 
-    it('flags unfinalized match, matchBy, matchAsync, matcherBy, and aliased chains', () => {
+    it('flags unfinalized match, matchBy, matchAsync, matcher, matchByAsync, matcherBy, and aliased chains', () => {
       const code = `
-        import { match, matchAsync, matchBy as mb, matcherBy as mby } from '@openwaggle/ts-match'
+        import { match, matchAsync, matcher, matchBy as mb, matchByAsync, matcherBy as mby } from '@openwaggle/ts-match'
 
         match(x).with('ok', () => 1)
         const missingPartialFallback = mb(ev, 'type').partial({ ok: () => 1 })
         const missingPromise = matchAsync(p).with('ok', () => 1)
+        const missingMatcher = matcher<Ev>().with('ok', () => 1)
+        const missingMatchByAsync = matchByAsync(p, 'type').with('ok', () => 1)
         const missingHandler = mby<Ev>()('type').with('ok', () => 1)
         const danglingVar = match(x).with('ok', () => 1)
         console.log(danglingVar)
       `
       const messages = lintCode(code, config)
-      expect(messages).toHaveLength(5)
+      expect(messages).toHaveLength(7)
+      expect(messages[3]?.message).toContain('.exhaustive() or .otherwise(...)')
+      expect(messages[4]?.message).toContain(
+        '.exhaustive(), .otherwise(...), .cases(...), .safeExhaustive(), or .safeOtherwise(...)',
+      )
       for (const message of messages) {
         expect(message.ruleId).toBe('ts-match/require-terminal')
         expect(message.message).toContain('skills/ts-match/SKILL.md')

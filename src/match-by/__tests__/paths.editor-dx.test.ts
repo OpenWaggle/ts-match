@@ -82,7 +82,7 @@ describe('editor DX', () => {
     () => {
       const result = getCompletionsAtMarker(
         `
-      import { matchBy, matchByAsync } from '../src/index.ts'
+      import { matchBy } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click'; readonly x: number; readonly y: number; readonly nested: { readonly kind: 'pointer' } }; readonly value: { readonly form: string } }
@@ -245,14 +245,14 @@ describe('editor DX', () => {
     'suggests P namespace helpers in promise builders',
     () => {
       const directPattern = getCompletionsAtMarker(`
-      import { match, matchAsync, P } from '../src/index.ts'
+      import { matchAsync, P } from '../src/index.ts'
 
       declare function fetchValue(): Promise<unknown>
       matchAsync(fetchValue()).with(P.${COMPLETION_MARKER}, (matched) => matched)
     `)
 
       const nestedPattern = getCompletionsAtMarker(`
-      import { match, P } from '../src/index.ts'
+      import { matchAsync, P } from '../src/index.ts'
 
       type User = { readonly type: 'user'; readonly id: string }
       declare function fetchUser(): Promise<User>

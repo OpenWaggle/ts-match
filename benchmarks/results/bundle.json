@@ -101,9 +101,9 @@
       "name": "ts-match { matcherBy }",
       "library": "ts-match",
       "entry": "{ matcherBy }",
-      "minified": 11003,
-      "gzip": 3454,
-      "brotli": 3160
+      "minified": 11011,
+      "gzip": 3458,
+      "brotli": 3163
     },
     {
       "name": "ts-match { pAny }",
@@ -525,9 +525,9 @@
       "name": "ts-match everything",
       "library": "ts-match",
       "entry": "everything",
-      "minified": 50158,
-      "gzip": 13077,
-      "brotli": 11852
+      "minified": 50166,
+      "gzip": 13079,
+      "brotli": 11854
     },
     {
       "name": "ts-match subpath ./match",
@@ -541,9 +541,9 @@
       "name": "ts-match subpath ./match-by",
       "library": "ts-match",
       "entry": "subpath ./match-by",
-      "minified": 14912,
-      "gzip": 4150,
-      "brotli": 3803
+      "minified": 14920,
+      "gzip": 4154,
+      "brotli": 3806
     },
     {
       "name": "ts-match subpath ./patterns",
@@ -589,9 +589,9 @@
       "name": "ts-match require()",
       "library": "ts-match",
       "entry": "require()",
-      "minified": 77048,
-      "gzip": 17625,
-      "brotli": 15707
+      "minified": 77056,
+      "gzip": 17629,
+      "brotli": 15694
     },
     {
       "name": "ts-pattern { match }",

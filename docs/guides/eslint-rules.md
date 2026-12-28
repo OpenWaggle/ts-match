@@ -27,11 +27,11 @@ export default [tsMatch.configs.strict, { rules: { 'ts-match/no-switch': 'off' }
 | [`prefer-match-by`](#prefer-match-by)                 | warn          | error    | `{ checkSwitch: boolean }` |
 | [`no-switch`](#no-switch)                             | off           | error    | none                       |
 
-The rules recognise `match` and `matchBy` imported or required from `@openwaggle/ts-match`, `@openwaggle/ts-match/match` and `@openwaggle/ts-match/match-by`, renamed and namespace imports included. Type-only imports and shadowed names are ignored. Each message ends with the path of the shipped agent skill, `node_modules/@openwaggle/ts-match/skills/ts-match/SKILL.md`.
+The rules recognise `match`, `matchAsync`, `matcher`, `matchBy`, `matchByAsync`, and `matcherBy` imported or required from `@openwaggle/ts-match`, `@openwaggle/ts-match/match` and `@openwaggle/ts-match/match-by`, renamed and namespace imports included. Type-only imports and shadowed names are ignored. Each message ends with the path of the shipped agent skill, `node_modules/@openwaggle/ts-match/skills/ts-match/SKILL.md`.
 
 ## `require-terminal`
 
-Reports a `match`, `matchBy`, `.promise` or `.handler` chain that never reaches a terminal. Without one the chain does nothing.
+Reports a `match`, `matchAsync`, `matcher`, `matchBy`, `matchByAsync`, or `matcherBy` chain that never reaches a terminal. Without one the chain does nothing.
 
 ```js
 match(value).with('a', () => 1)

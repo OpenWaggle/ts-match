@@ -80,7 +80,7 @@ function getCompletionsAtMarker(sourceWithMarker: string, options: CompletionPro
 describe('editor DX', () => {
   it('suggests matchBy tags and remaining tags in .with(...) chains', () => {
     const firstTag = getCompletionsAtMarker(`
-      import { matchBy, matchByAsync } from '../src/index.ts'
+      import { matchBy } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }

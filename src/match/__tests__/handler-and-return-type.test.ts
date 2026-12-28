@@ -40,6 +40,20 @@ describe('matcher and returnType', () => {
       const fn = incomplete.exhaustive()
       fn('b')
     }).toThrow(NonExhaustiveMatchError)
+
+    const rawMatcher = matcher<number>()
+    expect(() => Reflect.apply(rawMatcher.with, rawMatcher, [1])).toThrow(
+      'matcher().with(...) requires a pattern and handler.',
+    )
+    expect(() => Reflect.apply(rawMatcher.with, rawMatcher, [1, 'not-a-fn'])).toThrow(
+      'matcher().with(...) handler must be a function.',
+    )
+    expect(() => Reflect.apply(rawMatcher.when, rawMatcher, ['not-a-fn', () => 1])).toThrow(
+      'matcher().when(...) predicate must be a function.',
+    )
+    expect(() => Reflect.apply(rawMatcher.otherwise, rawMatcher, ['not-a-fn'])).toThrow(
+      'matcher().otherwise(...) handler must be a function.',
+    )
   })
 
   it('preserves runtime behavior with returnType on sync and promise matchers', async () => {

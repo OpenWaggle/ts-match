@@ -104,4 +104,4 @@ const name = match(profile)
 
 - Read [`references/patterns.md`](references/patterns.md) when using `P.*` / `p*` helpers, `P.intersection`, `P.select`, `P.collect`, `P.exact`, collections (`P.array`/`P.record`/`P.map`/`P.set`), or `P.temporal.*`.
 - Read [`references/match-by.md`](references/match-by.md) when using nested/tuple paths, `.cases(...)`, `group(...)`, `.partial(...)`, `.when(...)`, or `matcherBy`.
-- Read [`references/promises-and-errors.md`](references/promises-and-errors.md) when using `.promise`, safe terminals, `isMatching`/`assertMatching`, `PatternMismatchError`/`NonExhaustiveMatchError`, or `@openwaggle/ts-match/eslint`.
+- Read [`references/promises-and-errors.md`](references/promises-and-errors.md) when using `matchAsync` / `matchByAsync`, safe terminals, `isMatching`/`assertMatching`, `PatternMismatchError`/`NonExhaustiveMatchError`, or `@openwaggle/ts-match/eslint`.

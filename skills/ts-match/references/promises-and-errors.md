@@ -49,7 +49,7 @@ export default [
 
 Rules:
 
-- `ts-match/require-terminal` (`recommended`: `error`, `strict`: `error`) — flags unfinalized `match` / `matchBy` / `.handler` chains missing `.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, or `.safeOtherwise(...)`.
+- `ts-match/require-terminal` (`recommended`: `error`, `strict`: `error`) — flags unfinalized `match`, `matchAsync`, `matcher`, `matchBy`, `matchByAsync`, or `matcherBy` chains missing `.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, or `.safeOtherwise(...)`.
 - `ts-match/no-inline-cases-in-loop` (`recommended`: `warn`, `strict`: `error`) — flags inline `matchBy(...).cases({...})` / `.partial({...})` inside loops or array callbacks and recommends `matcherBy<T>()(path)`.
 - `ts-match/prefer-match-by` (`recommended`: `warn`, `strict`: `error`) — flags exhaustive `match(x).with({ k: 'a' }, ...)` chains where every branch matches one literal discriminant key and recommends `matchBy(x, 'k')`. Pass `{ checkSwitch: true }` to also flag member-expression `switch (x.k)` statements without enabling `no-switch`.
 - `ts-match/no-switch` (`recommended`: `off`, `strict`: `error`) — bans `switch` statements and suggests `matchBy(obj, 'prop')` or `match(value)`.

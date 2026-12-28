@@ -63,9 +63,9 @@
       "brotli": 2267
     },
     "{ matcherBy }": {
-      "minified": 11003,
-      "gzip": 3454,
-      "brotli": 3160
+      "minified": 11011,
+      "gzip": 3458,
+      "brotli": 3163
     },
     "{ pAny }": {
       "minified": 212,
@@ -328,9 +328,9 @@
       "brotli": 10124
     },
     "everything": {
-      "minified": 50158,
-      "gzip": 13077,
-      "brotli": 11852
+      "minified": 50166,
+      "gzip": 13079,
+      "brotli": 11854
     },
     "subpath ./match": {
       "minified": 8764,
@@ -338,9 +338,9 @@
       "brotli": 2652
     },
     "subpath ./match-by": {
-      "minified": 14912,
-      "gzip": 4150,
-      "brotli": 3803
+      "minified": 14920,
+      "gzip": 4154,
+      "brotli": 3806
     },
     "subpath ./patterns": {
       "minified": 23835,
@@ -368,21 +368,16 @@
       "brotli": 4953
     },
     "require()": {
-      "minified": 77048,
-      "gzip": 17625,
-      "brotli": 15707
+      "minified": 77056,
+      "gzip": 17629,
+      "brotli": 15694
     }
   },
   "budgetReasons": {
-    "budgets.{ P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
     "budgets.{ pSelect }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
-    "budgets.{ isMatching, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
     "budgets.{ assertMatching, P }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
     "budgets.everything": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
-    "budgets.subpath ./patterns": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
     "budgets.require()": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
-    "budgets.{ pNonEmptyRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ pRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
     "budgets.{ NonExhaustiveMatchError }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
     "budgets.{ assertMatching }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
     "budgets.{ group }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
