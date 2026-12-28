@@ -4,7 +4,7 @@ What ts-match does not do, or does differently from what you might expect. [`doc
 
 - **ESM first.** ESM imports are the primary path. CommonJS `require(...)` and TypeScript scripts in a package without a `type` field load a compatibility build through the export map.
 - **Node 20 or later, TypeScript 6.0.2 or later.** Older runtimes are not targeted. On TypeScript 5.x, handler return literals widen to `string`; CI checks the 6.0.2 floor with `bun run test:type:compat`.
-- **Larger than ts-pattern.** ts-match bundles bigger and instantiates more types than ts-pattern in most scenarios, and is slower in a few runtime scenarios. The [benchmarks page](../benchmarks.md) has the numbers.
+- **Larger than ts-pattern.** ts-match bundles bigger for most imports and instantiates more types than ts-pattern in most scenarios. The [benchmarks page](../benchmarks.md) has the numbers.
 - **The runtime owns Temporal.** Temporal helpers do not polyfill `globalThis.Temporal`; they match nothing until the runtime or your code provides the constructors.
 - **No `P.select(...)` in repeated containers.** `P.array`, `P.nonEmptyArray`, `P.record`, `P.nonEmptyRecord`, `P.map` and `P.set` reject it because the capture would repeat. Use `P.collect(...)`.
 - **`P.collect(...)` is not a filter.** The inner pattern must match every item; use `P.union(...)` when a container holds several allowed shapes.
