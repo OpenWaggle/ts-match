@@ -11,7 +11,12 @@ const SIZE_WIDTH = 10
 const METRICS: readonly (keyof BundleSizes)[] = ['minified', 'gzip', 'brotli']
 
 const sizesPattern = { minified: P.number, gzip: P.number, brotli: P.number }
-const bundleBudgetsPattern = { policy: P.string, lowerHintRatio: P.number, budgets: P.record(P.string, sizesPattern) }
+const bundleBudgetsPattern = {
+  policy: P.string,
+  lowerHintRatio: P.number,
+  budgetReasons: P.optional(P.record(P.string, P.string)),
+  budgets: P.record(P.string, sizesPattern),
+}
 
 const bytes = (value: number) => `${value.toLocaleString('en-US')} B`
 

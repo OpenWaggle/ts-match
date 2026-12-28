@@ -21,6 +21,7 @@ const COLUMN_WIDTHS = [24, 10, 9, 12, 9, 9, 7] as const
 const typeBudgetsPattern = {
   policy: P.string,
   lowerHintRatio: P.number,
+  budgetReasons: P.optional(P.record(P.string, P.string)),
   '6': P.record(P.string, P.number),
   '7': P.record(P.string, P.number),
 }

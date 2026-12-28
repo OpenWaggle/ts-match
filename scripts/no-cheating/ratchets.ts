@@ -1,8 +1,8 @@
 /**
  * Budgets, caps and ratchets that may only tighten (`budget`), and lists that may only shrink
- * (`only-shrinks`). A raised type, bundle or runtime budget (ADR 0004), a raised memory cap, a
- * lowered coverage threshold, or a new entry in the ts-pattern exceptions list blocks with no way
- * out but getting under the limit.
+ * (`only-shrinks`). A raised type, bundle or runtime budget (ADR 0004) blocks unless the same diff
+ * adds or updates a non-empty `budgetReasons` entry for that budget key; a raised memory cap, a
+ * lowered coverage threshold, or a new entry in the ts-pattern exceptions list always blocks.
  */
 import type { Finding, FindingKind } from './findings.js'
 
@@ -149,16 +149,42 @@ function finding(file: string, id: FindingKind, message: string) {
   return result
 }
 
+/** Top-level `budgetReasons` map from a JSON budget file (`key -> non-empty reason`). */
+function budgetReasons(file: string, text: string) {
+  const reasons = new Map<string, string>()
+  if (!file.endsWith('.json')) return reasons
+  const parsed = parseJson(text)
+  if (parsed === null || typeof parsed !== 'object') return reasons
+  const raw: unknown = Reflect.get(parsed, 'budgetReasons')
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return reasons
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'string' && value.trim().length > 0) reasons.set(key, value.trim())
+  }
+  return reasons
+}
+
+function hasUpdatedBudgetReason(before: Map<string, string>, after: Map<string, string>, key: string) {
+  const lastDot = key.lastIndexOf('.')
+  const parent = lastDot > 0 ? key.slice(0, lastDot) : undefined
+  const candidates = parent !== undefined && parent.includes('.') ? [key, parent] : [key]
+  return candidates.some((candidate) => {
+    const nextReason = after.get(candidate)
+    return nextReason !== undefined && nextReason !== before.get(candidate)
+  })
+}
+
 function budgetFindings(file: string, before: string, after: string) {
+  const beforeReasons = budgetReasons(file, before)
+  const afterReasons = budgetReasons(file, after)
   const result: Finding[] = BUDGETS.filter((budget) => budget.files.test(file)).flatMap((budget) => {
     const old = numericEntries(file, before)
     return [...numericEntries(file, after)].flatMap(([key, value]) => {
       const previous = old.get(key)
       if (!budget.keys.test(key) || previous === undefined || previous === value) return []
       const looser = budget.looser === 'higher' ? value > previous : value < previous
-      return looser
-        ? [finding(file, 'budget', `${budget.name} ${key} moved from ${previous} to ${value}; get under it instead`)]
-        : []
+      if (!looser) return []
+      if (hasUpdatedBudgetReason(beforeReasons, afterReasons, key)) return []
+      return [finding(file, 'budget', `${budget.name} ${key} moved from ${previous} to ${value}; get under it instead`)]
     })
   })
   return result

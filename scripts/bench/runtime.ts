@@ -18,6 +18,7 @@ const runtimeBudgetsPattern = {
   policy: P.string,
   maxSlowdownVsTsPattern: P.number,
   lowerHintRatio: P.number,
+  budgetReasons: P.optional(P.record(P.string, P.string)),
   budgets: P.record(P.string, P.number),
 }
 const exceptionsPattern = {
