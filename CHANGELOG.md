@@ -4,6 +4,36 @@ All notable changes to ts-match are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/) and uses Conventional Commits with release-please for releases after `1.0.0`.
 
+## [2.0.0](https://github.com/OpenWaggle/ts-match/compare/v1.8.1...v2.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** split matcher/matcherBy and matchAsync/matchByAsync from match/matchBy ([#86](https://github.com/OpenWaggle/ts-match/issues/86))
+
+### Features
+
+* **api:** split matcher/matcherBy and matchAsync/matchByAsync from match/matchBy ([#86](https://github.com/OpenWaggle/ts-match/issues/86)) ([02a635f](https://github.com/OpenWaggle/ts-match/commit/02a635fac7d7153e4eb1cec1e0914a4e66374f8f))
+
+
+### Bug Fixes
+
+* **docs:** split the README into guides, reference and a generated benchmarks page ([#65](https://github.com/OpenWaggle/ts-match/issues/65)) ([5413fce](https://github.com/OpenWaggle/ts-match/commit/5413fce74698c440d04f41c1530332899a2afc44)), refs [#56](https://github.com/OpenWaggle/ts-match/issues/56)
+* **errors:** drop P.* pattern printer from NonExhaustiveMatchError ([#82](https://github.com/OpenWaggle/ts-match/issues/82)) ([db61aa6](https://github.com/OpenWaggle/ts-match/commit/db61aa620b2f074c527296ed44c53a384a65b1a0))
+* **patterns:** bundle each named p* helper without the rest of P ([#57](https://github.com/OpenWaggle/ts-match/issues/57)) ([1339cd7](https://github.com/OpenWaggle/ts-match/commit/1339cd7ea99cb0cdc4ccc5a8062d32ec7732d788)), refs [#52](https://github.com/OpenWaggle/ts-match/issues/52)
+* **patterns:** move P.* runtime matchers onto pattern helpers ([#83](https://github.com/OpenWaggle/ts-match/issues/83)) ([42dff53](https://github.com/OpenWaggle/ts-match/commit/42dff53fdb742fa0d66820bab323c549b2d2cc6e))
+* **patterns:** share frozen anonymous P.select() instance and clear runtime exceptions ([#85](https://github.com/OpenWaggle/ts-match/issues/85)) ([af83066](https://github.com/OpenWaggle/ts-match/commit/af83066237a6d86eb87aa795ed5b6ab4912e478f))
+* **promise:** cut match.promise allocations and remove runtime exception ([#81](https://github.com/OpenWaggle/ts-match/issues/81)) ([670dfc0](https://github.com/OpenWaggle/ts-match/commit/670dfc022de74ea936828922edc4fa677f45b527))
+* **runtime:** cut match's bundle by 2.1 kB and map what the rest costs ([#75](https://github.com/OpenWaggle/ts-match/issues/75)) ([f9677d6](https://github.com/OpenWaggle/ts-match/commit/f9677d6fb72f5155b66e33020be146282a7354bf)), refs [#53](https://github.com/OpenWaggle/ts-match/issues/53)
+* **runtime:** load P.select and P.collect bookkeeping lazily via capture hook ([#84](https://github.com/OpenWaggle/ts-match/issues/84)) ([e82893f](https://github.com/OpenWaggle/ts-match/commit/e82893fd28ec99d8bd5cd1e398742ab3fc853c3b))
+* **runtime:** scan each capture pattern once per match ([#71](https://github.com/OpenWaggle/ts-match/issues/71)) ([a5712d3](https://github.com/OpenWaggle/ts-match/commit/a5712d3c4de55788b3692dc642bd0d58b2e2b2e3)), refs [#54](https://github.com/OpenWaggle/ts-match/issues/54)
+* **types:** accept tuple patterns on tuples with optional elements ([#79](https://github.com/OpenWaggle/ts-match/issues/79)) ([73b641f](https://github.com/OpenWaggle/ts-match/commit/73b641fdbf7637b86c35d8f4a7e5fd99cde5301f))
+* **types:** export the types that exported guards, patterns and builders name ([#59](https://github.com/OpenWaggle/ts-match/issues/59)) ([2f0fcce](https://github.com/OpenWaggle/ts-match/commit/2f0fcce6a4b82bd127eb1d76c4a4c4b78ef16ce5)), refs [#55](https://github.com/OpenWaggle/ts-match/issues/55)
+* **types:** keep literal patterns on wider fields from exhausting the member ([#58](https://github.com/OpenWaggle/ts-match/issues/58)) ([df021b3](https://github.com/OpenWaggle/ts-match/commit/df021b3c9b105081bcc9dac7888fa60089ba3d19)), refs [#49](https://github.com/OpenWaggle/ts-match/issues/49)
+* **types:** keep match handler parameters out of inference ([#70](https://github.com/OpenWaggle/ts-match/issues/70)) ([da589b2](https://github.com/OpenWaggle/ts-match/commit/da589b2dec402b90a1384a16beb9b6b98b984f2d)), refs [#51](https://github.com/OpenWaggle/ts-match/issues/51)
+* **types:** narrow optional properties that a pattern requires ([#60](https://github.com/OpenWaggle/ts-match/issues/60)) ([f526fe9](https://github.com/OpenWaggle/ts-match/commit/f526fe961e2e771197c598bd294a7906f3d5fb37)), refs [#50](https://github.com/OpenWaggle/ts-match/issues/50)
+* **types:** narrow variable-length arrays matched by tuple patterns ([#80](https://github.com/OpenWaggle/ts-match/issues/80)) ([78104e9](https://github.com/OpenWaggle/ts-match/commit/78104e9991d39ec0888a18ddd38b844c4c0a2dba))
+
 ## [1.8.1](https://github.com/OpenWaggle/ts-match/compare/v1.8.0...v1.8.1) (2026-12-24)
 
 
