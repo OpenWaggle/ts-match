@@ -93,8 +93,8 @@ function findSharedDiscriminantKey(steps: readonly ChainedCallStep[]) {
 
 function suggestedMatchByApi(kind: MatcherKind, key: string) {
   const pathArg = formatMatchByPathArgument([key])
-  if (kind === 'match.promise') return `matchBy.promise(source, ${pathArg})`
-  if (kind === 'match.handler') return `matchBy.handler<T>()(${pathArg})`
+  if (kind === 'matchAsync') return `matchByAsync(source, ${pathArg})`
+  if (kind === 'matcher') return `matcherBy<T>()(${pathArg})`
   return `matchBy(value, ${pathArg})`
 }
 
@@ -142,7 +142,7 @@ export const preferMatchByRule: TsMatchRuleModule = {
       'Program:exit'() {
         for (const node of callNodes) {
           const kind = classifyMatcherRootCall(node, matchers, context)
-          if (kind !== 'match' && kind !== 'match.promise' && kind !== 'match.handler') continue
+          if (kind !== 'match' && kind !== 'matchAsync' && kind !== 'matcher') continue
 
           const chain = collectMatcherChain(node, kind)
           const key = findSharedDiscriminantKey(chain.steps)

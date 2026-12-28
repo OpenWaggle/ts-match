@@ -80,7 +80,7 @@ function getCompletionsAtMarker(sourceWithMarker: string, options: CompletionPro
 describe('editor DX', () => {
   it('suggests matchBy tags and remaining tags in .with(...) chains', () => {
     const firstTag = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchBy, matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
@@ -183,7 +183,7 @@ describe('editor DX', () => {
     `)
 
     const promisePartialGroupedTupleHandler = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type CartAction =
         | { readonly type: 'addItem'; readonly cartId: string; readonly sku: string; readonly quantity: number }
@@ -192,7 +192,7 @@ describe('editor DX', () => {
         | { readonly type: 'checkout'; readonly cartId: string; readonly total: number }
 
       declare function fetchAction(): Promise<CartAction>
-      matchBy.promise(fetchAction(), 'type').partial([
+      matchByAsync(fetchAction(), 'type').partial([
         [['addItem', 'updateQuantity'], (value) => value.${COMPLETION_MARKER}],
       ]).otherwise((value) => value)
     `)
@@ -227,14 +227,14 @@ describe('editor DX', () => {
     `)
 
       const promiseSelectedHandler = getCompletionsAtMarker(`
-      import { match, P } from '../src/index.ts'
+      import { matchAsync, P } from '../src/index.ts'
 
       type Product =
         | { readonly type: 'book'; readonly title: string; readonly rating: number }
         | { readonly type: 'course'; readonly title: string; readonly rating: number }
 
       declare function fetchProduct(): Promise<Product>
-      match.promise(fetchProduct()).with(
+      matchAsync(fetchProduct()).with(
         { type: P.union('book', 'course'), title: P.select('title', P.string), rating: P.select('rating', P.number) },
         (value) => value.${COMPLETION_MARKER},
       )

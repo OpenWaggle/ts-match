@@ -51,17 +51,17 @@ describe('@openwaggle/ts-match/eslint', () => {
   describe('require-terminal', () => {
     const config = singleRuleConfig('require-terminal', 'error')
 
-    it('accepts finalized match, matchBy, promise, handler, and multi-statement builders', () => {
+    it('accepts finalized match, matchBy, matchAsync, matcher, matchByAsync, matcherBy, and multi-statement builders', () => {
       const code = `
-        import { match, matchBy } from '@openwaggle/ts-match'
+        import { match, matchAsync, matcher, matchBy, matcherBy } from '@openwaggle/ts-match'
 
         const a = match(x).with('ok', () => 1).exhaustive()
         const b = match(x).with('ok', () => 1).otherwise(() => 0)
-        const c = match.promise(p).with('ok', () => 1).safeExhaustive()
+        const c = matchAsync(p).with('ok', () => 1).safeExhaustive()
         const d = matchBy(ev, 'type').cases({ ok: () => 1 })
         const e = matchBy(ev, 'type').partial({ ok: () => 1 }).otherwise(() => 0)
-        const f = matchBy.handler<Ev>()('type').with('ok', () => 1).exhaustive()
-        const g = match.handler<Ev>().with('ok', () => 1).exhaustive()
+        const f = matcherBy<Ev>()('type').with('ok', () => 1).exhaustive()
+        const g = matcher<Ev>().with('ok', () => 1).exhaustive()
         const h = 'hello'.match(/h/)
 
         function multi(val: string) {
@@ -72,14 +72,14 @@ describe('@openwaggle/ts-match/eslint', () => {
       expect(lintCode(code, config)).toEqual([])
     })
 
-    it('flags unfinalized match, matchBy, promise, handler, and aliased chains', () => {
+    it('flags unfinalized match, matchBy, matchAsync, matcherBy, and aliased chains', () => {
       const code = `
-        import { match, matchBy as mb } from '@openwaggle/ts-match'
+        import { match, matchAsync, matchBy as mb, matcherBy as mby } from '@openwaggle/ts-match'
 
         match(x).with('ok', () => 1)
         const missingPartialFallback = mb(ev, 'type').partial({ ok: () => 1 })
-        const missingPromise = match.promise(p).with('ok', () => 1)
-        const missingHandler = mb.handler<Ev>()('type').with('ok', () => 1)
+        const missingPromise = matchAsync(p).with('ok', () => 1)
+        const missingHandler = mby<Ev>()('type').with('ok', () => 1)
         const danglingVar = match(x).with('ok', () => 1)
         console.log(danglingVar)
       `
@@ -97,10 +97,10 @@ describe('@openwaggle/ts-match/eslint', () => {
 
     it('allows hoisted handlers, chained .with in loops, and top-level .cases', () => {
       const code = `
-        import { matchBy } from '@openwaggle/ts-match'
+        import { matchBy, matcherBy } from '@openwaggle/ts-match'
 
         const top = matchBy(ev, 'type').cases({ ok: () => 1 })
-        const compiled = matchBy.handler<Ev>()('type').cases({ ok: () => 1 })
+        const compiled = matcherBy<Ev>()('type').cases({ ok: () => 1 })
         for (const item of items) {
           compiled(item)
           matchBy(item, 'type').with('ok', () => 1).exhaustive()
@@ -114,21 +114,21 @@ describe('@openwaggle/ts-match/eslint', () => {
 
     it('flags inline matchBy(...).cases({...}) and .partial({...}) inside loops and array callbacks', () => {
       const code = `
-        import { matchBy } from '@openwaggle/ts-match'
+        import { matchBy, matchByAsync } from '@openwaggle/ts-match'
 
         for (const item of items) {
           matchBy(item, 'type').cases({ ok: () => 1 })
         }
         const mapped = items.map((item) => matchBy(item, 'type').cases({ ok: () => 1 }))
         while (ready) {
-          matchBy.promise(nextItem(), 'type').partial({ ok: () => 1 }).otherwise(() => 0)
+          matchByAsync(nextItem(), 'type').partial({ ok: () => 1 }).otherwise(() => 0)
         }
       `
       const messages = lintCode(code, config)
       expect(messages).toHaveLength(3)
       for (const message of messages) {
         expect(message.ruleId).toBe('ts-match/no-inline-cases-in-loop')
-        expect(message.message).toContain('matchBy.handler<T>()(path)')
+        expect(message.message).toContain('matcherBy<T>()(path)')
       }
     })
   })
@@ -167,17 +167,17 @@ describe('@openwaggle/ts-match/eslint', () => {
 
     it('flags match chains where all branches match one literal discriminant key', () => {
       const code = `
-        import { match } from '@openwaggle/ts-match'
+        import { match, matchAsync, matcher } from '@openwaggle/ts-match'
 
         const a = match(ev)
           .with({ type: 'a' }, () => 1)
           .with({ type: 'b' }, () => 2)
           .exhaustive()
-        const b = match.promise(src)
+        const b = matchAsync(src)
           .with({ kind: 1 }, { kind: 2 }, () => 'num')
           .with({ kind: 3 }, () => 'three')
           .exhaustive()
-        const c = match.handler<Ev>()
+        const c = matcher<Ev>()
           .with({ ok: true }, () => 1)
           .with({ ok: false }, () => 0)
           .exhaustive()
@@ -185,8 +185,8 @@ describe('@openwaggle/ts-match/eslint', () => {
       const messages = lintCode(code, config)
       expect(messages).toHaveLength(3)
       expect(messages[0]?.message).toContain("matchBy(value, 'type')")
-      expect(messages[1]?.message).toContain("matchBy.promise(source, 'kind')")
-      expect(messages[2]?.message).toContain("matchBy.handler<T>()('ok')")
+      expect(messages[1]?.message).toContain("matchByAsync(source, 'kind')")
+      expect(messages[2]?.message).toContain("matcherBy<T>()('ok')")
     })
 
     it('supports opt-in checkSwitch option for member-expression switch discriminants only', () => {

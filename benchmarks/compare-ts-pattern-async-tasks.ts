@@ -1,4 +1,4 @@
-import { match as ownMatch, matchBy } from '../dist/index.js'
+import { matchAsync, matchByAsync } from '../dist/index.js'
 import { match as tsPatternMatch } from 'ts-pattern'
 import { EVENT_DELTA_MULTIPLIER, EVENT_STOP_MULTIPLIER } from './benchmark-constants.js'
 import { ASYNC_ITERATIONS, asyncEvent, ownAsyncEventCaseMap, type AsyncTask } from './compare-ts-pattern-shared.js'
@@ -6,12 +6,12 @@ import { ASYNC_ITERATIONS, asyncEvent, ownAsyncEventCaseMap, type AsyncTask } fr
 export const compareAsyncTasks: readonly AsyncTask[] = [
   {
     scenario: 'promise discriminant dispatch',
-    implementation: 'ts-match matchBy.promise cases',
+    implementation: 'ts-match matchByAsync cases',
     iterations: ASYNC_ITERATIONS,
     run: async () => {
       let total = 0
       for (let index = 0; index < ASYNC_ITERATIONS; index += 1) {
-        total += await matchBy.promise(asyncEvent(), 'type').cases(ownAsyncEventCaseMap)
+        total += await matchByAsync(asyncEvent(), 'type').cases(ownAsyncEventCaseMap)
       }
       return total
     },
@@ -35,13 +35,12 @@ export const compareAsyncTasks: readonly AsyncTask[] = [
   },
   {
     scenario: 'promise object pattern',
-    implementation: 'ts-match match.promise',
+    implementation: 'ts-match matchAsync',
     iterations: ASYNC_ITERATIONS,
     run: async () => {
       let total = 0
       for (let index = 0; index < ASYNC_ITERATIONS; index += 1) {
-        total += await ownMatch
-          .promise(asyncEvent())
+        total += await matchAsync(asyncEvent())
           .with({ type: 'delta' }, async (value) => value.value)
           .otherwise(async () => 0)
       }

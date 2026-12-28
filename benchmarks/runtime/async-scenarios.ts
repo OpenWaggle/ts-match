@@ -1,4 +1,4 @@
-import { match, matchBy } from '../../dist/index.js'
+import { matchAsync, matchByAsync } from '../../dist/index.js'
 import { match as tsPatternMatch } from 'ts-pattern'
 import { EVENT_DELTA_MULTIPLIER, EVENT_STOP_MULTIPLIER } from '../benchmark-constants.js'
 import {
@@ -21,8 +21,7 @@ export const asyncScenarios: readonly RuntimeScenario[] = [
     tsMatch: async (iterations) => {
       let total = 0
       for (let index = 0; index < iterations; index += 1) {
-        total += await match
-          .promise(asyncEvent())
+        total += await matchAsync(asyncEvent())
           .with({ type: 'delta' }, async (value) => value.value)
           .otherwise(async () => 0)
       }
@@ -62,7 +61,7 @@ export const asyncScenarios: readonly RuntimeScenario[] = [
     tsMatch: async (iterations) => {
       let total = 0
       for (let index = 0; index < iterations; index += 1) {
-        total += await matchBy.promise(asyncEvent(), 'type').cases(asyncEventCaseMap)
+        total += await matchByAsync(asyncEvent(), 'type').cases(asyncEventCaseMap)
       }
       return total
     },

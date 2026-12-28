@@ -5,7 +5,7 @@
 The examples share these types:
 
 ```ts
-import { group, matchBy } from '@openwaggle/ts-match'
+import { group, matchBy, matcherBy } from '@openwaggle/ts-match'
 
 type CartAction =
   | { type: 'addItem'; sku: string; quantity: number }
@@ -135,7 +135,7 @@ function auditCartAction(action: CartAction) {
 }
 ```
 
-An inline map is created again on every call, handlers included, and validated each time. Keep it for ordinary code. In a hot path, use [`matchBy.handler`](#compile-a-reusable-dispatcher), which keeps inference, or hoist the map, which loses it:
+An inline map is created again on every call, handlers included, and validated each time. Keep it for ordinary code. In a hot path, use [`matcherBy`](#compile-a-reusable-dispatcher), which keeps inference, or hoist the map, which loses it:
 
 ```ts
 const cartAuditCases = {
@@ -269,16 +269,14 @@ Checked example: [`examples/15-match-by-with-partial.ts`](../../examples/15-matc
 
 ## Compile a reusable dispatcher
 
-`matchBy.handler<TValue>()(path)` builds a `(value: TValue) => Output` function once. A matcher made only of tags compiles to a lookup table: one lookup per call, no builder and no case map allocated. Path completion, tag completion and handler inference work as on `matchBy(...)`.
+`matcherBy<TValue>()(path)` builds a `(value: TValue) => Output` function once. A matcher made only of tags compiles to a lookup table: one lookup per call, no builder and no case map allocated. Path completion, tag completion and handler inference work as on `matchBy(...)`.
 
 ```ts
-const describeCartAction = matchBy
-  .handler<CartAction>()('type')
-  .cases({
-    addItem: (action) => action.sku,
-    applyCoupon: (action) => action.code,
-    clearCart: (action) => action.reason,
-  })
+const describeCartAction = matcherBy<CartAction>()('type').cases({
+  addItem: (action) => action.sku,
+  applyCoupon: (action) => action.code,
+  clearCart: (action) => action.reason,
+})
 
 const cartLabels = cartActions.map(describeCartAction)
 ```
@@ -289,6 +287,6 @@ Use it in hot loops, `.map(...)` callbacks and reusable event routers. It gives 
 
 If no branch matches at runtime, `.cases(...)` and `.exhaustive()` throw `NonExhaustiveMatchError` with `matcher`, `path`, `tag` and `valuePreview` set where they are known. If a path segment is missing, the tag read is `undefined`; when that is a valid state, handle it with entries or grouped cases.
 
-## Await the input with `matchBy.promise`
+## Await the input with `matchByAsync`
 
-`matchBy.promise(valueOrPromise, path)` has every case shape above and awaits the input first ([promises guide](promises.md#dispatch-on-a-promised-discriminant)).
+`matchByAsync(valueOrPromise, path)` has every case shape above and awaits the input first ([promises guide](promises.md#dispatch-on-a-promised-discriminant)).

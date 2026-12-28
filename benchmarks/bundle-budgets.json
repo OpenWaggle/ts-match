@@ -9,7 +9,7 @@
     },
     "{ NonExhaustiveMatchError }": {
       "minified": 3390,
-      "gzip": 1404,
+      "gzip": 1406,
       "brotli": 1284
     },
     "{ P }": {
@@ -20,32 +20,52 @@
     "{ PatternMismatchError }": {
       "minified": 4531,
       "gzip": 1786,
-      "brotli": 1647
+      "brotli": 1639
     },
     "{ assertMatching }": {
       "minified": 11240,
-      "gzip": 3558,
-      "brotli": 3233
+      "gzip": 3561,
+      "brotli": 3237
     },
     "{ group }": {
       "minified": 820,
-      "gzip": 384,
-      "brotli": 312
+      "gzip": 385,
+      "brotli": 309
     },
     "{ isMatching }": {
       "minified": 2620,
       "gzip": 966,
-      "brotli": 861
+      "brotli": 865
     },
     "{ match }": {
-      "minified": 8657,
-      "gzip": 2852,
-      "brotli": 2611
+      "minified": 6576,
+      "gzip": 2363,
+      "brotli": 2148
+    },
+    "{ matchAsync }": {
+      "minified": 7184,
+      "gzip": 2589,
+      "brotli": 2360
     },
     "{ matchBy }": {
-      "minified": 14962,
-      "gzip": 4167,
-      "brotli": 3831
+      "minified": 9733,
+      "gzip": 3006,
+      "brotli": 2765
+    },
+    "{ matchByAsync }": {
+      "minified": 9431,
+      "gzip": 3075,
+      "brotli": 2816
+    },
+    "{ matcher }": {
+      "minified": 6807,
+      "gzip": 2493,
+      "brotli": 2267
+    },
+    "{ matcherBy }": {
+      "minified": 11003,
+      "gzip": 3454,
+      "brotli": 3160
     },
     "{ pAny }": {
       "minified": 212,
@@ -69,7 +89,7 @@
     },
     "{ pCollect }": {
       "minified": 13115,
-      "gzip": 3797,
+      "gzip": 3796,
       "brotli": 3463
     },
     "{ pDate }": {
@@ -90,7 +110,7 @@
     "{ pExclude }": {
       "minified": 333,
       "gzip": 235,
-      "brotli": 194
+      "brotli": 195
     },
     "{ pFalsy }": {
       "minified": 210,
@@ -125,7 +145,7 @@
     "{ pMap }": {
       "minified": 1970,
       "gzip": 877,
-      "brotli": 797
+      "brotli": 798
     },
     "{ pNan }": {
       "minified": 219,
@@ -185,7 +205,7 @@
     "{ pSelect }": {
       "minified": 12948,
       "gzip": 3779,
-      "brotli": 3458
+      "brotli": 3459
     },
     "{ pSet }": {
       "minified": 1247,
@@ -210,42 +230,42 @@
     "{ pTemporalDuration }": {
       "minified": 681,
       "gzip": 365,
-      "brotli": 320
+      "brotli": 319
     },
     "{ pTemporalInstant }": {
       "minified": 679,
       "gzip": 364,
-      "brotli": 315
+      "brotli": 314
     },
     "{ pTemporalPlainDate }": {
       "minified": 683,
       "gzip": 367,
-      "brotli": 319
+      "brotli": 317
     },
     "{ pTemporalPlainDateTime }": {
       "minified": 691,
       "gzip": 371,
-      "brotli": 322
+      "brotli": 320
     },
     "{ pTemporalPlainMonthDay }": {
       "minified": 691,
       "gzip": 372,
-      "brotli": 324
+      "brotli": 323
     },
     "{ pTemporalPlainTime }": {
       "minified": 683,
       "gzip": 366,
-      "brotli": 318
+      "brotli": 317
     },
     "{ pTemporalPlainYearMonth }": {
       "minified": 693,
       "gzip": 373,
-      "brotli": 322
+      "brotli": 321
     },
     "{ pTemporalZonedDateTime }": {
       "minified": 691,
       "gzip": 371,
-      "brotli": 323
+      "brotli": 321
     },
     "{ pTruthy }": {
       "minified": 220,
@@ -265,7 +285,7 @@
     "{ pUnion }": {
       "minified": 557,
       "gzip": 354,
-      "brotli": 302
+      "brotli": 300
     },
     "{ pWhen }": {
       "minified": 245,
@@ -278,19 +298,19 @@
       "brotli": 134
     },
     "{ match, P }": {
-      "minified": 30792,
-      "gzip": 8696,
-      "brotli": 7943
+      "minified": 28697,
+      "gzip": 8189,
+      "brotli": 7465
     },
     "{ matchBy, P }": {
-      "minified": 37960,
-      "gzip": 10214,
-      "brotli": 9326
+      "minified": 32700,
+      "gzip": 9090,
+      "brotli": 8283
     },
     "{ match, matchBy, P }": {
-      "minified": 42372,
-      "gzip": 11065,
-      "brotli": 10101
+      "minified": 35143,
+      "gzip": 9570,
+      "brotli": 8757
     },
     "{ isMatching, P }": {
       "minified": 24717,
@@ -299,28 +319,28 @@
     },
     "{ assertMatching, P }": {
       "minified": 32657,
-      "gzip": 9112,
-      "brotli": 8314
+      "gzip": 9111,
+      "brotli": 8319
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 48508,
-      "gzip": 12652,
-      "brotli": 11472
+      "minified": 41274,
+      "gzip": 11102,
+      "brotli": 10124
     },
     "everything": {
-      "minified": 50099,
-      "gzip": 13052,
-      "brotli": 11838
+      "minified": 50158,
+      "gzip": 13077,
+      "brotli": 11852
     },
     "subpath ./match": {
-      "minified": 8657,
-      "gzip": 2857,
-      "brotli": 2621
+      "minified": 8764,
+      "gzip": 2885,
+      "brotli": 2652
     },
     "subpath ./match-by": {
-      "minified": 14962,
-      "gzip": 4165,
-      "brotli": 3817
+      "minified": 14912,
+      "gzip": 4150,
+      "brotli": 3803
     },
     "subpath ./patterns": {
       "minified": 23835,
@@ -343,30 +363,33 @@
       "brotli": 309
     },
     "subpath ./eslint": {
-      "minified": 18625,
-      "gzip": 5450,
-      "brotli": 4944
+      "minified": 18275,
+      "gzip": 5460,
+      "brotli": 4953
     },
     "require()": {
-      "minified": 75878,
-      "gzip": 17379,
-      "brotli": 15515
+      "minified": 77048,
+      "gzip": 17625,
+      "brotli": 15707
     }
   },
   "budgetReasons": {
     "budgets.{ P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ pCollect }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ pSelect }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ match, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ matchBy, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ match, matchBy, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ pSelect }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
     "budgets.{ isMatching, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ assertMatching, P }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ match, matchBy, P, isMatching, assertMatching }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.everything": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ assertMatching, P }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.everything": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
     "budgets.subpath ./patterns": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.require()": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.require()": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
     "budgets.{ pNonEmptyRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
-    "budgets.{ pRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect)."
+    "budgets.{ pRecord }": "Issue #72: shared frozen ANONYMOUS_SELECT instance in pSelect keeps V8 hidden class alive across full GCs and removes the final runtime exception (array collect).",
+    "budgets.{ NonExhaustiveMatchError }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.{ assertMatching }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.{ group }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.{ isMatching }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.{ pExclude }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.{ pMap }": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.subpath ./match": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking.",
+    "budgets.subpath ./eslint": "Issue #64 (ADR 0008): v2 split of matchAsync/matcher and matchByAsync/matcherBy into standalone entry points shrinks sync { match } (-0.5 kB gzip) and { matchBy } (-1.2 kB gzip); CJS/subpath/ESLint rows shift slightly from separate module exports and 6-name tracking."
   }
 }

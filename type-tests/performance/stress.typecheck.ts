@@ -1,4 +1,4 @@
-import { match, matchBy, P } from '../../src/index.js'
+import { match, matchAsync, matchBy, P } from '../../src/index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -148,8 +148,7 @@ const _partialStressResult = matchBy(event, 'type')
 
 type _partialStress = Expect<Equal<typeof _partialStressResult, WideEvent['payload']['code']>>
 
-const _promiseStressResult = match
-  .promise(Promise.resolve(event))
+const _promiseStressResult = matchAsync(Promise.resolve(event))
   .with({ retryable: true }, async (value) => value.payload.value)
   .with({ retryable: false }, (value) => value.payload.value)
   .exhaustive()

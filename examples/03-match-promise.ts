@@ -1,4 +1,4 @@
-import { match, P } from '@openwaggle/ts-match'
+import { matchAsync, P } from '@openwaggle/ts-match'
 
 const NOT_FOUND_STATUS = 404
 
@@ -12,13 +12,11 @@ const responses: readonly ProfileResponse[] = [profileResponse, missingProfile]
 const profilePromise = Promise.resolve(responses[0] ?? missingProfile)
 const missingProfilePromise = Promise.resolve(responses[1] ?? missingProfile)
 
-export const profileName = await match
-  .promise(profilePromise)
+export const profileName = await matchAsync(profilePromise)
   .with({ ok: true, profile: { name: P.select('name', P.string) } }, ({ name }) => name)
   .with({ ok: false }, ({ status, message }) => `Request failed (${String(status)}): ${message}`)
   .exhaustive()
 
-export const safeProfileName = await match
-  .promise(missingProfilePromise)
+export const safeProfileName = await matchAsync(missingProfilePromise)
   .with({ ok: true, profile: { name: P.select('name', P.string) } }, ({ name }) => name)
   .safeOtherwise(() => 'Guest')

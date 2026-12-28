@@ -59,7 +59,7 @@ function isDiscriminantArray(value: unknown): value is readonly Discriminant[] {
 
 export function normalizeWithArgs(
   args: readonly unknown[],
-  apiLabel: 'matchBy(...).with(...)' | 'matchBy.promise(...).with(...)' | 'matchBy.handler(...).with(...)',
+  apiLabel: 'matchBy(...).with(...)' | 'matchByAsync(...).with(...)' | 'matcherBy(...).with(...)',
 ): RuntimeTagCase {
   if (args.length < MIN_WITH_ARGUMENTS) throw new TypeError(`${apiLabel} requires at least one tag and a handler.`)
 

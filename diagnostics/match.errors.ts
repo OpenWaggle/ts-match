@@ -1,4 +1,4 @@
-import { match, P } from '../src/index.js'
+import { match, matcher, matchAsync, P } from '../src/index.js'
 
 type Action =
   | { readonly type: 'start'; readonly payload: string }
@@ -27,9 +27,8 @@ match({ readonlyItems: ['a'] })
   .with({ readonlyItems: P.array(P.select('item')) }, ({ item }) => item)
   .otherwise(() => 'fallback')
 
-// Intended diagnostic: ts-match says match.promise is not exhaustive.
-match
-  .promise(Promise.resolve(action))
+// Intended diagnostic: ts-match says matchAsync is not exhaustive.
+matchAsync(Promise.resolve(action))
   .with({ type: 'start' }, (value) => value.payload)
   .exhaustive()
 
@@ -39,9 +38,8 @@ match(action).when(
   () => 'bad-predicate',
 )
 
-// Intended diagnostic: ts-match says match.handler is not exhaustive.
-match
-  .handler<Action>()
+// Intended diagnostic: ts-match says matcher is not exhaustive.
+matcher<Action>()
   .with({ type: 'start' }, (value) => value.payload)
   .exhaustive()
 

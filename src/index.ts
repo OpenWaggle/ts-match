@@ -3,10 +3,10 @@
  *
  * Quick API guide:
  * - Discriminated unions: `matchBy(value, 'type').with('a', (v) => ...).exhaustive()`
- * - Hot-path / reusable matchers: `matchBy.handler<T>()('type')` or `match.handler<T>()`
+ * - Hot-path / reusable matchers: `matcherBy<T>()('type')` or `matcher<T>()`
  * - Structural / tuple / capture matching: `match(value).with({ k: P.select() }, (k) => ...).exhaustive()`
  * - Branch return-type checking: chain `.returnType<Output>()` after `match(...)` or `matchBy(...)`
- * - Promise-backed inputs: `match.promise(source)` / `matchBy.promise(source, path)` (+ `.safeExhaustive()`)
+ * - Promise-backed inputs: `matchAsync(source)` / `matchByAsync(source, path)` (+ `.safeExhaustive()`)
  * - Runtime validation: `isMatching(pattern)` / `assertMatching(pattern, value)`
  * - Optional ESLint v9+ flat-config rules: `import tsMatch from '@openwaggle/ts-match/eslint'`
  *
@@ -18,8 +18,8 @@
 export { assertMatching, isMatching } from './assertions/index.js'
 export { NonExhaustiveMatchError, PatternMismatchError } from './errors/index.js'
 export { group } from './group/index.js'
-export { match } from './match/index.js'
-export { matchBy } from './match-by/index.js'
+export { match, matchAsync, matcher } from './match/index.js'
+export { matchBy, matchByAsync, matcherBy } from './match-by/index.js'
 export {
   P,
   pAny,

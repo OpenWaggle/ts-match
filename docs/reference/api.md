@@ -7,8 +7,8 @@ Every export of every entry point of `@openwaggle/ts-match`. `bun run test:docs`
 | Specifier                           | What it has                                                       |
 | ----------------------------------- | ----------------------------------------------------------------- |
 | `@openwaggle/ts-match`              | everything below except the ESLint plugin and the error `preview` |
-| `@openwaggle/ts-match/match`        | `match` and its builder types                                     |
-| `@openwaggle/ts-match/match-by`     | `matchBy` and its builder types                                   |
+| `@openwaggle/ts-match/match`        | `match`, `matchAsync`, `matcher` and their builder types          |
+| `@openwaggle/ts-match/match-by`     | `matchBy`, `matchByAsync`, `matcherBy` and their builder types    |
 | `@openwaggle/ts-match/patterns`     | `P` and the named `p*` helpers                                    |
 | `@openwaggle/ts-match/assertions`   | `isMatching`, `assertMatching`                                    |
 | `@openwaggle/ts-match/errors`       | the error classes, `preview` and their metadata types             |
@@ -25,8 +25,12 @@ Every module entry point has ESM (`import`) and CommonJS (`require`) builds and 
 
 | Export                    | Signature                                                                                           | Guide                                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `match`                   | `match(value)`, `match.promise(valueOrPromise)`, `match.handler<TValue>()`                          | [getting started](../guides/getting-started.md)                                   |
-| `matchBy`                 | `matchBy(value, path)`, `matchBy.promise(valueOrPromise, path)`, `matchBy.handler<TValue>()(path)`  | [`matchBy`](../guides/match-by.md)                                                |
+| `match`                   | `match(value)` — synchronous structural matcher                                                     | [getting started](../guides/getting-started.md)                                   |
+| `matchAsync`              | `matchAsync(valueOrPromise)` — promise-aware structural matcher                                     | [promises](../guides/promises.md)                                                 |
+| `matcher`                 | `matcher<TValue>()` — reusable compiled structural matcher builder                                  | [getting started](../guides/getting-started.md#reuse-a-matcher)                   |
+| `matchBy`                 | `matchBy(value, path)` — synchronous discriminant matcher                                           | [`matchBy`](../guides/match-by.md)                                                |
+| `matchByAsync`            | `matchByAsync(valueOrPromise, path)` — promise-aware discriminant matcher                           | [promises](../guides/promises.md#dispatch-on-a-promised-discriminant)             |
+| `matcherBy`               | `matcherBy<TValue>()(path)` — reusable compiled discriminant matcher builder                        | [`matchBy`](../guides/match-by.md#compile-a-reusable-dispatcher)                  |
 | `group`                   | `group(tag, handler)`, `group(tag1, tag2, ...moreTags, handler)`, `group(tags, handler)`            | [`matchBy`](../guides/match-by.md#reuse-groups-with-the-exported-group)           |
 | `isMatching`              | `isMatching(pattern, value)`, `isMatching(pattern)(value)`; both return a type guard                | [runtime boundaries](../guides/runtime-boundaries.md)                             |
 | `assertMatching`          | `assertMatching(pattern, value)`; narrows `value`, throws `PatternMismatchError`                    | [runtime boundaries](../guides/runtime-boundaries.md)                             |
@@ -85,33 +89,37 @@ The types that guards, patterns and builders name are exported from the root and
 
 ### Builder methods
 
-| Method                                                   | On                                 | What it does                                                                                              |
-| -------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `.with(pattern, handler)`, `.with(...patterns, handler)` | `match` builders                   | adds a branch for one or more patterns                                                                    |
-| `.with(...tags, handler)`                                | `matchBy` builders                 | adds a branch for one or more tags                                                                        |
-| `.when(predicate, handler)`                              | every builder                      | adds a branch for a predicate; a type guard narrows                                                       |
-| `.returnType<T>()`                                       | every builder                      | checks every later handler and the terminal against `T`                                                   |
-| `.cases(cases)`                                          | `matchBy` builders                 | exhaustive terminal taking an object map, an entry array or a `(group) => [...]` callback                 |
-| `.partial(cases)`                                        | `matchBy` builders                 | the `.cases` shapes without exhaustiveness; end with `.otherwise(...)`                                    |
-| `.exhaustive()`                                          | every builder                      | terminal; compiles only when every case is handled; throws `NonExhaustiveMatchError` at runtime otherwise |
-| `.otherwise(handler)`                                    | every builder                      | terminal; the handler receives the remaining type                                                         |
-| `.safeExhaustive()`                                      | `match.promise`, `matchBy.promise` | like `.exhaustive()`, resolves to `MatchPromiseResult<T>` instead of rejecting                            |
-| `.safeOtherwise(handler)`                                | `match.promise`, `matchBy.promise` | like `.otherwise(...)`, resolves to `MatchPromiseResult<T>` instead of rejecting                          |
+| Method                                                   | On                           | What it does                                                                                              |
+| -------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `.with(pattern, handler)`, `.with(...patterns, handler)` | `match` builders             | adds a branch for one or more patterns                                                                    |
+| `.with(...tags, handler)`                                | `matchBy` builders           | adds a branch for one or more tags                                                                        |
+| `.when(predicate, handler)`                              | every builder                | adds a branch for a predicate; a type guard narrows                                                       |
+| `.returnType<T>()`                                       | every builder                | checks every later handler and the terminal against `T`                                                   |
+| `.cases(cases)`                                          | `matchBy` builders           | exhaustive terminal taking an object map, an entry array or a `(group) => [...]` callback                 |
+| `.partial(cases)`                                        | `matchBy` builders           | the `.cases` shapes without exhaustiveness; end with `.otherwise(...)`                                    |
+| `.exhaustive()`                                          | every builder                | terminal; compiles only when every case is handled; throws `NonExhaustiveMatchError` at runtime otherwise |
+| `.otherwise(handler)`                                    | every builder                | terminal; the handler receives the remaining type                                                         |
+| `.safeExhaustive()`                                      | `matchAsync`, `matchByAsync` | like `.exhaustive()`, resolves to `MatchPromiseResult<T>` instead of rejecting                            |
+| `.safeOtherwise(handler)`                                | `matchAsync`, `matchByAsync` | like `.otherwise(...)`, resolves to `MatchPromiseResult<T>` instead of rejecting                          |
 
-On `match.handler<T>()` and `matchBy.handler<T>()(path)`, the terminal returns a function `(value: T) => Output` instead of a result.
+On `matcher<T>()` and `matcherBy<T>()(path)`, the terminal returns a function `(value: T) => Output` instead of a result.
 
 ## `@openwaggle/ts-match/match`
 
-| Export                    | What it is                                          |
-| ------------------------- | --------------------------------------------------- |
-| `match`                   | the same function as the root export                |
-| `MatchFunction`           | the type of `match`, with `.promise` and `.handler` |
-| `SyncMatchBuilder`        | the builder `match(value)` returns                  |
-| `PromiseMatchBuilder`     | the builder `match.promise(valueOrPromise)` returns |
-| `SyncMatchHandlerBuilder` | the builder `match.handler<TValue>()` returns       |
-| `MatchedValue`            | as in the root types                                |
-| `MatchPromiseResult`      | as in the root types                                |
-| `UnsetReturnType`         | as in the root types                                |
+| Export                    | What it is                                       |
+| ------------------------- | ------------------------------------------------ |
+| `match`                   | the same function as the root export             |
+| `matchAsync`              | the same function as the root export             |
+| `matcher`                 | the same function as the root export             |
+| `MatchFunction`           | the function type of `match`                     |
+| `MatchAsyncFunction`      | the function type of `matchAsync`                |
+| `MatcherFunction`         | the function type of `matcher`                   |
+| `SyncMatchBuilder`        | the builder `match(value)` returns               |
+| `PromiseMatchBuilder`     | the builder `matchAsync(valueOrPromise)` returns |
+| `SyncMatchHandlerBuilder` | the builder `matcher<TValue>()` returns          |
+| `MatchedValue`            | as in the root types                             |
+| `MatchPromiseResult`      | as in the root types                             |
+| `UnsetReturnType`         | as in the root types                             |
 
 Builder types are for libraries that take a partly built matcher and return it.
 
@@ -120,11 +128,15 @@ Builder types are for libraries that take a partly built matcher and return it.
 | Export                      | What it is                                                                     |
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `matchBy`                   | the same function as the root export                                           |
-| `MatchByFunction`           | the type of `matchBy`, with `.promise` and `.handler`                          |
+| `matchByAsync`              | the same function as the root export                                           |
+| `matcherBy`                 | the same function as the root export                                           |
+| `MatchByFunction`           | the function type of `matchBy`                                                 |
+| `MatchByAsyncFunction`      | the function type of `matchByAsync`                                            |
+| `MatcherByFunction`         | the function type of `matcherBy`                                               |
 | `SyncMatchByBuilder`        | the builder `matchBy(value, path)` returns                                     |
-| `PromiseMatchByBuilder`     | the builder `matchBy.promise(valueOrPromise, path)` returns                    |
-| `SyncMatchByHandlerBuilder` | the builder `matchBy.handler<TValue>()(path)` returns                          |
-| `MatchByHandlerFactory`     | the path selector `matchBy.handler<TValue>()` returns                          |
+| `PromiseMatchByBuilder`     | the builder `matchByAsync(valueOrPromise, path)` returns                       |
+| `SyncMatchByHandlerBuilder` | the builder `matcherBy<TValue>()(path)` returns                                |
+| `MatchByHandlerFactory`     | the path selector `matcherBy<TValue>()` returns                                |
 | `MatchByBuilder`            | `SyncMatchByBuilder` or `PromiseMatchByBuilder`, chosen by a boolean parameter |
 | `MatchByPath`               | as in the root types                                                           |
 | `MatchPromiseResult`        | as in the root types                                                           |

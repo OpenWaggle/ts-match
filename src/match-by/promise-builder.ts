@@ -46,7 +46,7 @@ import type {
 } from './types.js'
 
 /**
- * Fluent promise-aware discriminant matcher returned by `matchBy.promise(valueOrPromise, path)`.
+ * Fluent promise-aware discriminant matcher returned by `matchByAsync(valueOrPromise, path)`.
  *
  * Resolves maybe-promise inputs internally, infers paths and tags from
  * `Awaited<TInput>`, and normalizes terminal outputs to promises.

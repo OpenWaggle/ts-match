@@ -9,8 +9,8 @@
 import { assertMatching, isMatching } from '@openwaggle/ts-match/assertions'
 import { NonExhaustiveMatchError } from '@openwaggle/ts-match/errors'
 import { group } from '@openwaggle/ts-match/group'
-import { match } from '@openwaggle/ts-match/match'
-import { matchBy } from '@openwaggle/ts-match/match-by'
+import { match, matcher, matchAsync } from '@openwaggle/ts-match/match'
+import { matchBy, matcherBy, matchByAsync } from '@openwaggle/ts-match/match-by'
 
 type Event = { type: 'a'; n: number } | { type: 'b'; s: string }
 
@@ -20,13 +20,13 @@ export function assertGeneric<TValue>(value: TValue) {
   assertMatching({ type: 'a' }, value)
   return value
 }
-export const handler = match.handler<Event>()
-export const handlerStage = match.handler<Event>().with({ type: 'a' }, () => 1)
+export const handler = matcher<Event>()
+export const handlerStage = matcher<Event>().with({ type: 'a' }, () => 1)
 export const matchStart = (event: Event) => match(event)
-export const matchPromise = (event: Promise<Event>) => match.promise(event)
-export const matchByHandler = matchBy.handler<Event>()('type')
+export const matchPromise = (event: Promise<Event>) => matchAsync(event)
+export const matchByHandler = matcherBy<Event>()('type')
 export const matchByStage = (event: Event) => matchBy(event, 'type').with('a', (value) => value.n)
-export const matchByPromise = (event: Promise<Event>) => matchBy.promise(event, 'type')
+export const matchByPromise = (event: Promise<Event>) => matchByAsync(event, 'type')
 export const groupEntry = group('a', (value: { n: number }) => value.n)
 export const groupEntries = group(['a', 'b'], () => 0)
 export const nonExhaustive = (value: unknown) => new NonExhaustiveMatchError(value)

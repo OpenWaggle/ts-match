@@ -171,13 +171,13 @@ export class SyncMatchByHandlerBuilderImpl {
   }
 
   with(...args: readonly unknown[]): unknown {
-    const next = normalizeWithArgs(args, 'matchBy.handler(...).with(...)')
+    const next = normalizeWithArgs(args, 'matcherBy(...).with(...)')
     return new SyncMatchByHandlerBuilderImpl(this.path, appendCases(this.handled, [next]))
   }
 
   when(predicate: unknown, handler: unknown): unknown {
-    assertPredicate(predicate, 'matchBy.handler(...).when(...) predicate')
-    assertFunction(handler, 'matchBy.handler(...).when(...) handler')
+    assertPredicate(predicate, 'matcherBy(...).when(...) predicate')
+    assertFunction(handler, 'matcherBy(...).when(...) handler')
     return new SyncMatchByHandlerBuilderImpl(this.path, appendCases(this.handled, [{ predicate, handler }]))
   }
 
@@ -210,7 +210,7 @@ export class SyncMatchByHandlerBuilderImpl {
   }
 
   otherwise(handler: unknown): (value: unknown) => unknown {
-    assertFunction(handler, 'matchBy.handler(...).otherwise(...) handler')
+    assertFunction(handler, 'matcherBy(...).otherwise(...) handler')
     return compilePathHandler(this.path, this.handled, false, handler)
   }
 

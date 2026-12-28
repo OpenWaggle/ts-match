@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchBy } from '../../index.js'
+import { matchBy, matcherBy, matchByAsync } from '../../index.js'
 
 // Runtime counterpart of src/match-by/__typecheck__/split-tags.typecheck.ts (issue #43):
 // a member whose tag is a union is dispatched tag by tag across separate branches.
@@ -19,9 +19,8 @@ describe('matchBy split-tag members', () => {
     expect(states.map(separate)).toEqual(['ready', 'loading:loading', 'live:on air'])
   })
 
-  it('compiles the same chain with matchBy.handler', () => {
-    const compiled = matchBy
-      .handler<State>()('status')
+  it('compiles the same chain with matcherBy', () => {
+    const compiled = matcherBy<State>()('status')
       .with('ready', () => 0)
       .with('loading', () => 1)
       .with('live', () => 2)
@@ -30,11 +29,10 @@ describe('matchBy split-tag members', () => {
     expect(states.map(compiled)).toEqual([0, 1, 2])
   })
 
-  it('resolves the same chain with matchBy.promise', async () => {
+  it('resolves the same chain with matchByAsync', async () => {
     const results = await Promise.all(
       states.map((state) =>
-        matchBy
-          .promise(Promise.resolve(state), 'status')
+        matchByAsync(Promise.resolve(state), 'status')
           .with('ready', () => 0)
           .with('loading', () => 1)
           .with('live', () => 2)

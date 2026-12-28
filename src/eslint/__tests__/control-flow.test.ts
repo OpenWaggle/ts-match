@@ -202,14 +202,14 @@ describe('@openwaggle/ts-match/eslint control-flow and binding edge cases', () =
     expect(lintRule(switchShadowAndCjs, 'require-terminal')).toHaveLength(2)
 
     const promiseLoop = `
-      import { matchBy } from '@openwaggle/ts-match'
+      import { matchByAsync } from '@openwaggle/ts-match'
       for (const id of ids) {
-        matchBy.promise(fetchOrder(id), 'state').cases({ paid: () => 1 })
+        matchByAsync(fetchOrder(id), 'state').cases({ paid: () => 1 })
       }
     `
     const promiseMsgs = lintRule(promiseLoop, 'no-inline-cases-in-loop')
     expect(promiseMsgs).toHaveLength(1)
-    expect(promiseMsgs[0]?.message).toContain('Await the input and reuse a hoisted matchBy.handler<T>()(path)')
+    expect(promiseMsgs[0]?.message).toContain('Await the input and reuse a hoisted matcherBy<T>()(path)')
   })
 
   it('tracks builder variables through ternaries, logical fallbacks, aliases, and consistent var scoping', () => {

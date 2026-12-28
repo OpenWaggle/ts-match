@@ -45,7 +45,7 @@ describe('@openwaggle/ts-match/eslint edge cases', () => {
       const { matchBy: cjsBy } = require('@openwaggle/ts-match/match-by')
 
       tm.match(x).with('a', () => 1)
-      tm.matchBy.handler<Ev>()('type').with('a', () => 1)
+      tm.matcherBy<Ev>()('type').with('a', () => 1)
       mSub(x).with('a', () => 1)
       cjs.match(x).with('a', () => 1)
       cjsBy(ev, 'type').with('a', () => 1)
@@ -119,10 +119,10 @@ describe('@openwaggle/ts-match/eslint edge cases', () => {
     expect(lintRule(validHeaders, 'no-inline-cases-in-loop')).toEqual([])
 
     const invalidLoopCases = `
-      import { matchBy } from '@openwaggle/ts-match'
+      import { matchBy, matcherBy } from '@openwaggle/ts-match'
 
       for (const item of items) {
-        matchBy.handler<Ev>()('type').cases({ a: () => 1 })(item)
+        matcherBy<Ev>()('type').cases({ a: () => 1 })(item)
       }
       items.map(((item: Ev) => matchBy(item, 'type').cases({ a: () => 1 } satisfies Record<string, unknown>)) as Fn)
     `

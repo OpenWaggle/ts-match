@@ -39,12 +39,12 @@ match(value).with('a', () => 1)
 
 End it with the terminal its builder has:
 
-| Builder                                      | Terminals                                                                                     |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `match(...)`, `match.handler<T>()`           | `.exhaustive()`, `.otherwise(...)`                                                            |
-| `match.promise(...)`                         | `.exhaustive()`, `.otherwise(...)`, `.safeExhaustive()`, `.safeOtherwise(...)`                |
-| `matchBy(...)`, `matchBy.handler<T>()(path)` | `.exhaustive()`, `.otherwise(...)`, `.cases(...)`                                             |
-| `matchBy.promise(...)`                       | `.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, `.safeOtherwise(...)` |
+| Builder                                | Terminals                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `match(...)`, `matcher<T>()`           | `.exhaustive()`, `.otherwise(...)`                                                            |
+| `matchAsync(...)`                      | `.exhaustive()`, `.otherwise(...)`, `.safeExhaustive()`, `.safeOtherwise(...)`                |
+| `matchBy(...)`, `matcherBy<T>()(path)` | `.exhaustive()`, `.otherwise(...)`, `.cases(...)`                                             |
+| `matchByAsync(...)`                    | `.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, `.safeOtherwise(...)` |
 
 A builder stored in a variable and finished later is fine: the rule follows `const`, `let` and `var` bindings through reassignments, ternaries, `||` and `??` fallbacks and aliases.
 
@@ -59,17 +59,15 @@ const labels = items.map((item) => matchBy(item, 'type').cases({ ok: () => 1 }))
 Hoist a compiled handler instead ([`matchBy` guide](match-by.md#compile-a-reusable-dispatcher)):
 
 ```js
-const label = matchBy
-  .handler()('type')
-  .cases({ ok: () => 1 })
+const label = matcherBy()('type').cases({ ok: () => 1 })
 const labels = items.map(label)
 ```
 
-For `matchBy.promise(...)` in a loop, await the input and reuse a hoisted `matchBy.handler<T>()(path)`, or use chained `.with(...)`. Chained `.with(...)` in a loop, a top-level `.cases({...})`, and a function declared inside a loop body are not reported.
+For `matchByAsync(...)` in a loop, await the input and reuse a hoisted `matcherBy<T>()(path)`, or use chained `.with(...)`. Chained `.with(...)` in a loop, a top-level `.cases({...})`, and a function declared inside a loop body are not reported.
 
 ## `prefer-match-by`
 
-Reports an exhaustive `match`, `match.promise` or `match.handler` chain whose `.with(...)` branches all test one literal on the same key, such as `{ type: 'a' }` and `{ type: 'b' }`. `matchBy` reads that key once and looks the tag up ([discriminated unions guide](discriminated-unions.md)).
+Reports an exhaustive `match`, `matchAsync` or `matcher` chain whose `.with(...)` branches all test one literal on the same key, such as `{ type: 'a' }` and `{ type: 'b' }`. `matchBy` reads that key once and looks the tag up ([discriminated unions guide](discriminated-unions.md)).
 
 ```js
 const result = match(event)
@@ -78,7 +76,7 @@ const result = match(event)
   .exhaustive()
 ```
 
-The message names the replacement: `matchBy(value, 'type')`, `matchBy.promise(source, 'type')` or `matchBy.handler<T>()('type')`. It needs at least two branches and ignores chains with `.when(...)`, extra keys in a pattern, mixed keys, and non-exhaustive chains.
+The message names the replacement: `matchBy(value, 'type')`, `matchByAsync(source, 'type')` or `matcherBy<T>()('type')`. It needs at least two branches and ignores chains with `.when(...)`, extra keys in a pattern, mixed keys, and non-exhaustive chains.
 
 With `{ checkSwitch: true }` it also reports a `switch` on a member expression, such as `switch (event.type)`:
 

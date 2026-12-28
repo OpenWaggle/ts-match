@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchBy } from '../../index.js'
+import { matchBy, matcherBy, matchByAsync } from '../../index.js'
 
 describe('matchBy lazy paths and single-pass case-map validation', () => {
   it('evaluates paths lazily before matching .when(...) across sync, handler, and promise builders', async () => {
@@ -24,8 +24,7 @@ describe('matchBy lazy paths and single-pass case-map validation', () => {
     ).toBe('hit')
     expect(reads).toBe(0)
 
-    const compiledLazy = matchBy
-      .handler<LazyEvent>()('type')
+    const compiledLazy = matcherBy<LazyEvent>()('type')
       .when(
         () => true,
         () => 'hit',
@@ -36,8 +35,7 @@ describe('matchBy lazy paths and single-pass case-map validation', () => {
     expect(compiledLazy(tracked)).toBe('hit')
     expect(reads).toBe(0)
 
-    const promiseLazy = await matchBy
-      .promise(Promise.resolve(tracked), 'type')
+    const promiseLazy = await matchByAsync(Promise.resolve(tracked), 'type')
       .when(
         () => true,
         () => 'hit',
@@ -60,7 +58,7 @@ describe('matchBy lazy paths and single-pass case-map validation', () => {
       },
       b: () => 'ok-b',
     }
-    const singleReadCompiled = matchBy.handler<LazyEvent>()('type').cases(singleReadCases)
+    const singleReadCompiled = matcherBy<LazyEvent>()('type').cases(singleReadCases)
     expect(caseReads).toBe(1)
     expect(singleReadCompiled({ type: 'a' })).toBe('ok-a')
 

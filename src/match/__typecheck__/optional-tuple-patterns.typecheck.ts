@@ -1,5 +1,5 @@
 // Type tests for tuple patterns on tuples with optional elements (issue #69).
-import { isMatching, match, P } from '../../index.js'
+import { isMatching, match, matcher, matchAsync, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -274,28 +274,24 @@ match(triple)
   .exhaustive()
 
 // Compiled handlers and promise builders behave the same way.
-export const handlePair = match
-  .handler<[string, number?]>()
+export const handlePair = matcher<[string, number?]>()
   .with([P.string], ([s]) => s.length)
   .with([P.string, P.number], ([s, n]) => s.length + n)
   .exhaustive()
 type _handlePair = Expect<Equal<typeof handlePair, (value: [string, number?]) => number>>
 
 // @ts-expect-error not exhaustive: [string, number] is not handled
-match
-  .handler<[string, number?]>()
+matcher<[string, number?]>()
   .with([P.string], () => 'one')
   .exhaustive()
 
-const _promisePair = match
-  .promise(Promise.resolve(pair))
+const _promisePair = matchAsync(Promise.resolve(pair))
   .with([P.string], ([s]) => s.length)
   .with([P.string, P.number], ([s, n]) => s.length + n)
   .exhaustive()
 type _promisePair = Expect<Equal<typeof _promisePair, Promise<number>>>
 
 // @ts-expect-error not exhaustive: [string, number] is not handled
-void match
-  .promise(Promise.resolve(pair))
+void matchAsync(Promise.resolve(pair))
   .with([P.string], () => 'one')
   .exhaustive()

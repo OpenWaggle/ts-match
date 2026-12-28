@@ -1,4 +1,4 @@
-import { matchBy } from '../../dist/index.js'
+import { matchBy, matcherBy } from '../../dist/index.js'
 import { match as tsPatternMatch } from 'ts-pattern'
 import type { RuntimeScenario } from './harness.js'
 import { WIDE_TAG_COUNT } from './settings.js'
@@ -31,7 +31,7 @@ const score = (event: WideEvent) => event.value
 /** The handwritten baseline: one lookup table keyed by tag. */
 const nativeTable = new Map<string, (event: WideEvent) => number>(events.map((event) => [event.type, score]))
 
-const compiledWide = matchBy.handler<WideEvent>()('type').cases({
+const compiledWide = matcherBy<WideEvent>()('type').cases({
   t00: score,
   t01: score,
   t02: score,

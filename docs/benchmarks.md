@@ -17,16 +17,16 @@ Type instantiations per consumer scenario (`benchmarks/types/`), compiled one at
 | `match` exhaustive, 25 variants           | 280,844                   | 198,755                   | 250,403                   | 193,503                   |
 | `match` exhaustive, 100 variants          | 1,949,144                 | 1,771,280                 | 1,918,703                 | 1,766,028                 |
 | `match` non-exhaustive error, 25 variants | 278,884 (error by design) | 207,602 (error by design) | 248,439 (error by design) | 202,234 (error by design) |
-| `matchBy` `.cases`, 25 tags               | 172,216                   | —                         | 141,888                   | —                         |
-| `matchBy` nested path                     | 148,068                   | 110,811                   | 117,664                   | 105,555                   |
+| `matchBy` `.cases`, 25 tags               | 172,189                   | —                         | 141,861                   | —                         |
+| `matchBy` nested path                     | 148,041                   | 110,811                   | 117,637                   | 105,555                   |
 | Deep object patterns                      | 183,521                   | 92,610                    | 152,233                   | 86,964                    |
 | Tuple, rest and array patterns            | 152,355                   | 91,552                    | 121,336                   | 84,469                    |
 | Optional-element tuple patterns           | 145,554                   | —                         | 114,513                   | —                         |
 | Named and anonymous `P.select`            | 171,086                   | 92,487                    | 140,309                   | 86,772                    |
 | `P.collect` in arrays and maps            | 166,693                   | —                         | 135,519                   | —                         |
 | `P.union` and `P.intersection` chains     | 184,566                   | 98,215                    | 153,480                   | 92,080                    |
-| `match.promise` and `matchBy.promise`     | 162,931                   | —                         | 131,700                   | —                         |
-| `match.handler` and `matchBy.handler`     | 168,880                   | —                         | 137,720                   | —                         |
+| `matchAsync` and `matchByAsync`           | 162,931                   | —                         | 131,700                   | —                         |
+| `matcher` and `matcherBy`                 | 168,880                   | —                         | 137,720                   | —                         |
 | `isMatching` on records and objects       | 134,429                   | 70,767                    | 104,263                   | 64,760                    |
 | `assertMatching` on a record config       | 135,702                   | —                         | 105,523                   | —                         |
 
@@ -40,15 +40,15 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 | Import                  | ts-match minified | ts-match gzip | ts-match brotli | ts-pattern gzip |
 | ----------------------- | ----------------- | ------------- | --------------- | --------------- |
-| `{ match }`             | 8.7 kB            | 2.9 kB        | 2.6 kB          | 1.8 kB          |
-| `{ matchBy }`           | 15.0 kB           | 4.2 kB        | 3.8 kB          | —               |
+| `{ match }`             | 6.6 kB            | 2.4 kB        | 2.1 kB          | 1.8 kB          |
+| `{ matchBy }`           | 9.7 kB            | 3.0 kB        | 2.8 kB          | —               |
 | `{ P }`                 | 23.1 kB           | 6.5 kB        | 5.9 kB          | 2.3 kB          |
 | `{ isMatching }`        | 2.6 kB            | 1.0 kB        | 0.9 kB          | 1.5 kB          |
 | `{ assertMatching }`    | 11.2 kB           | 3.6 kB        | 3.2 kB          | —               |
-| `{ match, P }`          | 30.8 kB           | 8.7 kB        | 7.9 kB          | 2.7 kB          |
-| `{ match, matchBy, P }` | 42.4 kB           | 11.1 kB       | 10.1 kB         | —               |
-| Everything (`export *`) | 50.1 kB           | 13.1 kB       | 11.8 kB         | 2.7 kB          |
-| `require()`             | 75.9 kB           | 17.4 kB       | 15.5 kB         | —               |
+| `{ match, P }`          | 28.7 kB           | 8.2 kB        | 7.5 kB          | 2.7 kB          |
+| `{ match, matchBy, P }` | 35.1 kB           | 9.6 kB        | 8.8 kB          | —               |
+| Everything (`export *`) | 50.2 kB           | 13.1 kB       | 11.9 kB         | 2.7 kB          |
+| `require()`             | 77.0 kB           | 17.6 kB       | 15.7 kB         | —               |
 
 <!-- benchmarks:bundle:end -->
 
@@ -62,9 +62,9 @@ To compare `matchBy` case shapes (chained `.with(...)`, inline and hoisted `.cas
 
 - Prefer `matchBy(value, 'type')` when one key decides the branch.
 - Use `.with(...).exhaustive()` as the default for closed unions. It stops at the first match, keeps strong inference, and allocates no case map.
-- Use `matchBy.handler<T>()(path)` for hot loops, `.map(...)` callbacks and reusable routers. A matcher made only of tags compiles once into a lookup table with no per-call allocation, and handlers keep their inferred types. `match.handler<T>()` does the same for structural matchers without the lookup table.
+- Use `matcherBy<T>()(path)` for hot loops, `.map(...)` callbacks and reusable routers. A matcher made only of tags compiles once into a lookup table with no per-call allocation, and handlers keep their inferred types. `matcher<T>()` does the same for structural matchers without the lookup table.
 - Keep inline `.cases({...})` for ordinary code. In a loop it rebuilds the map and its handlers on every call; the `no-inline-cases-in-loop` ESLint rule reports that.
-- A hoisted `.cases(caseMap)` is fast too, but its handlers need `Extract<...>` annotations; `matchBy.handler` avoids them.
+- A hoisted `.cases(caseMap)` is fast too, but its handlers need `Extract<...>` annotations; `matcherBy` avoids them.
 - Hoist validators when that keeps inference, for example `const isTelemetry = isMatching(P.exact(...))`.
 
 Checked example: [`examples/14-performance-friendly-hoisting.ts`](../examples/14-performance-friendly-hoisting.ts).

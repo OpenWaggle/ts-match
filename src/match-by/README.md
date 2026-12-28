@@ -1,10 +1,10 @@
 # MatchBy Module
 
-Owns `matchBy(value, path)` and `matchBy.promise(value, path)` Case dispatch by Property path.
+Owns `matchBy(value, path)`, `matcherBy<T>()(path)`, and `matchByAsync(value, path)` Case dispatch by Property path.
 
 Start here:
 
-- `index.ts` exposes the public `matchBy` function (`matchBy`, `matchBy.promise`, `matchBy.handler`) and subpath types.
+- `index.ts` exposes the standalone `matchBy`, `matchByAsync`, and `matcherBy` entry points and subpath types (ADR 0008).
 - `runtime.ts` owns path traversal, Case normalization, object maps, tuple entries, and grouped Cases.
 - `sync.ts`, `promise.ts`, and `handler.ts` implement sync, Promise, and compiled reusable builder behavior.
 - `sync-builder.ts`, `promise-builder.ts`, and `handler-builder.ts` model the builder interfaces.

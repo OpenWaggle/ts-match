@@ -1,4 +1,4 @@
-import { assertMatching, isMatching, match, matchBy, P } from '../../src/index.js'
+import { assertMatching, isMatching, match, matchAsync, matchBy, matchByAsync, P } from '../../src/index.js'
 import type { MatchPromiseResult } from '../../src/index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
@@ -75,62 +75,56 @@ declare const nestedResultPromise: Promise<Promise<Result>>
 declare const maybeResultPromise: Result | PromiseLike<Result>
 declare const resultThenable: PromiseLike<Result>
 
-const _promiseMatchResultValue = match
-  .promise(resultPromise)
+const _promiseMatchResultValue = matchAsync(resultPromise)
   .with({ type: 'success' }, async (value) => value.data)
   .with({ type: 'error' }, (value) => value.message)
   .with({ type: 'idle' }, () => 'idle')
   .exhaustive()
 type _promiseMatchResult = Expect<Equal<typeof _promiseMatchResultValue, Promise<string>>>
 
-const _promiseMatchMaybeValue = match
-  .promise(maybeResultPromise)
+const _promiseMatchMaybeValue = matchAsync(maybeResultPromise)
   .with({ type: 'success' }, (value) => value.count)
   .otherwise(() => Promise.resolve(0))
 type _promiseMatchMaybe = Expect<Equal<typeof _promiseMatchMaybeValue, Promise<number>>>
 
-const _promiseMatchNestedValue = match
-  .promise(nestedResultPromise)
+const _promiseMatchNestedValue = matchAsync(nestedResultPromise)
   .with({ type: 'success' }, (value) => value.count)
   .otherwise(() => 0)
 type _promiseMatchNested = Expect<Equal<typeof _promiseMatchNestedValue, Promise<number>>>
 
-const _promiseMatchThenableValue = match
-  .promise(resultThenable)
+const _promiseMatchThenableValue = matchAsync(resultThenable)
   .with({ type: 'success' }, (value) => value.data)
   .otherwise(() => 'fallback')
 type _promiseMatchThenable = Expect<Equal<typeof _promiseMatchThenableValue, Promise<string>>>
 
-const _promiseSafeExhaustiveValue = match
-  .promise(resultPromise)
+const _promiseSafeExhaustiveValue = matchAsync(resultPromise)
   .with({ type: 'success' }, (value) => Promise.resolve(value.data))
   .with({ type: 'error' }, (value) => value.message)
   .with({ type: 'idle' }, () => 'idle')
   .safeExhaustive()
 type _promiseSafeExhaustive = Expect<Equal<typeof _promiseSafeExhaustiveValue, Promise<MatchPromiseResult<string>>>>
 
-const _promiseSafeOtherwiseValue = match
-  .promise(resultPromise)
+const _promiseSafeOtherwiseValue = matchAsync(resultPromise)
   .with({ type: 'success' }, (value) => value.count)
   .safeOtherwise(() => Promise.resolve(0))
 type _promiseSafeOtherwise = Expect<Equal<typeof _promiseSafeOtherwiseValue, Promise<MatchPromiseResult<number>>>>
 
-const _promiseIncomplete = match.promise(resultPromise).with({ type: 'success' }, (value) => value.data)
+const _promiseIncomplete = matchAsync(resultPromise).with({ type: 'success' }, (value) => value.data)
 // @ts-expect-error safeExhaustive requires every remaining variant to be handled
 _promiseIncomplete.safeExhaustive()
 
 // @ts-expect-error safeOtherwise requires a fallback handler
-match.promise(resultPromise).safeOtherwise()
+matchAsync(resultPromise).safeOtherwise()
 
 // @ts-expect-error sync match builders do not expose safe terminals
 match(result).safeExhaustive()
 
-// @ts-expect-error the legacy async-named member was removed in favor of match.promise
+// @ts-expect-error the legacy async-named member was removed in favor of matchAsync
 match['async'](result)
 
 declare const actionPromise: Promise<Action>
 
-const _promiseMatchByResultValue = matchBy.promise(actionPromise, 'type').cases({
+const _promiseMatchByResultValue = matchByAsync(actionPromise, 'type').cases({
   clear: async () => 0,
   'load-success': (value) => value.fileDiffs.length,
   'load-failure': (value) => value.error.length,
@@ -138,42 +132,37 @@ const _promiseMatchByResultValue = matchBy.promise(actionPromise, 'type').cases(
 type _promiseMatchByResult = Expect<Equal<typeof _promiseMatchByResultValue, Promise<number>>>
 
 declare const maybeActionPromise: Action | PromiseLike<Action>
-const _promiseMatchByMaybeValue = matchBy
-  .promise(maybeActionPromise, 'type')
+const _promiseMatchByMaybeValue = matchByAsync(maybeActionPromise, 'type')
   .with('clear', () => 0)
   .with('load-success', (value) => value.fileDiffs.length)
   .otherwise((value) => Promise.resolve(value.error.length))
 type _promiseMatchByMaybe = Expect<Equal<typeof _promiseMatchByMaybeValue, Promise<number>>>
 
-const _promiseMatchByPartialValue = matchBy
-  .promise(actionPromise, 'type')
+const _promiseMatchByPartialValue = matchByAsync(actionPromise, 'type')
   .partial({ clear: () => 0 })
   .otherwise((value) => ('fileDiffs' in value ? value.fileDiffs.length : value.error.length))
 type _promiseMatchByPartial = Expect<Equal<typeof _promiseMatchByPartialValue, Promise<number>>>
 
-const _promiseMatchByGroupedValue = matchBy
-  .promise(actionPromise, 'type')
-  .cases((group) => [
-    group('clear', 'load-failure', (value) => ('error' in value ? value.error.length : 0)),
-    group('load-success', (value) => value.fileDiffs.length),
-  ])
+const _promiseMatchByGroupedValue = matchByAsync(actionPromise, 'type').cases((group) => [
+  group('clear', 'load-failure', (value) => ('error' in value ? value.error.length : 0)),
+  group('load-success', (value) => value.fileDiffs.length),
+])
 type _promiseMatchByGrouped = Expect<Equal<typeof _promiseMatchByGroupedValue, Promise<number>>>
 
-const _promiseMatchByTupleEntriesValue = matchBy.promise(actionPromise, 'type').cases([
+const _promiseMatchByTupleEntriesValue = matchByAsync(actionPromise, 'type').cases([
   ['clear', () => 0],
   ['load-success', (value) => value.fileDiffs.length],
   [['load-failure'], (value) => value.error.length],
 ])
 type _promiseMatchByTupleEntries = Expect<Equal<typeof _promiseMatchByTupleEntriesValue, Promise<number>>>
 
-const _promiseMatchByGroupedTupleEntriesValue = matchBy.promise(actionPromise, 'type').cases([
+const _promiseMatchByGroupedTupleEntriesValue = matchByAsync(actionPromise, 'type').cases([
   ['clear', () => 0],
   [['load-success', 'load-failure'], (value) => ('fileDiffs' in value ? value.fileDiffs.length : value.error.length)],
 ])
 type _promiseMatchByGroupedTupleEntries = Expect<Equal<typeof _promiseMatchByGroupedTupleEntriesValue, Promise<number>>>
 
-const _promiseMatchByTuplePartialValue = matchBy
-  .promise(actionPromise, 'type')
+const _promiseMatchByTuplePartialValue = matchByAsync(actionPromise, 'type')
   .partial([
     ['clear', () => 0],
     [['load-success'], (value) => value.fileDiffs.length],
@@ -181,8 +170,7 @@ const _promiseMatchByTuplePartialValue = matchBy
   .otherwise((value) => value.error.length)
 type _promiseMatchByTuplePartial = Expect<Equal<typeof _promiseMatchByTuplePartialValue, Promise<number>>>
 
-const _promiseMatchByGroupedTuplePartialValue = matchBy
-  .promise(actionPromise, 'type')
+const _promiseMatchByGroupedTuplePartialValue = matchByAsync(actionPromise, 'type')
   .partial([
     [
       ['load-success', 'load-failure'],
@@ -199,8 +187,7 @@ const _promiseMatchByGroupedTuplePartialValue = matchBy
   })
 type _promiseMatchByGroupedTuplePartial = Expect<Equal<typeof _promiseMatchByGroupedTuplePartialValue, Promise<number>>>
 
-const _promiseMatchByCallbackGroupedPartialValue = matchBy
-  .promise(actionPromise, 'type')
+const _promiseMatchByCallbackGroupedPartialValue = matchByAsync(actionPromise, 'type')
   .partial((group) => [
     group(['load-success', 'load-failure'], (value) => {
       type _value = Expect<Equal<typeof value, Extract<Action, { readonly type: 'load-success' | 'load-failure' }>>>
@@ -217,44 +204,42 @@ type _promiseMatchByCallbackGroupedPartial = Expect<
 >
 
 // @ts-expect-error promise tuple-entry cases must be exhaustive
-matchBy.promise(actionPromise, 'type').cases([['clear', () => 0]])
+matchByAsync(actionPromise, 'type').cases([['clear', () => 0]])
 
 // @ts-expect-error promise grouped tuple-entry cases must be exhaustive
-matchBy.promise(actionPromise, 'type').cases([[['clear', 'load-success'], () => 0]])
+matchByAsync(actionPromise, 'type').cases([[['clear', 'load-success'], () => 0]])
 
 // @ts-expect-error promise grouped tuple-entry cases cannot keep an empty completion placeholder as a handled tag
-matchBy.promise(actionPromise, 'type').cases([
+matchByAsync(actionPromise, 'type').cases([
   [[''], () => 0],
   ['clear', () => 0],
   ['load-success', () => 0],
 ])
 
 // @ts-expect-error promise tuple-entry partial tags must be possible for the selected path
-matchBy.promise(actionPromise, 'type').partial([['missing', () => 0]])
+matchByAsync(actionPromise, 'type').partial([['missing', () => 0]])
 
 // @ts-expect-error promise tuple-entry partials cannot keep an empty completion placeholder as a handled tag
-matchBy.promise(actionPromise, 'type').partial([['', () => 0]])
+matchByAsync(actionPromise, 'type').partial([['', () => 0]])
 
 // @ts-expect-error promise grouped tuple-entry partials cannot keep an empty completion placeholder as a handled tag
-matchBy.promise(actionPromise, 'type').partial([[[''], () => 0]])
+matchByAsync(actionPromise, 'type').partial([[[''], () => 0]])
 
-const _promiseMatchBySafeValue = matchBy
-  .promise(actionPromise, 'type')
+const _promiseMatchBySafeValue = matchByAsync(actionPromise, 'type')
   .with('clear', () => 0)
   .with('load-success', (value) => value.fileDiffs.length)
   .with('load-failure', (value) => Promise.resolve(value.error.length))
   .safeExhaustive()
 type _promiseMatchBySafe = Expect<Equal<typeof _promiseMatchBySafeValue, Promise<MatchPromiseResult<number>>>>
 
-const _promiseMatchBySafeOtherwiseValue = matchBy
-  .promise(actionPromise, 'type')
+const _promiseMatchBySafeOtherwiseValue = matchByAsync(actionPromise, 'type')
   .with('clear', () => 0)
   .safeOtherwise((value) => ('fileDiffs' in value ? value.fileDiffs.length : value.error.length))
 type _promiseMatchBySafeOtherwise = Expect<
   Equal<typeof _promiseMatchBySafeOtherwiseValue, Promise<MatchPromiseResult<number>>>
 >
 
-// @ts-expect-error the legacy async-named member was removed in favor of matchBy.promise
+// @ts-expect-error the legacy async-named member was removed in favor of matchByAsync
 matchBy['async'](action, 'type')
 
 declare const promiseSafeResult: Awaited<typeof _promiseSafeExhaustiveValue>

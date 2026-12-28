@@ -1,4 +1,4 @@
-import { match, matchBy } from '../../dist/index.js'
+import { matcher, matchBy, matcherBy } from '../../dist/index.js'
 import { match as tsPatternMatch, P as TsPatternP } from 'ts-pattern'
 import { EVENT_DELTA_MULTIPLIER, EVENT_STOP_MULTIPLIER } from '../benchmark-constants.js'
 import {
@@ -36,16 +36,13 @@ function nativeSwitch(iterations: number) {
   return total
 }
 
-const compiledDispatch = matchBy
-  .handler<BenchmarkEvent>()('type')
-  .cases({
-    start: (event) => event.value,
-    delta: (event) => event.value * EVENT_DELTA_MULTIPLIER,
-    stop: (event) => event.value * EVENT_STOP_MULTIPLIER,
-  })
+const compiledDispatch = matcherBy<BenchmarkEvent>()('type').cases({
+  start: (event) => event.value,
+  delta: (event) => event.value * EVENT_DELTA_MULTIPLIER,
+  stop: (event) => event.value * EVENT_STOP_MULTIPLIER,
+})
 
-const compiledStructural = match
-  .handler<BenchmarkEvent>()
+const compiledStructural = matcher<BenchmarkEvent>()
   .with({ type: 'delta', meta: { phase: 'active' } }, (event) => event.value * EVENT_DELTA_MULTIPLIER)
   .with({ type: 'stop' }, (event) => event.value * EVENT_STOP_MULTIPLIER)
   .otherwise((event) => event.value)

@@ -43,8 +43,8 @@ export const TYPE_SCENARIOS: readonly TypeScenario[] = [
   { id: 'select-patterns', title: 'Named and anonymous `P.select`', tsPattern: true },
   { id: 'collect-patterns', title: '`P.collect` in arrays and maps', tsPattern: false },
   { id: 'union-intersection', title: '`P.union` and `P.intersection` chains', tsPattern: true },
-  { id: 'promise-builders', title: '`match.promise` and `matchBy.promise`', tsPattern: false },
-  { id: 'compiled-handlers', title: '`match.handler` and `matchBy.handler`', tsPattern: false },
+  { id: 'promise-builders', title: '`matchAsync` and `matchByAsync`', tsPattern: false },
+  { id: 'compiled-handlers', title: '`matcher` and `matcherBy`', tsPattern: false },
   { id: 'is-matching-record', title: '`isMatching` on records and objects', tsPattern: true },
   { id: 'assert-matching-record', title: '`assertMatching` on a record config', tsPattern: false },
 ]

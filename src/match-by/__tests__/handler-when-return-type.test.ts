@@ -1,50 +1,43 @@
 import { describe, expect, it } from 'vitest'
-import { matchBy, NonExhaustiveMatchError } from '../../index.js'
+import { matchBy, matcherBy, matchByAsync, NonExhaustiveMatchError } from '../../index.js'
 
-describe('matchBy.handler, matchBy.when, and returnType', () => {
+describe('matcherBy, matchBy.when, and returnType', () => {
   it('compiles reusable direct-key, nested-path, grouped, and object-map handlers', () => {
     type Action = { type: 'add'; amount: number } | { type: 'sub'; amount: number } | { type: 'reset' }
 
-    const fromWith = matchBy
-      .handler<Action>()('type')
+    const fromWith = matcherBy<Action>()('type')
       .returnType<number>()
       .with('add', (a) => a.amount)
       .with('sub', (a) => -a.amount)
       .with('reset', () => 0)
       .exhaustive()
 
-    const fromCases = matchBy
-      .handler<Action>()('type')
-      .cases({
-        add: (a) => a.amount,
-        sub: (a) => -a.amount,
-        reset: () => 0,
-      })
+    const fromCases = matcherBy<Action>()('type').cases({
+      add: (a) => a.amount,
+      sub: (a) => -a.amount,
+      reset: () => 0,
+    })
 
     const actions: readonly Action[] = [{ type: 'add', amount: 10 }, { type: 'sub', amount: 4 }, { type: 'reset' }]
     expect(actions.map(fromWith)).toEqual([10, -4, 0])
     expect(actions.map(fromCases)).toEqual([10, -4, 0])
 
     type Nested = { meta: { phase: 'init' } } | { meta: { phase: 'done'; code: number } }
-    const fromNested = matchBy
-      .handler<Nested>()('meta.phase')
+    const fromNested = matcherBy<Nested>()('meta.phase')
       .with('init', () => 'init')
       .with('done', (n) => `done:${String(n.meta.code)}`)
       .exhaustive()
 
     expect(fromNested({ meta: { phase: 'done', code: 200 } })).toBe('done:200')
 
-    const withPartial = matchBy
-      .handler<Action>()('type')
+    const withPartial = matcherBy<Action>()('type')
       .partial({ add: (a) => a.amount })
       .otherwise(() => -1)
 
     expect(withPartial({ type: 'add', amount: 3 })).toBe(3)
     expect(withPartial({ type: 'reset' })).toBe(-1)
 
-    const incomplete = matchBy
-      .handler<Action>()('type')
-      .with('add', (a) => a.amount)
+    const incomplete = matcherBy<Action>()('type').with('add', (a) => a.amount)
     expect(() => {
       // @ts-expect-error runtime non-exhaustive guard for compiled matchBy handler
       const fn = incomplete.exhaustive()
@@ -52,10 +45,9 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     }).toThrow(NonExhaustiveMatchError)
   })
 
-  it('preserves Object.is semantics for -0 vs +0 in matchBy.handler', () => {
+  it('preserves Object.is semantics for -0 vs +0 in matcherBy', () => {
     type ZeroTag = { code: number }
-    const checkZero = matchBy
-      .handler<ZeroTag>()('code')
+    const checkZero = matcherBy<ZeroTag>()('code')
       .with(0, () => 'pos-zero')
       .otherwise(() => 'other')
 
@@ -81,8 +73,7 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     expect(describeSync({ type: 'click', x: 10 })).toBe('near-click:10')
     expect(describeSync({ type: 'key', code: 'Enter' })).toBe('key:Enter')
 
-    const compiledWithWhen = matchBy
-      .handler<Event>()('type')
+    const compiledWithWhen = matcherBy<Event>()('type')
       .when(
         (value) => value.type === 'click' && value.x < 0,
         () => 'negative',
@@ -94,8 +85,7 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     expect(compiledWithWhen({ type: 'click', x: -5 })).toBe('negative')
     expect(compiledWithWhen({ type: 'click', x: 0 })).toBe('non-negative')
 
-    const asyncResult = await matchBy
-      .promise(Promise.resolve<Event>({ type: 'click', x: 200 }), 'type')
+    const asyncResult = await matchByAsync(Promise.resolve<Event>({ type: 'click', x: 200 }), 'type')
       .returnType<string>()
       .when(
         (value) => value.type === 'click' && value.x > 100,
@@ -115,7 +105,7 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
       b: () => 'b',
     }
 
-    const compiled = matchBy.handler<Tag>()('type').cases(mutableCases)
+    const compiled = matcherBy<Tag>()('type').cases(mutableCases)
     expect(compiled({ type: 'a' })).toBe('a')
 
     // Mutating caller's case map after compilation must not affect compiled handler
@@ -136,12 +126,12 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     expect(matchBy(tagA, 'type').cases(frozenMap)).toBe('a')
     expect(() => matchBy(tagB, 'type').cases(frozenMap)).toThrow(NonExhaustiveMatchError)
 
-    // matchBy.handler error messages identify matchBy.handler
-    const invalidHandlerBuilder = matchBy.handler<Tag>()('type')
+    // matcherBy error messages identify matcherBy
+    const invalidHandlerBuilder = matcherBy<Tag>()('type')
     expect(() => {
       // @ts-expect-error runtime validation for invalid predicate
       invalidHandlerBuilder.when('not-a-fn', () => 1)
-    }).toThrow('matchBy.handler(...).when(...) predicate must be a function.')
+    }).toThrow('matcherBy(...).when(...) predicate must be a function.')
   })
 
   it('covers symbol keys, nested maps, grouped handlers, fallbacks, and matched-builder short-circuits', () => {
@@ -153,7 +143,7 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
       [symA]: (e: Extract<SymEvent, { kind: typeof symA }>) => e.v,
       [symB]: (e: Extract<SymEvent, { kind: typeof symB }>) => e.v.length,
     }
-    const compiledSym = matchBy.handler<SymEvent>()('kind').cases(symMap)
+    const compiledSym = matcherBy<SymEvent>()('kind').cases(symMap)
     expect(compiledSym({ kind: symA, v: 7 })).toBe(7)
     expect(compiledSym({ kind: symB, v: 'abc' })).toBe(3)
     expect(() => {
@@ -162,31 +152,28 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     }).toThrow(NonExhaustiveMatchError)
 
     type BoolTag = { meta: { ok: true; n: number } } | { meta: { ok: false; msg: string } }
-    const nestedCases = matchBy
-      .handler<BoolTag>()('meta.ok')
-      .cases({
-        true: (x) => x.meta.n,
-        false: (x) => x.meta.msg.length,
-      })
+    const nestedCases = matcherBy<BoolTag>()('meta.ok').cases({
+      true: (x) => x.meta.n,
+      false: (x) => x.meta.msg.length,
+    })
     expect(nestedCases({ meta: { ok: true, n: 5 } })).toBe(5)
     expect(nestedCases({ meta: { ok: false, msg: 'no' } })).toBe(2)
 
-    const nestedOtherwise = matchBy
-      .handler<BoolTag>()(['meta', 'ok'])
+    const nestedOtherwise = matcherBy<BoolTag>()(['meta', 'ok'])
       .with(true, (x) => x.meta.n)
       .otherwise(() => -1)
     expect(nestedOtherwise({ meta: { ok: true, n: 9 } })).toBe(9)
     expect(nestedOtherwise({ meta: { ok: false, msg: 'x' } })).toBe(-1)
 
-    const groupedCompiled = matchBy
-      .handler<{ type: 'a' | 'b' | 'c' }>()('type')
-      .cases((group) => [group('a', 'b', () => 'ab'), group('c', () => 'c')])
+    const groupedCompiled = matcherBy<{ type: 'a' | 'b' | 'c' }>()('type').cases((group) => [
+      group('a', 'b', () => 'ab'),
+      group('c', () => 'c'),
+    ])
     expect(groupedCompiled({ type: 'b' })).toBe('ab')
     expect(groupedCompiled({ type: 'c' })).toBe('c')
 
     const partialMap = { a: () => 'from-a' }
-    const compiledPartial = matchBy
-      .handler<{ type: 'a' | 'b' }>()('type')
+    const compiledPartial = matcherBy<{ type: 'a' | 'b' }>()('type')
       .partial(partialMap)
       .otherwise(() => 'fallback')
     partialMap.a = () => 'mutated'
@@ -194,8 +181,7 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     expect(compiledPartial({ type: 'b' })).toBe('fallback')
 
     // Direct-key fallback & non-exhaustive on compiled when-chain
-    const directOtherwise = matchBy
-      .handler<{ type: 'a' | 'b' }>()('type')
+    const directOtherwise = matcherBy<{ type: 'a' | 'b' }>()('type')
       .with('a', () => 1)
       .otherwise(() => 2)
     expect(directOtherwise({ type: 'b' })).toBe(2)
@@ -219,13 +205,12 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
       .cases({ b: () => 888 })
     expect(shortCircuit2).toBe(10)
 
-    // Mutating caller's tuple path or grouped tag array must not mutate compiled matchBy.handler
+    // Mutating caller's tuple path or grouped tag array must not mutate compiled matcherBy
     const mutablePath: ['meta', 'type'] = ['meta', 'type']
     type PathSnapshotInput =
       | { meta: { type: 'a' }; other: { type: 'a' | 'b' } }
       | { meta: { type: 'b' }; other: { type: 'a' | 'b' } }
-    const pathSnapshotHandler = matchBy
-      .handler<PathSnapshotInput>()(mutablePath)
+    const pathSnapshotHandler = matcherBy<PathSnapshotInput>()(mutablePath)
       .with('a', () => 'got-a')
       .with('b', () => 'got-b')
       .exhaustive()
@@ -233,8 +218,7 @@ describe('matchBy.handler, matchBy.when, and returnType', () => {
     expect(pathSnapshotHandler({ meta: { type: 'a' }, other: { type: 'b' } })).toBe('got-a')
 
     const mutableTags: ('a' | 'b')[] = ['a']
-    const tagSnapshotHandler = matchBy
-      .handler<{ type: 'a' | 'b' }>()('type')
+    const tagSnapshotHandler = matcherBy<{ type: 'a' | 'b' }>()('type')
       .when(
         () => false,
         () => 'never',

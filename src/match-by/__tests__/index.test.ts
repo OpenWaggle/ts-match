@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { group, matchBy, P } from '../../index.js'
+import { group, matchBy, matchByAsync, P } from '../../index.js'
 
 describe('matchBy', () => {
   it('supports exhaustive object maps', () => {
@@ -58,7 +58,7 @@ describe('matchBy', () => {
     }).toThrow(TypeError)
     expect(() => {
       // @ts-expect-error runtime validation rejects non-discriminant tags for JavaScript callers
-      matchBy.promise(Promise.resolve(result), 'ok').with([], () => 'invalid')
+      matchByAsync(Promise.resolve(result), 'ok').with([], () => 'invalid')
     }).toThrow(TypeError)
 
     const mutableTags = ['start']
@@ -83,8 +83,7 @@ describe('matchBy', () => {
     ).toBe('SKU-1:2')
 
     await expect(
-      matchBy
-        .promise(Promise.resolve<Action>({ type: 'checkout', total: 42 }), 'type')
+      matchByAsync(Promise.resolve<Action>({ type: 'checkout', total: 42 }), 'type')
         .partial((group) => [group(['add', 'update'], (value) => `${value.sku}:${String(value.quantity)}`)])
         .otherwise((value) => String(value.total)),
     ).resolves.toBe('42')
@@ -104,7 +103,7 @@ describe('matchBy', () => {
     const event = ((): Event => ({ type: 'a', value: 1 }))()
 
     await expect(
-      matchBy.promise(Promise.resolve(event), 'type').cases({
+      matchByAsync(Promise.resolve(event), 'type').cases({
         a: async (value) => value.value + 1,
         b: (value) => value.value + 2,
       }),

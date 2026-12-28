@@ -1,4 +1,4 @@
-import { matchBy } from '@openwaggle/ts-match'
+import { matchByAsync } from '@openwaggle/ts-match'
 
 const ORDER_TOTAL = 49
 
@@ -19,8 +19,7 @@ async function fetchOrder(id: string) {
   return orders.find((order) => order.id === id) ?? cancelledOrder
 }
 
-export const orderView = await matchBy
-  .promise(fetchOrder('order-1'), 'state')
+export const orderView = await matchByAsync(fetchOrder('order-1'), 'state')
   .with('pending', (order) => ({ screen: 'checkout', orderId: order.id, total: order.total }))
   .with('paid', (order) => ({ screen: 'receipt', orderId: order.id, receiptUrl: order.receiptUrl }))
   .with('shipped', (order) => ({ screen: 'tracking', orderId: order.id, trackingNumber: order.trackingNumber }))

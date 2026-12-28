@@ -32,13 +32,7 @@ const WRAPPER_NODE_TYPES = new Set([
 
 const SAFE_DOT_IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/u
 
-export type MatcherKind =
-  | 'match'
-  | 'match.promise'
-  | 'match.handler'
-  | 'matchBy'
-  | 'matchBy.promise'
-  | 'matchBy.handler'
+export type MatcherKind = 'match' | 'matchAsync' | 'matcher' | 'matchBy' | 'matchByAsync' | 'matcherBy'
 
 export interface ChainedCallStep {
   readonly methodName: string
@@ -146,9 +140,9 @@ export function collectMatcherChain(rootNode: TsMatchAstNode, kind: MatcherKind)
 }
 
 function terminalsForKind(kind: MatcherKind) {
-  if (kind === 'match' || kind === 'match.handler') return SYNC_MATCH_TERMINALS
-  if (kind === 'match.promise') return PROMISE_MATCH_TERMINALS
-  if (kind === 'matchBy' || kind === 'matchBy.handler') return SYNC_MATCH_BY_TERMINALS
+  if (kind === 'match' || kind === 'matcher') return SYNC_MATCH_TERMINALS
+  if (kind === 'matchAsync') return PROMISE_MATCH_TERMINALS
+  if (kind === 'matchBy' || kind === 'matcherBy') return SYNC_MATCH_BY_TERMINALS
   return PROMISE_MATCH_BY_TERMINALS
 }
 

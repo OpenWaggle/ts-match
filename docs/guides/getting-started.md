@@ -16,7 +16,7 @@ bun add @openwaggle/ts-match
 The root entry point covers normal use. There is no default export.
 
 ```ts
-import { assertMatching, group, isMatching, match, matchBy, P } from '@openwaggle/ts-match'
+import { assertMatching, group, isMatching, match, matchBy, matcher, P } from '@openwaggle/ts-match'
 ```
 
 Each part also has its own subpath. The [entry points table](../reference/api.md#entry-points) lists what each one exports.
@@ -38,7 +38,7 @@ ESM is the primary format. CommonJS `require(...)` and TypeScript scripts in a p
 - **Terminal.** The call that ends a chain and returns the result: `.exhaustive()`, `.otherwise(handler)`, `.cases(...)` on `matchBy`, and the safe terminals on promise builders. A chain without one does nothing.
 - **Exhaustiveness.** `.exhaustive()` compiles only when no variant of the input is left unhandled. If unexpected data reaches it at runtime, it throws `NonExhaustiveMatchError`.
 - **Fallback.** `.otherwise(handler)` takes whatever is left instead of requiring exhaustiveness.
-- **Sync and promise.** `match(...)` and `matchBy(...)` are synchronous. `match.promise(...)` and `matchBy.promise(...)` await the input first and return a promise ([promises guide](promises.md)).
+- **Sync and promise.** `match(...)` and `matchBy(...)` are synchronous. `matchAsync(...)` and `matchByAsync(...)` await the input first and return a promise ([promises guide](promises.md)).
 - **`P` and `p*` helpers.** `P.string` and `pString` are the same helper, once in the namespace and once as a named import.
 
 ## Match a value
@@ -120,18 +120,17 @@ const nextState = match(appEvent)
   .exhaustive()
 ```
 
-`.returnType<T>()` also works on `match.promise(...)`, `match.handler<T>()`, `matchBy(...)`, `matchBy.promise(...)` and `matchBy.handler<T>()(path)`.
+`.returnType<T>()` also works on `matchAsync(...)`, `matcher<T>()`, `matchBy(...)`, `matchByAsync(...)` and `matcherBy<T>()(path)`.
 
 ## Reuse a matcher
 
-`match.handler<TValue>()` builds a `(value: TValue) => Output` function once. Pass it to `.map(...)`, an event listener, or a hot loop: it keeps contextual handler inference and allocates no builder per call.
+`matcher<TValue>()` builds a `(value: TValue) => Output` function once. Pass it to `.map(...)`, an event listener, or a hot loop: it keeps contextual handler inference and allocates no builder per call.
 
 ```ts
 type Item = { type: 'text'; body: string } | { type: 'count'; value: number }
 declare const items: readonly Item[]
 
-const summarize = match
-  .handler<Item>()
+const summarize = matcher<Item>()
   .returnType<string>()
   .with({ type: 'text', body: P.select() }, (body) => body.trim())
   .with({ type: 'count' }, ({ value }) => `#${String(value)}`)
@@ -140,7 +139,7 @@ const summarize = match
 const labels = items.map(summarize)
 ```
 
-`matchBy.handler<TValue>()(path)` is the discriminant version ([`matchBy` guide](match-by.md#compile-a-reusable-dispatcher)).
+`matcherBy<TValue>()(path)` is the discriminant version ([`matchBy` guide](match-by.md#compile-a-reusable-dispatcher)).
 
 ## What TypeScript infers
 
