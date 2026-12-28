@@ -40,15 +40,15 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 | Import                  | ts-match minified | ts-match gzip | ts-match brotli | ts-pattern gzip |
 | ----------------------- | ----------------- | ------------- | --------------- | --------------- |
-| `{ match }`             | 18.6 kB           | 5.5 kB        | 5.0 kB          | 1.8 kB          |
+| `{ match }`             | 8.7 kB            | 2.9 kB        | 2.6 kB          | 1.8 kB          |
 | `{ matchBy }`           | 15.0 kB           | 4.2 kB        | 3.8 kB          | —               |
-| `{ P }`                 | 19.4 kB           | 5.6 kB        | 5.1 kB          | 2.3 kB          |
-| `{ isMatching }`        | 12.2 kB           | 3.5 kB        | 3.2 kB          | 1.5 kB          |
-| `{ assertMatching }`    | 20.6 kB           | 6.0 kB        | 5.4 kB          | —               |
-| `{ match, P }`          | 29.6 kB           | 8.3 kB        | 7.6 kB          | 2.7 kB          |
-| `{ match, matchBy, P }` | 41.1 kB           | 10.7 kB       | 9.8 kB          | —               |
-| Everything (`export *`) | 48.7 kB           | 12.6 kB       | 11.5 kB         | 2.7 kB          |
-| `require()`             | 74.3 kB           | 17.0 kB       | 15.1 kB         | —               |
+| `{ P }`                 | 23.0 kB           | 6.5 kB        | 5.9 kB          | 2.3 kB          |
+| `{ isMatching }`        | 2.6 kB            | 1.0 kB        | 0.9 kB          | 1.5 kB          |
+| `{ assertMatching }`    | 11.2 kB           | 3.6 kB        | 3.2 kB          | —               |
+| `{ match, P }`          | 30.7 kB           | 8.7 kB        | 7.9 kB          | 2.7 kB          |
+| `{ match, matchBy, P }` | 42.3 kB           | 11.0 kB       | 10.1 kB         | —               |
+| Everything (`export *`) | 50.0 kB           | 13.0 kB       | 11.8 kB         | 2.7 kB          |
+| `require()`             | 75.8 kB           | 17.3 kB       | 15.5 kB         | —               |
 
 <!-- benchmarks:bundle:end -->
 

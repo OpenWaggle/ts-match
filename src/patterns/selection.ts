@@ -1,10 +1,11 @@
 import { freezePattern, PAIR_ARITY } from './base.js'
 import { pWildcard } from './primitives.js'
 import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import { CAPTURE_ENGINE } from '../runtime/capture-engine.js'
+import { getCaptureEngine, registerCaptureEngine } from '../runtime/capture-hook.js'
 import type { PatternMatchFn } from '../runtime/core.js'
 import { recordMatches } from '../runtime/object-structures.js'
 import { captureAnonymous, captureCollected, captureNamed } from '../runtime/selection.js'
-import { isValidatedContainer, markValidatedContainer, validateContainerPattern } from '../runtime/selection-rules.js'
 import type {
   AbstractConstructor,
   AnonymousSelectPattern,
@@ -49,19 +50,13 @@ const matchCollectPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPat
 
 const matchRecordPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'record') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   return recordMatches(matcher, value, pattern.key, pattern.value, false, selection, options)
 }
 
 const matchNonEmptyRecordPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'non-empty-record') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   return recordMatches(matcher, value, pattern.key, pattern.value, true, selection, options)
 }
 
@@ -178,6 +173,7 @@ export function pSelect(
   name?: PropertyKey,
   pattern: unknown = pWildcard,
 ): SelectPattern<PropertyKey | undefined, unknown> {
+  registerCaptureEngine(CAPTURE_ENGINE)
   return freezePattern({ [PATTERN_TOKEN]: 'select', [PATTERN_MATCHER]: matchSelectPattern, name, pattern })
 }
 
@@ -207,6 +203,7 @@ export function pCollect(name: PropertyKey, pattern: unknown): CollectPattern<Pr
   if (nameType !== 'string' && nameType !== 'number' && nameType !== 'symbol') {
     throw new TypeError('P.collect(name, pattern) requires a string, number, or symbol capture name.')
   }
+  registerCaptureEngine(CAPTURE_ENGINE)
   return freezePattern({ [PATTERN_TOKEN]: 'collect', [PATTERN_MATCHER]: matchCollectPattern, name, pattern })
 }
 

@@ -11,7 +11,7 @@ Start here:
 - `primitives.ts` owns primitive, literal, regex, date, error, and Temporal Pattern helpers (`/* @__PURE__ */` so unused `p*` helpers tree-shake).
 - `combinators.ts` owns union, intersection, exclude, optional, and repeated array helpers and their matchers.
 - `collections.ts` owns Map and Set Pattern helpers and their matchers.
-- `selection.ts` owns guards, instance checks, Selection, Collection capture, records, and non-empty records and their matchers.
+- `selection.ts` owns guards, instance checks, Selection, Collection capture (which lazily register `CAPTURE_ENGINE` per ADR 0007), records, and non-empty records and their matchers.
 - `tuple-exact.ts` owns tuple, rest, and exact Pattern helpers and their matchers.
 - `arguments.ts` owns helper argument types.
 

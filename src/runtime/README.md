@@ -4,7 +4,9 @@ Owns structural runtime evaluation (literals, arrays/tuples, plain objects), sha
 
 Start here:
 
-- `index.ts` is the runtime matching seam used by Matcher and Assertion helpers; dispatches `P.*` helpers through `PATTERN_MATCHER`.
+- `index.ts` is the runtime matching seam used by Matcher and Assertion helpers; dispatches `P.*` helpers through `PATTERN_MATCHER` and delegates to the capture engine only when registered via `capture-hook.ts` (ADR 0007).
+- `capture-hook.ts` owns the minimal lazy `CaptureEngine` registration seam (~60 B) so non-capture bundles drop `selection.ts`, `selection-rules.ts`, `undefined-captures.ts`, and `pattern-cache.ts`.
+- `capture-engine.ts` wires the concrete `CaptureEngine` registered lazily by `P.select(...)` and `P.collect(...)`.
 - `core.ts` owns object detection, Pattern detection (`isPattern`, `isMatchablePattern`), shared match options, and `PatternMatchFn` types.
 - `object-structures.ts` owns object, tuple, rest, and plain record matching primitives.
 - `map-set-structures.ts` owns Map and Set matching primitives imported only by `src/patterns/collections.ts`.
