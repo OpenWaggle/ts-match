@@ -97,23 +97,14 @@ export function isPlainRecord(value: unknown): value is IndexableObject {
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function isPattern(value: unknown): value is BuiltInPattern {
-  return (
-    isObject(value) &&
-    Object.hasOwn(value, PATTERN_TOKEN) &&
-    Object.hasOwn(value, PATTERN_MATCHER) &&
-    typeof value[PATTERN_MATCHER] === 'function'
-  )
+  return isObject(value) && typeof value[PATTERN_MATCHER] === 'function' && typeof value[PATTERN_TOKEN] === 'string'
 }
 
 /** Detects built-in pattern helper objects carrying a pattern-owned runtime matcher. */
 export function isMatchablePattern(
   value: IndexableObject,
 ): value is IndexableObject & BuiltInPattern & PatternWithMatcher {
-  return (
-    Object.hasOwn(value, PATTERN_TOKEN) &&
-    Object.hasOwn(value, PATTERN_MATCHER) &&
-    typeof value[PATTERN_MATCHER] === 'function'
-  )
+  return typeof value[PATTERN_MATCHER] === 'function' && typeof value[PATTERN_TOKEN] === 'string'
 }
 
 /**

@@ -159,7 +159,7 @@ function scanCaptures(
 ): number {
   if (!isObject(pattern)) return 0
   if (isPattern(pattern)) return scanBuiltIn(pattern, scan, depth, seen)
-  if (Object.hasOwn(pattern, PATTERN_TOKEN)) return 0
+  if (pattern[PATTERN_TOKEN] !== undefined && Object.hasOwn(pattern, PATTERN_TOKEN)) return 0
   const isFunction = typeof pattern === 'function'
   let visited = seen
   if (isFunction || depth >= CYCLE_GUARD_DEPTH) {

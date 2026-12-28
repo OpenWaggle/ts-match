@@ -40,7 +40,7 @@ Minified and tree-shaken with Bun 1.5.0 (ESM; `require()` is the whole CommonJS 
 
 | Import                  | ts-match minified | ts-match gzip | ts-match brotli | ts-pattern gzip |
 | ----------------------- | ----------------- | ------------- | --------------- | --------------- |
-| `{ match }`             | 18.6 kB           | 5.4 kB        | 5.0 kB          | 1.8 kB          |
+| `{ match }`             | 18.6 kB           | 5.5 kB        | 5.0 kB          | 1.8 kB          |
 | `{ matchBy }`           | 15.0 kB           | 4.2 kB        | 3.8 kB          | —               |
 | `{ P }`                 | 19.4 kB           | 5.6 kB        | 5.1 kB          | 2.3 kB          |
 | `{ isMatching }`        | 12.2 kB           | 3.5 kB        | 3.2 kB          | 1.5 kB          |

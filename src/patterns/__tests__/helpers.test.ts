@@ -205,8 +205,10 @@ describe('pattern helpers', () => {
     const forgedCollect = Object.freeze({ [patternToken]: 'collect', name: 'x', pattern: P.string })
     expect(isMatching(forgedCollect, 'hello')).toBe(false)
 
-    const inheritedPattern = Object.assign(Object.create(P.string), { role: 'admin' })
-    expect(isMatching(inheritedPattern, 'hello')).toBe(false)
-    expect(isMatching(inheritedPattern, { role: 'admin' })).toBe(true)
+    const inheritedTokenOnly = Object.assign(Object.create({ [patternToken]: 'primitive', primitive: 'string' }), {
+      role: 'admin',
+    })
+    expect(isMatching(inheritedTokenOnly, 'hello')).toBe(false)
+    expect(isMatching(inheritedTokenOnly, { role: 'admin' })).toBe(true)
   })
 })
