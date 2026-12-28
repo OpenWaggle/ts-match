@@ -1,5 +1,5 @@
 import { assertMatching, P } from 'ts-match-stable'
-import { evaluateCeilings, type CeilingMeasurement } from './budgets.js'
+import { evaluateCeilings, validateBudgetReasons, type CeilingMeasurement } from './budgets.js'
 import { measureBundles, type BundleMeasurement, type BundleSizes } from './bundle-measure.js'
 import { exitWithFailures, flagValue, hasFlag, readJsonFile } from './cli.js'
 import { CLI_ARGUMENT_OFFSET, JSON_INDENT_SPACES } from '../script-utils.js'
@@ -67,7 +67,10 @@ function checkBudgets(measurements: readonly BundleMeasurement[]): readonly stri
     formatValue: bytes,
   })
   for (const hint of report.hints) console.log(`hint: ${hint}`)
-  return report.failures
+  const validReasonKeys = new Set(
+    Object.keys(file.budgets).flatMap((id) => [`budgets.${id}`, ...METRICS.map((metric) => `budgets.${id}.${metric}`)]),
+  )
+  return [...report.failures, ...validateBudgetReasons(file.budgetReasons, validReasonKeys, 'bundle')]
 }
 
 function proposeBudgets(measurements: readonly BundleMeasurement[]) {

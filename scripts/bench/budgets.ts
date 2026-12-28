@@ -71,3 +71,18 @@ export function proposeBudget(value: number, headroom: number, step: number): nu
   const steps = Math.ceil((value * (1 + headroom)) / step - Number.EPSILON)
   return Number((steps * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))))
 }
+
+/** Validates optional `budgetReasons` entries: every key must map to a live budget key with non-empty text. */
+export function validateBudgetReasons(
+  reasons: Readonly<Record<string, string>> | undefined,
+  validKeys: ReadonlySet<string>,
+  label: string,
+): readonly string[] {
+  if (reasons === undefined) return []
+  const failures: string[] = []
+  for (const [key, text] of Object.entries(reasons)) {
+    if (text.trim().length === 0) failures.push(`${label}: budgetReasons["${key}"] must be non-empty`)
+    if (!validKeys.has(key)) failures.push(`${label}: budgetReasons["${key}"] does not match a live budget key`)
+  }
+  return failures
+}

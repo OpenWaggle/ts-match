@@ -15,6 +15,10 @@ interface Budget {
   readonly keys: RegExp
   /** Which way a change checks less. */
   readonly looser: Direction
+  /** Scenario keys whose raises may be explained via `budgetReasons` in the same diff. */
+  readonly reasonedKeys?: RegExp
+  /** Optional metric suffix stripped to look up an entry-level reason (bundle metrics only). */
+  readonly reasonedSuffix?: RegExp
 }
 
 interface ShrinkingList {
@@ -31,9 +35,34 @@ interface ShrinkingList {
 }
 
 export const BUDGETS: readonly Budget[] = [
-  { name: 'runtime budget', files: /^benchmarks\/(?:budgets|runtime-budgets)\.json$/u, keys: /./u, looser: 'higher' },
-  { name: 'type budget', files: /^benchmarks\/type-budgets\.json$/u, keys: /./u, looser: 'higher' },
-  { name: 'bundle budget', files: /^benchmarks\/bundle-budgets\.json$/u, keys: /./u, looser: 'higher' },
+  {
+    name: 'runtime budget',
+    files: /^benchmarks\/(?:budgets|runtime-budgets)\.json$/u,
+    keys: /^(?!lowerHintRatio$)/u,
+    looser: 'higher',
+    reasonedKeys: /^budgets\./u,
+  },
+  {
+    name: 'type budget',
+    files: /^benchmarks\/type-budgets\.json$/u,
+    keys: /^(?!lowerHintRatio$)/u,
+    looser: 'higher',
+    reasonedKeys: /^[67]\./u,
+  },
+  {
+    name: 'bundle budget',
+    files: /^benchmarks\/bundle-budgets\.json$/u,
+    keys: /^(?!lowerHintRatio$)/u,
+    looser: 'higher',
+    reasonedKeys: /^budgets\./u,
+    reasonedSuffix: /\.(?:minified|gzip|brotli)$/u,
+  },
+  {
+    name: 'budget lower-hint floor',
+    files: /^benchmarks\/(?:budgets|runtime-budgets|type-budgets|bundle-budgets)\.json$/u,
+    keys: /^lowerHintRatio$/u,
+    looser: 'lower',
+  },
   { name: 'memory token cap', files: /^scripts\/standards\/[\w-]+\.ts$/u, keys: /_CAP$/u, looser: 'higher' },
   {
     name: 'coverage threshold',
@@ -163,10 +192,13 @@ function budgetReasons(file: string, text: string) {
   return reasons
 }
 
-function hasUpdatedBudgetReason(before: Map<string, string>, after: Map<string, string>, key: string) {
-  const lastDot = key.lastIndexOf('.')
-  const parent = lastDot > 0 ? key.slice(0, lastDot) : undefined
-  const candidates = parent !== undefined && parent.includes('.') ? [key, parent] : [key]
+function hasUpdatedBudgetReason(budget: Budget, before: Map<string, string>, after: Map<string, string>, key: string) {
+  if (budget.reasonedKeys === undefined || !budget.reasonedKeys.test(key)) return false
+  const parent =
+    budget.reasonedSuffix !== undefined && budget.reasonedSuffix.test(key)
+      ? key.replace(budget.reasonedSuffix, '')
+      : undefined
+  const candidates = parent !== undefined ? [key, parent] : [key]
   return candidates.some((candidate) => {
     const nextReason = after.get(candidate)
     return nextReason !== undefined && nextReason !== before.get(candidate)
@@ -183,7 +215,7 @@ function budgetFindings(file: string, before: string, after: string) {
       if (!budget.keys.test(key) || previous === undefined || previous === value) return []
       const looser = budget.looser === 'higher' ? value > previous : value < previous
       if (!looser) return []
-      if (hasUpdatedBudgetReason(beforeReasons, afterReasons, key)) return []
+      if (hasUpdatedBudgetReason(budget, beforeReasons, afterReasons, key)) return []
       return [finding(file, 'budget', `${budget.name} ${key} moved from ${previous} to ${value}; get under it instead`)]
     })
   })

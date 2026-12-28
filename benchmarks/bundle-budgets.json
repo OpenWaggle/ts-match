@@ -9,23 +9,23 @@
     },
     "{ NonExhaustiveMatchError }": {
       "minified": 3390,
-      "gzip": 1405,
-      "brotli": 1285
+      "gzip": 1404,
+      "brotli": 1284
     },
     "{ P }": {
-      "minified": 19290,
-      "gzip": 5615,
-      "brotli": 5114
+      "minified": 19379,
+      "gzip": 5632,
+      "brotli": 5133
     },
     "{ PatternMismatchError }": {
-      "minified": 4519,
-      "gzip": 1780,
-      "brotli": 1635
+      "minified": 4531,
+      "gzip": 1786,
+      "brotli": 1647
     },
     "{ assertMatching }": {
-      "minified": 20394,
-      "gzip": 5906,
-      "brotli": 5377
+      "minified": 20631,
+      "gzip": 5959,
+      "brotli": 5427
     },
     "{ group }": {
       "minified": 820,
@@ -33,14 +33,14 @@
       "brotli": 312
     },
     "{ isMatching }": {
-      "minified": 12030,
-      "gzip": 3495,
-      "brotli": 3180
+      "minified": 12163,
+      "gzip": 3517,
+      "brotli": 3192
     },
     "{ match }": {
-      "minified": 18515,
-      "gzip": 5433,
-      "brotli": 4998
+      "minified": 18648,
+      "gzip": 5448,
+      "brotli": 5016
     },
     "{ matchBy }": {
       "minified": 14962,
@@ -53,9 +53,9 @@
       "brotli": 136
     },
     "{ pArray }": {
-      "minified": 4742,
-      "gzip": 1891,
-      "brotli": 1722
+      "minified": 4831,
+      "gzip": 1912,
+      "brotli": 1744
     },
     "{ pBigint }": {
       "minified": 251,
@@ -84,13 +84,13 @@
     },
     "{ pExact }": {
       "minified": 352,
-      "gzip": 233,
-      "brotli": 195
+      "gzip": 231,
+      "brotli": 193
     },
     "{ pExclude }": {
-      "minified": 3691,
-      "gzip": 1515,
-      "brotli": 1397
+      "minified": 3780,
+      "gzip": 1534,
+      "brotli": 1418
     },
     "{ pFalsy }": {
       "minified": 210,
@@ -123,9 +123,9 @@
       "brotli": 151
     },
     "{ pMap }": {
-      "minified": 6830,
-      "gzip": 2507,
-      "brotli": 2315
+      "minified": 6919,
+      "gzip": 2531,
+      "brotli": 2341
     },
     "{ pNan }": {
       "minified": 219,
@@ -133,14 +133,14 @@
       "brotli": 139
     },
     "{ pNonEmptyArray }": {
-      "minified": 4770,
-      "gzip": 1892,
-      "brotli": 1727
+      "minified": 4859,
+      "gzip": 1914,
+      "brotli": 1751
     },
     "{ pNonEmptyRecord }": {
-      "minified": 5489,
-      "gzip": 2088,
-      "brotli": 1921
+      "minified": 5578,
+      "gzip": 2111,
+      "brotli": 1933
     },
     "{ pNull }": {
       "minified": 236,
@@ -158,14 +158,14 @@
       "brotli": 147
     },
     "{ pOptional }": {
-      "minified": 7747,
-      "gzip": 2470,
-      "brotli": 2254
+      "minified": 7836,
+      "gzip": 2492,
+      "brotli": 2276
     },
     "{ pRecord }": {
-      "minified": 5461,
-      "gzip": 2086,
-      "brotli": 1920
+      "minified": 5550,
+      "gzip": 2109,
+      "brotli": 1931
     },
     "{ pRegex }": {
       "minified": 538,
@@ -188,9 +188,9 @@
       "brotli": 507
     },
     "{ pSet }": {
-      "minified": 6081,
-      "gzip": 2254,
-      "brotli": 2073
+      "minified": 6170,
+      "gzip": 2275,
+      "brotli": 2094
     },
     "{ pString }": {
       "minified": 251,
@@ -210,7 +210,7 @@
     "{ pTemporalDuration }": {
       "minified": 681,
       "gzip": 365,
-      "brotli": 318
+      "brotli": 319
     },
     "{ pTemporalInstant }": {
       "minified": 679,
@@ -220,22 +220,22 @@
     "{ pTemporalPlainDate }": {
       "minified": 683,
       "gzip": 367,
-      "brotli": 318
+      "brotli": 317
     },
     "{ pTemporalPlainDateTime }": {
       "minified": 691,
       "gzip": 371,
-      "brotli": 321
+      "brotli": 320
     },
     "{ pTemporalPlainMonthDay }": {
       "minified": 691,
-      "gzip": 373,
-      "brotli": 322
+      "gzip": 372,
+      "brotli": 323
     },
     "{ pTemporalPlainTime }": {
       "minified": 683,
       "gzip": 366,
-      "brotli": 318
+      "brotli": 317
     },
     "{ pTemporalPlainYearMonth }": {
       "minified": 693,
@@ -244,8 +244,8 @@
     },
     "{ pTemporalZonedDateTime }": {
       "minified": 691,
-      "gzip": 372,
-      "brotli": 322
+      "gzip": 371,
+      "brotli": 321
     },
     "{ pTruthy }": {
       "minified": 220,
@@ -253,9 +253,9 @@
       "brotli": 141
     },
     "{ pTuple }": {
-      "minified": 4125,
-      "gzip": 1695,
-      "brotli": 1548
+      "minified": 4214,
+      "gzip": 1715,
+      "brotli": 1555
     },
     "{ pUndefined }": {
       "minified": 248,
@@ -278,44 +278,44 @@
       "brotli": 134
     },
     "{ match, P }": {
-      "minified": 29432,
-      "gzip": 8324,
-      "brotli": 7629
+      "minified": 29565,
+      "gzip": 8337,
+      "brotli": 7647
     },
     "{ matchBy, P }": {
-      "minified": 34156,
-      "gzip": 9273,
-      "brotli": 8467
+      "minified": 34245,
+      "gzip": 9292,
+      "brotli": 8485
     },
     "{ match, matchBy, P }": {
-      "minified": 41014,
-      "gzip": 10723,
-      "brotli": 9785
+      "minified": 41147,
+      "gzip": 10740,
+      "brotli": 9802
     },
     "{ isMatching, P }": {
-      "minified": 22939,
-      "gzip": 6423,
-      "brotli": 5864
+      "minified": 23072,
+      "gzip": 6438,
+      "brotli": 5883
     },
     "{ assertMatching, P }": {
-      "minified": 30850,
-      "gzip": 8622,
-      "brotli": 7863
+      "minified": 31087,
+      "gzip": 8667,
+      "brotli": 7909
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 46911,
-      "gzip": 12190,
-      "brotli": 11090
+      "minified": 47148,
+      "gzip": 12241,
+      "brotli": 11153
     },
     "everything": {
-      "minified": 48503,
-      "gzip": 12590,
-      "brotli": 11468
+      "minified": 48740,
+      "gzip": 12634,
+      "brotli": 11481
     },
     "subpath ./match": {
-      "minified": 18515,
-      "gzip": 5436,
-      "brotli": 5000
+      "minified": 18648,
+      "gzip": 5454,
+      "brotli": 5021
     },
     "subpath ./match-by": {
       "minified": 14962,
@@ -323,19 +323,19 @@
       "brotli": 3817
     },
     "subpath ./patterns": {
-      "minified": 20033,
-      "gzip": 5870,
-      "brotli": 5342
+      "minified": 20122,
+      "gzip": 5888,
+      "brotli": 5353
     },
     "subpath ./assertions": {
-      "minified": 20625,
-      "gzip": 5976,
-      "brotli": 5439
+      "minified": 20862,
+      "gzip": 6024,
+      "brotli": 5484
     },
     "subpath ./errors": {
-      "minified": 5171,
-      "gzip": 1978,
-      "brotli": 1831
+      "minified": 5183,
+      "gzip": 1985,
+      "brotli": 1836
     },
     "subpath ./group": {
       "minified": 820,
@@ -348,13 +348,14 @@
       "brotli": 4967
     },
     "require()": {
-      "minified": 73944,
-      "gzip": 16930,
-      "brotli": 15070
+      "minified": 74262,
+      "gzip": 16989,
+      "brotli": 15127
     }
   },
   "budgetReasons": {
     "budgets.{ P }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
+    "budgets.{ PatternMismatchError }": "Issue #61 (ADR 0006): Object.hasOwn pattern-token check and PATTERN_MATCHER export in shared token.ts.",
     "budgets.{ pAny }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.{ pArray }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.{ pBigint }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
@@ -409,7 +410,7 @@
     "budgets.{ match, matchBy, P, isMatching, assertMatching }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.everything": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.subpath ./patterns": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.subpath ./errors": "Issue #61 (ADR 0006): +2 B brotli from the PATTERN_MATCHER symbol export in shared src/patterns/token.ts.",
+    "budgets.subpath ./errors": "Issue #61 (ADR 0006): Object.hasOwn pattern-token check and PATTERN_MATCHER export in shared token.ts.",
     "budgets.require()": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip."
   }
 }

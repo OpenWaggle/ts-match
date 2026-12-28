@@ -196,7 +196,7 @@ Current verification includes runtime tests, deterministic property-style tests,
 
 ## Internal dispatch strategy
 
-The source implementation intentionally avoids internal `switch` statements in `src/runtime/index.ts`. Benchmarks showed object-table and `Map` dispatch were usually slower in hot pattern-matching paths, while direct `if` branches were effectively tied with `switch` for primitive/pattern dispatch and kept the implementation aligned with the library philosophy. The benchmark-only files still contain `switch` variants so `bun run bench:dispatch` can continue comparing strategies over time.
+Built-in `P.*` helpers own their runtime matching functions via the internal `PATTERN_MATCHER` symbol (ADR 0006), so `src/runtime/index.ts` dispatches `P.*` patterns directly through the pattern's matcher without pulling unused `P.*` implementations into `match`, `isMatching`, or `assertMatching`. The source implementation intentionally avoids internal `switch` statements; benchmark-only files under `benchmarks/dispatch.ts` keep `switch`, table, and `if`-chain clones so `bun run bench:dispatch` can continue comparing dispatch strategies over time.
 
 ## Type-safety implementation policy
 

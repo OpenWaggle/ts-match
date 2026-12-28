@@ -259,6 +259,9 @@ function describeMismatchAt(
   if (isPattern(pattern)) return describeBuiltInMismatch(matcher, value, pattern, path, options)
   if (Array.isArray(pattern)) return describeTupleMismatch(matcher, value, pattern, path, options)
   if (isObject(pattern) && typeof pattern !== 'function') {
+    if (Object.hasOwn(pattern, PATTERN_TOKEN)) {
+      return { mismatchPath: path, reason: 'pattern is missing a runtime matcher' }
+    }
     return describeObjectMismatch(matcher, value, pattern, path, options)
   }
   return defaultMismatch(path, pattern, value)

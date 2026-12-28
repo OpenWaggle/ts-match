@@ -153,17 +153,34 @@ describe('budgets', () => {
     })
     expect(ratchetFindings('benchmarks/bundle-budgets.json', reasoned, updatedReason)).toEqual([])
 
-    // A top-level "budgets" catch-all key cannot excuse flat scenario budgets.
-    const runtimeBefore = JSON.stringify({ budgets: { 'object pattern': 90 } })
-    const runtimeCatchAll = JSON.stringify({
-      budgetReasons: { budgets: 'catch-all should not match' },
-      budgets: { 'object pattern': 95 },
+    // A top-level "budgets" catch-all key or dotted prefix cannot excuse flat scenario budgets.
+    const runtimeBefore = JSON.stringify({
+      maxSlowdownVsTsPattern: 1.05,
+      lowerHintRatio: 0.4,
+      budgets: { 'match.promise': 10, 'match.handler': 20 },
     })
-    expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, runtimeCatchAll)).toHaveLength(1)
+    const runtimeCatchAll = JSON.stringify({
+      budgetReasons: { budgets: 'catch-all', 'budgets.match': 'prefix should not match' },
+      maxSlowdownVsTsPattern: 1.05,
+      lowerHintRatio: 0.4,
+      budgets: { 'match.promise': 12, 'match.handler': 22 },
+    })
+    expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, runtimeCatchAll)).toHaveLength(2)
+
+    // Policy fields (maxSlowdownVsTsPattern raised, lowerHintRatio lowered) are never excused by budgetReasons.
+    const policyRelaxed = JSON.stringify({
+      budgetReasons: { maxSlowdownVsTsPattern: 'relax', lowerHintRatio: 'silence hints' },
+      maxSlowdownVsTsPattern: 1.2,
+      lowerHintRatio: 0.1,
+      budgets: { 'match.promise': 10, 'match.handler': 20 },
+    })
+    expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, policyRelaxed)).toHaveLength(2)
 
     const runtimeSpecific = JSON.stringify({
-      budgetReasons: { 'budgets.object pattern': 'explicit scenario reason' },
-      budgets: { 'object pattern': 95 },
+      budgetReasons: { 'budgets.match.promise': 'explicit scenario reason' },
+      maxSlowdownVsTsPattern: 1.05,
+      lowerHintRatio: 0.4,
+      budgets: { 'match.promise': 12, 'match.handler': 20 },
     })
     expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, runtimeSpecific)).toEqual([])
   })

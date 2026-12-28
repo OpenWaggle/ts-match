@@ -28,7 +28,7 @@ export function matchesPattern(
   if (isObject(pattern)) {
     if (isMatchablePattern(pattern)) return pattern[PATTERN_MATCHER](matchesPattern, value, pattern, selection, options)
     if (Array.isArray(pattern)) return matchTuple(matchesPattern, value, pattern, selection, options)
-    if (PATTERN_TOKEN in pattern) return false
+    if (Object.hasOwn(pattern, PATTERN_TOKEN)) return false
     return objectPatternMatches(matchesPattern, value, pattern, selection, options)
   }
   return Object.is(value, pattern)

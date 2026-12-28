@@ -11,7 +11,7 @@ Measured minified and tree-shaken with `Bun.build`, gzip, when the bundle budget
 | `{ match }`            | 8.0 KB   | 1.8 KB     |
 | Everything in the root | 13.2 KB  | 2.8 KB     |
 
-ts-match is about four times bigger for `match` alone. ADR 0004 freezes the current sizes as budgets that only go down. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
+ts-match started about four times bigger for `match` alone; after #63 and #61 (ADR 0006), `{ match }` is ~5.4 kB gzip (~3.0x ts-pattern). ADR 0004 freezes the current sizes as budgets that only go down unless an intentional shift records a `budgetReasons` entry. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
 
 ## What `match` is made of
 
