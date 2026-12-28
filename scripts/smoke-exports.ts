@@ -67,19 +67,30 @@ if (!patternsModule.P.intersection(patternsModule.P.string, patternsModule.P.reg
 }
 if (!root.pIntersection(root.pString)) throw new Error('root intersection named helper export failed')
 
-const compiledMatch = root.match
-  .handler<'a' | 'b'>()
+const compiledMatch = root
+  .matcher<'a' | 'b'>()
   .with('a', () => 1)
   .with('b', () => MATCH_BY_VALUE)
   .exhaustive()
-if (compiledMatch('b') !== MATCH_BY_VALUE) throw new Error('match.handler smoke failed')
+if (compiledMatch('b') !== MATCH_BY_VALUE) throw new Error('matcher smoke failed')
 
-const compiledMatchBy = matchByModule.matchBy
-  .handler<{ type: 'a'; value: number }>()('type')
+const compiledMatchBy = matchByModule
+  .matcherBy<{ type: 'a'; value: number }>()('type')
   .cases({ a: (value) => value.value })
 if (compiledMatchBy({ type: 'a', value: MATCH_BY_VALUE }) !== MATCH_BY_VALUE) {
-  throw new Error('matchBy.handler smoke failed')
+  throw new Error('matcherBy smoke failed')
 }
+
+const asyncMatchResult = await matchModule
+  .matchAsync(Promise.resolve('a' as const))
+  .with('a', () => MATCH_BY_VALUE)
+  .exhaustive()
+if (asyncMatchResult !== MATCH_BY_VALUE) throw new Error('matchAsync smoke failed')
+
+const asyncMatchByResult = await root
+  .matchByAsync(Promise.resolve({ type: 'a' as const, value: MATCH_BY_VALUE }), 'type')
+  .cases({ a: (value) => value.value })
+if (asyncMatchByResult !== MATCH_BY_VALUE) throw new Error('matchByAsync smoke failed')
 
 for (const file of readdirSync('dist/types')) {
   if (!file.endsWith('.d.ts')) continue

@@ -107,8 +107,8 @@ import { matchBy } from '@openwaggle/ts-match'
 ## What ts-match adds
 
 - [`matchBy`](match-by.md) with dot and tuple paths, `.cases(...)` maps, grouped tags and `.partial(...)`.
-- [`match.promise` and `matchBy.promise`](promises.md) with safe terminals that return `{ ok, value }` or `{ ok, error }`.
-- [`match.handler` and `matchBy.handler`](match-by.md#compile-a-reusable-dispatcher), matchers compiled once for hot paths.
+- [`matchAsync` and `matchByAsync`](promises.md) with safe terminals that return `{ ok, value }` or `{ ok, error }`.
+- [`matcher` and `matcherBy`](match-by.md#compile-a-reusable-dispatcher), matchers compiled once for hot paths.
 - [`assertMatching`](runtime-boundaries.md) and `PatternMismatchError`, which names the failing path.
 - `P.collect`, `P.exact`, `P.literal`, `P.regex`, `P.date`, `P.error`, `P.nan`, `P.finite`, `P.integer`, `P.falsy`, `P.truthy`, `P.nonEmptyArray`, `P.nonEmptyRecord`, required-entry `P.map(...)` and `P.set(...)`, and Temporal helpers ([patterns reference](../reference/patterns.md)).
 - Named `p*` exports for every `P` helper.

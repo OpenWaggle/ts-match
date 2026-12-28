@@ -1,4 +1,4 @@
-import { match, matchBy, P, pIntersection } from '../../src/index.js'
+import { match, matcher, matcherBy, P, pIntersection } from '../../src/index.js'
 import type { IntersectionPattern, TemporalInstantValue } from '../../src/index.js'
 import type { PatternMismatchMetadata } from '../../src/errors/index.js'
 import type { SyncMatchHandlerBuilder } from '../../src/match/index.js'
@@ -230,7 +230,7 @@ const _unknownFalsyResult = match(unknownFalsyValue)
   .otherwise(() => 'other')
 type _unknownFalsy = Expect<Equal<typeof _unknownFalsyResult, number | false | 0n | '' | null | undefined | 'other'>>
 
-// New v1.x additive API public type checks: P.intersection, .returnType, match.handler, matchBy.handler, matchBy.when
+// New v1.x additive API public type checks: P.intersection, .returnType, matcher, matcherBy, matchBy.when
 const _intersectionPattern = pIntersection({ a: P.string }, { b: P.number })
 type _intersectionPatternType = Expect<
   Equal<
@@ -239,8 +239,7 @@ type _intersectionPatternType = Expect<
   >
 >
 
-const compiledMatchHandler = match
-  .handler<Result>()
+const compiledMatchHandler = matcher<Result>()
   .returnType<string>()
   .with({ type: 'success' }, (value) => value.data)
   .with({ type: 'error' }, (value) => value.message)
@@ -249,8 +248,7 @@ const compiledMatchHandler = match
 type _compiledMatchHandlerType = Expect<Equal<typeof compiledMatchHandler, (value: Result) => string>>
 void compiledMatchHandler
 
-const compiledMatchByHandler = matchBy
-  .handler<Result>()('type')
+const compiledMatchByHandler = matcherBy<Result>()('type')
   .returnType<string>()
   .when(
     (value) => value.type === 'success' && value.count > 0,

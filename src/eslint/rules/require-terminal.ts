@@ -24,9 +24,9 @@ import {
 } from './require-terminal-scope.js'
 
 function recommendedTerminals(kind: MatcherKind) {
-  if (kind === 'match' || kind === 'match.handler') return '.exhaustive() or .otherwise(...)'
-  if (kind === 'match.promise') return '.exhaustive(), .otherwise(...), .safeExhaustive(), or .safeOtherwise(...)'
-  if (kind === 'matchBy' || kind === 'matchBy.handler') return '.exhaustive(), .otherwise(...), or .cases(...)'
+  if (kind === 'match' || kind === 'matcher') return '.exhaustive() or .otherwise(...)'
+  if (kind === 'matchAsync') return '.exhaustive(), .otherwise(...), .safeExhaustive(), or .safeOtherwise(...)'
+  if (kind === 'matchBy' || kind === 'matcherBy') return '.exhaustive(), .otherwise(...), or .cases(...)'
   return '.exhaustive(), .otherwise(...), .cases(...), .safeExhaustive(), or .safeOtherwise(...)'
 }
 

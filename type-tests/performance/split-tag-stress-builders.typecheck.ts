@@ -1,4 +1,4 @@
-import { matchBy } from '../../src/index.js'
+import { matcherBy, matchByAsync } from '../../src/index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -12,8 +12,7 @@ type SplitTagStressResult = -1 | 0 | 1 | 58 | 59
 
 declare const splitTagEvent: SplitTagEvent
 
-const compiledSplitTagStress = matchBy
-  .handler<SplitTagEvent>()('status')
+const compiledSplitTagStress = matcherBy<SplitTagEvent>()('status')
   .with('s00', () => 0)
   .with('s01', () => 1)
   .with('s02', () => 2)
@@ -81,8 +80,7 @@ type _compiledSplitTagStress = Expect<
 >
 void compiledSplitTagStress
 
-const _splitTagStressPromise = matchBy
-  .promise(splitTagEvent, 'status')
+const _splitTagStressPromise = matchByAsync(splitTagEvent, 'status')
   .with('s00', () => 0)
   .with('s01', () => 1)
   .with('s02', () => 2)

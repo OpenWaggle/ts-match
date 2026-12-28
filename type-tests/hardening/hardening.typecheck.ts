@@ -2,6 +2,7 @@ import {
   assertMatching,
   isMatching,
   match,
+  matchAsync,
   matchBy,
   P,
   pArray,
@@ -89,8 +90,7 @@ const _pWhenHandlerInference = match(unknownValue)
   .otherwise(() => 'guest')
 type _pWhenHandlerInferenceReturn = Expect<Equal<typeof _pWhenHandlerInference, 'admin' | 'member' | 'guest'>>
 
-const _pWhenPromiseHandlerInference = match
-  .promise(Promise.resolve(unknownValue))
+const _pWhenPromiseHandlerInference = matchAsync(Promise.resolve(unknownValue))
   .with(
     P.when((value: unknown): value is { readonly name: string } => typeof value === 'object'),
     (value) => {
@@ -146,8 +146,7 @@ const _matchByPartial = matchBy(event, 'type')
   })
 type _matchByPartialReturn = Expect<Equal<typeof _matchByPartial, 1 | 'close' | 'idle'>>
 
-const _promiseReturn = match
-  .promise(Promise.resolve(event))
+const _promiseReturn = matchAsync(Promise.resolve(event))
   .with({ type: 'open' }, async (value) => value.payload.count)
   .with({ type: 'close' }, (value) => value.payload.reason)
   .with({ type: 'idle' }, () => 'idle')

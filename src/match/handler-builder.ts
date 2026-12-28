@@ -31,7 +31,7 @@ type SuggestedPatternArgs<TPatterns extends readonly unknown[]> = {
 }
 
 /**
- * Reusable synchronous matcher builder returned by `match.handler<TValue>()`.
+ * Reusable synchronous matcher builder returned by `matcher<TValue>()`.
  *
  * Terminal methods (`.exhaustive()` and `.otherwise(...)`) compile the branch
  * chain once and return a reusable `(value: TValue) => TOutput` function with
@@ -128,6 +128,6 @@ export interface SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected 
   /** Compiles an exhaustive matcher into a reusable function. */
   exhaustive(
     this: SyncMatchHandlerBuilder<TValue, TRemaining, TOutput, TExpected> &
-      NonExhaustiveMatchArgument<TRemaining, 'match.handler'>,
+      NonExhaustiveMatchArgument<TRemaining, 'matcher'>,
   ): (value: TValue) => TerminalBranchOutput<TOutput, TExpected>
 }

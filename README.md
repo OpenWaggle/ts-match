@@ -80,7 +80,7 @@ Guides:
 - [Discriminated unions](docs/guides/discriminated-unions.md): `matchBy` for reducers and event routers.
 - [Structural patterns](docs/guides/structural-patterns.md): objects, tuples, `Map` and `Set`, selections and collections.
 - [`matchBy`](docs/guides/match-by.md): paths, `.cases(...)`, grouped tags, `.partial(...)` and compiled handlers.
-- [Promises](docs/guides/promises.md): `match.promise`, `matchBy.promise` and safe terminals.
+- [Promises](docs/guides/promises.md): `matchAsync`, `matchByAsync` and safe terminals.
 - [Runtime boundaries](docs/guides/runtime-boundaries.md): `isMatching`, `assertMatching` and the error classes.
 - [ESLint rules](docs/guides/eslint-rules.md): the `recommended` and `strict` presets and each rule.
 - [Migrating from ts-pattern](docs/guides/migrating-from-ts-pattern.md).

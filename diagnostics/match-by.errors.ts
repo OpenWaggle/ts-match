@@ -1,4 +1,4 @@
-import { group, matchBy } from '../src/index.js'
+import { group, matchBy, matcherBy, matchByAsync } from '../src/index.js'
 import type { PartialEntriesArgument } from '../src/types/index.js'
 
 type Event =
@@ -96,15 +96,13 @@ matchBy(event, 'type').cases([
   ['idle', () => 'idle'],
 ])
 
-// Intended diagnostic: ts-match says matchBy.promise is not exhaustive.
-matchBy
-  .promise(Promise.resolve(event), 'type')
+// Intended diagnostic: ts-match says matchByAsync is not exhaustive.
+matchByAsync(Promise.resolve(event), 'type')
   .with('open', (value) => value.payload.id)
   .exhaustive()
 
-// Intended diagnostic: ts-match says matchBy.handler is not exhaustive.
-matchBy
-  .handler<Event>()('type')
+// Intended diagnostic: ts-match says matcherBy is not exhaustive.
+matcherBy<Event>()('type')
   .with('open', (value) => value.payload.id)
   .exhaustive()
 

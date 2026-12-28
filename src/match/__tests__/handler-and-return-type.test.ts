@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { isMatching, match, NonExhaustiveMatchError, P } from '../../index.js'
+import { isMatching, match, matchAsync, matchBy, matcher, NonExhaustiveMatchError, P } from '../../index.js'
 
-describe('match.handler and returnType', () => {
-  it('compiles reusable exhaustive and fallback handlers with match.handler<T>()', () => {
+describe('matcher and returnType', () => {
+  it('keeps sync match and matchBy decoupled from async and compiled-handler properties', () => {
+    expect('promise' in match).toBe(false)
+    expect('handler' in match).toBe(false)
+    expect('promise' in matchBy).toBe(false)
+    expect('handler' in matchBy).toBe(false)
+  })
+
+  it('compiles reusable exhaustive and fallback handlers with matcher<T>()', () => {
     type Item = { type: 'text'; body: string } | { type: 'count'; value: number }
 
-    const render = match
-      .handler<Item>()
+    const render = matcher<Item>()
       .returnType<string>()
       .with({ type: 'text', body: P.select() }, (body) => body.toUpperCase())
       .with({ type: 'count' }, ({ value }) => `#${String(value)}`)
@@ -18,8 +24,7 @@ describe('match.handler and returnType', () => {
     ]
     expect(items.map(render)).toEqual(['HELLO', '#7'])
 
-    const classify = match
-      .handler<number>()
+    const classify = matcher<number>()
       .when(
         (n) => n > 0,
         () => 'positive',
@@ -29,12 +34,26 @@ describe('match.handler and returnType', () => {
 
     expect([-2, 0, 5].map(classify)).toEqual(['negative', 'zero', 'positive'])
 
-    const incomplete = match.handler<'a' | 'b'>().with('a', () => 1)
+    const incomplete = matcher<'a' | 'b'>().with('a', () => 1)
     expect(() => {
       // @ts-expect-error runtime non-exhaustive guard for compiled handler
       const fn = incomplete.exhaustive()
       fn('b')
     }).toThrow(NonExhaustiveMatchError)
+
+    const rawMatcher = matcher<number>()
+    expect(() => Reflect.apply(rawMatcher.with, rawMatcher, [1])).toThrow(
+      'matcher().with(...) requires a pattern and handler.',
+    )
+    expect(() => Reflect.apply(rawMatcher.with, rawMatcher, [1, 'not-a-fn'])).toThrow(
+      'matcher().with(...) handler must be a function.',
+    )
+    expect(() => Reflect.apply(rawMatcher.when, rawMatcher, ['not-a-fn', () => 1])).toThrow(
+      'matcher().when(...) predicate must be a function.',
+    )
+    expect(() => Reflect.apply(rawMatcher.otherwise, rawMatcher, ['not-a-fn'])).toThrow(
+      'matcher().otherwise(...) handler must be a function.',
+    )
   })
 
   it('preserves runtime behavior with returnType on sync and promise matchers', async () => {
@@ -49,8 +68,7 @@ describe('match.handler and returnType', () => {
 
     expect(syncResult).toBe('ok')
 
-    const asyncResult = await match
-      .promise(Promise.resolve(state))
+    const asyncResult = await matchAsync(Promise.resolve(state))
       .returnType<string>()
       .with({ status: 'idle' }, () => 'waiting')
       .with({ status: 'ready' }, async ({ label }) => label)

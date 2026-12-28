@@ -1,5 +1,5 @@
 // Type tests for narrowing variable-length arrays with tuple patterns (issue #76).
-import { assertMatching, isMatching, match, P } from '../../index.js'
+import { assertMatching, isMatching, match, matcher, matchAsync, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -94,9 +94,8 @@ const _exhaustiveArray = match(readonlyNums)
   .exhaustive()
 type _exhaustiveArray = Expect<Equal<typeof _exhaustiveArray, number>>
 
-// Works in match.handler and match.promise.
-const pairHandler = match
-  .handler<readonly number[]>()
+// Works in matcher and matchAsync.
+const pairHandler = matcher<readonly number[]>()
   .with([P.number, P.number], (value) => {
     type _v = Expect<Equal<typeof value, readonly [number, number]>>
     return value[0] + value[1]
@@ -105,8 +104,7 @@ const pairHandler = match
 type _handler = Expect<Equal<ReturnType<typeof pairHandler>, number>>
 void pairHandler
 
-const _promise = match
-  .promise(Promise.resolve(readonlyNums))
+const _promise = matchAsync(Promise.resolve(readonlyNums))
   .with([P.number, P.number], (value) => {
     type _v = Expect<Equal<typeof value, readonly [number, number]>>
     return value[0] + value[1]

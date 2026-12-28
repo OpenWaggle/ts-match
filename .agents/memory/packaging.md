@@ -11,7 +11,7 @@ Measured minified and tree-shaken with `Bun.build`, gzip, when the bundle budget
 | `{ match }`            | 8.0 KB   | 1.8 KB     |
 | Everything in the root | 13.2 KB  | 2.8 KB     |
 
-ts-match started about four times bigger for `match` alone; after #63, #61 (ADR 0006), and #62 (ADR 0007), `{ match }` is ~2.9 kB gzip (~1.6x ts-pattern) and `{ isMatching }` is ~0.96 kB gzip (smaller than ts-pattern's 1.5 kB). ADR 0004 freezes the current sizes as budgets that only go down unless an intentional shift records a `budgetReasons` entry. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
+ts-match started about four times bigger for `match` alone; after #63, #61 (ADR 0006), #62 (ADR 0007), and #64 (ADR 0008), `{ match }` is ~2.4 kB gzip (~1.3x ts-pattern), `{ matchBy }` is ~3.0 kB gzip, and `{ isMatching }` is ~0.97 kB gzip (smaller than ts-pattern's 1.5 kB). ADR 0004 freezes the current sizes as budgets that only go down unless an intentional shift records a `budgetReasons` entry. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
 
 ## What `match` is made of
 
@@ -22,7 +22,7 @@ ADR 0004 asked for this investigation (#53) before a size target is set; the tar
 | `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache` (`capture-hook` lazily loads via `pSelect`/`pCollect`, -2.6 kB gzip) | 12.1 kB  | 2.9 kB | #62 (done: ADR 0007)           |
 | Built-in `P.*` kinds, pattern-owned matchers (ADR 0006)     | moved to `patterns/` via `PATTERN_MATCHER` (-7.6 kB min / -1.7 kB gzip from `{ match }`)                                                           | 7.7 kB   | 1.8 kB | #61 (done: ADR 0006)           |
 | `NonExhaustiveMatchError` preview                           | `errors/preview` (`previewValue` drops `P.*` pattern printer in #63)                                                                               | 3.5 kB   | 1.1 kB | #63 (done: value-only preview) |
-| `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                                                                                 | 2.3 kB   | 0.5 kB | #64                            |
+| `matchAsync` / `matcher` and `matchByAsync` / `matcherBy`   | split into standalone exports in v2 (ADR 0008, -0.5 kB gzip from `{ match }`, -1.2 kB gzip from `{ matchBy }`)                                     | 2.3 kB   | 0.5 kB | #64 (done: ADR 0008)           |
 | Sync builder, object, tuple and literal matching, the error | the rest                                                                                                                                           | 2.9 kB   | 1.1 kB |                                |
 
 ts-pattern's `match` is small because each `P.*` object carries its own matcher, so `match` only knows literals, objects and arrays. Each follow-up needs a product, API or dispatch-speed decision. #53 itself took only cuts without one: promise terminals reuse the sync clause loop (inside `.then` a throwing handler already rejects), the preview prints patterns from a table instead of an if-chain, and one container validator replaces six copies.

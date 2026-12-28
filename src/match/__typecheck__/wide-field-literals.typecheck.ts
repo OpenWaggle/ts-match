@@ -2,7 +2,7 @@
 // A literal such as `404` on a `number` field matches one value, so the branch
 // must not remove the member from the remaining union: `.exhaustive()` keeps
 // reporting it until a later branch covers the whole field.
-import { match, P } from '../../index.js'
+import { match, matcher, matchAsync, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -103,14 +103,12 @@ type _booleanCovered = Expect<Equal<typeof _booleanCovered, 'on' | 'off' | 'none
 
 // Compiled handlers and promise builders infer the same pattern type.
 // @ts-expect-error not exhaustive: code 500 is not handled
-match
-  .handler<Response>()
+matcher<Response>()
   .with({ status: 'error', code: 404 }, () => 'not found')
   .with({ status: 'loading' }, () => 'loading')
   .exhaustive()
 
-export const handleResponse = match
-  .handler<Response>()
+export const handleResponse = matcher<Response>()
   .with({ status: 'error', code: 404 }, () => 'not found')
   .with({ status: 'loading' }, () => 'loading')
   .with({ status: 'error' }, () => 'error')
@@ -118,14 +116,12 @@ export const handleResponse = match
 type _handleResponse = Expect<Equal<typeof handleResponse, (value: Response) => 'not found' | 'loading' | 'error'>>
 
 // @ts-expect-error not exhaustive: code 500 is not handled
-void match
-  .promise(Promise.resolve(response))
+void matchAsync(Promise.resolve(response))
   .with({ status: 'error', code: 404 }, () => 'not found')
   .with({ status: 'loading' }, () => 'loading')
   .exhaustive()
 
-const _promiseFixed = match
-  .promise(Promise.resolve(response))
+const _promiseFixed = matchAsync(Promise.resolve(response))
   .with({ status: 'error', code: 404 }, () => 'not found')
   .with({ status: 'loading' }, () => 'loading')
   .with({ status: 'error' }, () => 'error')

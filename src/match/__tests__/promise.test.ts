@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { match, matchBy, NonExhaustiveMatchError, P } from '../../index.js'
+import { match, matcher, matchAsync, matchByAsync, NonExhaustiveMatchError, P } from '../../index.js'
 
 function enumerableKeys(value: unknown): string[] {
   if ((typeof value !== 'object' && typeof value !== 'function') || value === null) {
@@ -36,9 +36,8 @@ describe('match terminal behavior', () => {
     expect(error.value).toBe(value)
   })
 
-  it('resolves match.promise input values and normalizes handler outputs', async () => {
-    const terminal = match
-      .promise(Promise.resolve('x' as const))
+  it('resolves matchAsync input values and normalizes handler outputs', async () => {
+    const terminal = matchAsync(Promise.resolve('x' as const))
       .with('x', () => Promise.resolve(1))
       .exhaustive()
 
@@ -47,16 +46,14 @@ describe('match terminal behavior', () => {
 
     const maybeValue: 'x' | PromiseLike<'x'> = 'x'
     await expect(
-      match
-        .promise(maybeValue)
+      matchAsync(maybeValue)
         .with('x', () => 2)
         .exhaustive(),
     ).resolves.toBe(2)
 
     const nested = new Promise<Promise<'x'>>((resolve) => resolve(Promise.resolve('x')))
     await expect(
-      match
-        .promise(nested)
+      matchAsync(nested)
         .with('x', () => 3)
         .exhaustive(),
     ).resolves.toBe(3)
@@ -71,8 +68,7 @@ describe('match terminal behavior', () => {
     }
 
     await expect(
-      match
-        .promise(new StringThenable())
+      matchAsync(new StringThenable())
         .with('x', () => 4)
         .exhaustive(),
     ).resolves.toBe(4)
@@ -81,16 +77,16 @@ describe('match terminal behavior', () => {
   it('reports promise-specific .with(...) validation labels', () => {
     expect(() => {
       // @ts-expect-error runtime validation for missing promise .with(...) handler
-      match.promise(Promise.resolve('x' as const)).with('x')
-    }).toThrow('match.promise(...).with(...) requires a pattern and handler.')
+      matchAsync(Promise.resolve('x' as const)).with('x')
+    }).toThrow('matchAsync(...).with(...) requires a pattern and handler.')
 
     expect(() => {
       // @ts-expect-error runtime validation rejects non-function promise .with(...) handlers
-      match.promise(Promise.resolve('x' as const)).with('x', 'not a handler')
-    }).toThrow('match.promise(...).with(...) handler must be a function.')
+      matchAsync(Promise.resolve('x' as const)).with('x', 'not a handler')
+    }).toThrow('matchAsync(...).with(...) handler must be a function.')
   })
 
-  it('settles match.promise handler results inside the promise chain', async () => {
+  it('settles matchAsync handler results inside the promise chain', async () => {
     const fallbackError = new Error('fallback failed')
     const whenError = new Error('when handler failed')
     const thenable: PromiseLike<number> = {
@@ -103,20 +99,18 @@ describe('match terminal behavior', () => {
     }
 
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', () => thenable)
         .exhaustive(),
     ).resolves.toBe(7)
     const unknownTag: string = 'y'
     await expect(
-      match.promise(unknownTag).otherwise(() => {
+      matchAsync(unknownTag).otherwise(() => {
         throw fallbackError
       }),
     ).rejects.toBe(fallbackError)
     await expect(
-      match
-        .promise('x')
+      matchAsync('x')
         .when(
           (value) => value === 'x',
           () => {
@@ -125,27 +119,27 @@ describe('match terminal behavior', () => {
         )
         .otherwise(() => 0),
     ).rejects.toBe(whenError)
-    await expect(match.promise(unknownTag).otherwise(() => Promise.reject(fallbackError))).rejects.toBe(fallbackError)
+    await expect(matchAsync(unknownTag).otherwise(() => Promise.reject(fallbackError))).rejects.toBe(fallbackError)
   })
 
-  it('rejects invalid match.promise fallback handlers through the returned promise', async () => {
+  it('rejects invalid matchAsync fallback handlers through the returned promise', async () => {
     // @ts-expect-error runtime validation rejects non-function promise fallback handlers
-    const terminal = match.promise(Promise.resolve('x' as const)).otherwise('not a handler')
+    const terminal = matchAsync(Promise.resolve('x' as const)).otherwise('not a handler')
 
     expect(terminal).toBeInstanceOf(Promise)
-    await expect(terminal).rejects.toThrow('match.promise(...).otherwise(...) handler must be a function.')
+    await expect(terminal).rejects.toThrow('matchAsync(...).otherwise(...) handler must be a function.')
   })
 
-  it('rejects match.promise normal terminals for input, predicate, handler, and exhaustive failures', async () => {
+  it('rejects matchAsync normal terminals for input, predicate, handler, and exhaustive failures', async () => {
     const inputError = new Error('input failed')
     const predicateError = new Error('predicate failed')
     const handlerError = new Error('handler failed')
 
-    await expect(match.promise(Promise.reject(inputError)).otherwise(() => 0)).rejects.toBe(inputError)
+    await expect(matchAsync(Promise.reject(inputError)).otherwise(() => 0)).rejects.toBe(inputError)
 
     let fallbackCalled = false
     await expect(
-      match.promise(Promise.reject(inputError)).otherwise(() => {
+      matchAsync(Promise.reject(inputError)).otherwise(() => {
         fallbackCalled = true
         return 0
       }),
@@ -153,8 +147,7 @@ describe('match terminal behavior', () => {
     expect(fallbackCalled).toBe(false)
 
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with(
           P.when(() => {
             throw predicateError
@@ -165,8 +158,7 @@ describe('match terminal behavior', () => {
     ).rejects.toBe(predicateError)
 
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', () => {
           throw handlerError
         })
@@ -174,8 +166,7 @@ describe('match terminal behavior', () => {
     ).rejects.toBe(handlerError)
 
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', () => Promise.reject(handlerError))
         .exhaustive(),
     ).rejects.toBe(handlerError)
@@ -187,14 +178,13 @@ describe('match terminal behavior', () => {
       },
     }
     await expect(
-      match
-        .promise(Promise.resolve(throwingValue))
+      matchAsync(Promise.resolve(throwingValue))
         .with({ type: 'x' }, () => 1)
         .otherwise(() => 0),
     ).rejects.toBe(getterError)
 
     // @ts-expect-error runtime coverage for impossible promise non-exhaustive data
-    await expect(match.promise(Promise.resolve('x' as const)).exhaustive()).rejects.toThrow(NonExhaustiveMatchError)
+    await expect(matchAsync(Promise.resolve('x' as const)).exhaustive()).rejects.toThrow(NonExhaustiveMatchError)
   })
 
   it('adopts a thenable a promise handler returns and rejects when a handler throws', async () => {
@@ -204,15 +194,13 @@ describe('match terminal behavior', () => {
     const input: Promise<{ type: 'delta' | 'stop' }> = Promise.resolve({ type: 'delta' })
 
     await expect(
-      match
-        .promise(input)
+      matchAsync(input)
         .with({ type: 'delta' }, () => thenable)
         .otherwise(() => 0),
     ).resolves.toBe(7)
-    await expect(matchBy.promise(input, 'type').cases({ delta: () => thenable, stop: () => 0 })).resolves.toBe(7)
+    await expect(matchByAsync(input, 'type').cases({ delta: () => thenable, stop: () => 0 })).resolves.toBe(7)
     await expect(
-      match
-        .promise(input)
+      matchAsync(input)
         .with({ type: 'delta' }, () => {
           throw new Error('handler failed')
         })
@@ -222,14 +210,14 @@ describe('match terminal behavior', () => {
 
   it('keeps branched promise and handler builders isolated across single- and multi-pattern clauses', async () => {
     const input: Promise<'a' | 'b' | 'c'> = Promise.resolve('b')
-    const basePromise = match.promise(input).with('a', () => 'first')
+    const basePromise = matchAsync(input).with('a', () => 'first')
     const branchMulti = basePromise.with('b', 'c', (value) => `multi:${value}`).otherwise(() => 'none')
     const branchSingle = basePromise.with('c', () => 'only-c').otherwise(() => 'fallback')
 
     await expect(branchMulti).resolves.toBe('multi:b')
     await expect(branchSingle).resolves.toBe('fallback')
 
-    const baseHandler = match.handler<'a' | 'b' | 'c'>().with('a', () => 'first')
+    const baseHandler = matcher<'a' | 'b' | 'c'>().with('a', () => 'first')
     const compiledMulti = baseHandler.with('b', 'c', (value) => `multi:${value}`).exhaustive()
     const compiledFallback = baseHandler.with('c', () => 'only-c').otherwise(() => 'fallback')
 

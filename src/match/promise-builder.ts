@@ -33,7 +33,7 @@ type SuggestedPatternArgs<TPatterns extends readonly unknown[]> = {
 }
 
 /**
- * Fluent promise-aware matcher returned by `match.promise(valueOrPromise)`.
+ * Fluent promise-aware matcher returned by `matchAsync(valueOrPromise)`.
  *
  * The input is resolved only by terminal methods. Handlers receive
  * `Awaited<TInput>`, may return sync or promise-like values, and terminals return
@@ -143,12 +143,12 @@ export interface PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected = Un
   /** Finishes the promise match and requires all known cases to be covered. */
   exhaustive(
     this: PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected> &
-      NonExhaustiveMatchArgument<TRemaining, 'match.promise'>,
+      NonExhaustiveMatchArgument<TRemaining, 'matchAsync'>,
   ): Promise<AwaitedReturn<TerminalBranchOutput<TOutput, TExpected>>>
 
   /** Safe exhaustive terminal resolving to `{ ok: true, value } | { ok: false, error }`. */
   safeExhaustive(
     this: PromiseMatchBuilder<TInput, TRemaining, TOutput, TExpected> &
-      NonExhaustiveMatchArgument<TRemaining, 'match.promise'>,
+      NonExhaustiveMatchArgument<TRemaining, 'matchAsync'>,
   ): Promise<MatchPromiseResult<AwaitedReturn<TerminalBranchOutput<TOutput, TExpected>>>>
 }

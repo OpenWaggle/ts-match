@@ -1,4 +1,4 @@
-import { isMatching, matchBy, P } from '@openwaggle/ts-match'
+import { isMatching, matchBy, matcherBy, P } from '@openwaggle/ts-match'
 
 type CounterAction =
   | { readonly type: 'increment'; readonly amount: number }
@@ -8,13 +8,11 @@ type CounterAction =
 const telemetryPattern = P.exact({ event: P.string, count: P.number })
 export const isTelemetry = isMatching(telemetryPattern)
 
-export const counterDelta = matchBy
-  .handler<CounterAction>()('type')
-  .cases({
-    increment: (value) => value.amount,
-    decrement: (value) => -value.amount,
-    reset: () => 0,
-  })
+export const counterDelta = matcherBy<CounterAction>()('type').cases({
+  increment: (value) => value.amount,
+  decrement: (value) => -value.amount,
+  reset: () => 0,
+})
 
 export function applyCounter(count: number, action: CounterAction) {
   return matchBy(action, 'type')

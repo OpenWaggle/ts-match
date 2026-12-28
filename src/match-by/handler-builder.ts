@@ -44,7 +44,7 @@ import type {
 } from './types.js'
 
 /**
- * Reusable discriminant matcher builder returned by `matchBy.handler<TValue>()(path)`.
+ * Reusable discriminant matcher builder returned by `matcherBy<TValue>()(path)`.
  *
  * Terminal methods (`.cases(...)`, `.exhaustive()`, and `.otherwise(...)`) compile
  * the dispatch table once into a reusable `(value: TValue) => TOutput` function

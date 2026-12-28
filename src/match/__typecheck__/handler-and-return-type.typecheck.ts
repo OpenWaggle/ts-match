@@ -1,4 +1,4 @@
-import { match, P } from '../../index.js'
+import { match, matcher, matchAsync, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -21,8 +21,7 @@ match(state)
   .with({ status: 'ready' }, () => 123)
   .exhaustive()
 
-export const handleState = match
-  .handler<State>()
+export const handleState = matcher<State>()
   .returnType<string>()
   .with({ status: 'idle' }, () => 'idle')
   .with({ status: 'ready', label: P.select() }, (text) => text)
@@ -30,8 +29,7 @@ export const handleState = match
 
 type _HandlerSignature = Expect<Equal<typeof handleState, (value: State) => string>>
 
-const _asyncLabel = match
-  .promise(Promise.resolve(state))
+const _asyncLabel = matchAsync(Promise.resolve(state))
   .returnType<string>()
   .with({ status: 'idle' }, () => 'idle')
   .with({ status: 'ready' }, async ({ label }) => label)
@@ -39,8 +37,7 @@ const _asyncLabel = match
 
 type _AsyncLabel = Expect<Equal<typeof _asyncLabel, Promise<string>>>
 
-match
-  .promise(Promise.resolve(state))
+matchAsync(Promise.resolve(state))
   .returnType<string>()
   .with({ status: 'idle' }, () => 'idle')
   // @ts-expect-error promise returnType rejects mismatched branch return
@@ -82,18 +79,16 @@ match(state)
   .with({ status: 'ready' }, ({ label }) => ({ status: 'ready', labl: label }))
   .exhaustive()
 
-match
-  .handler<State>()
+matcher<State>()
   .returnType<AppView>()
   .with({ status: 'idle' }, () => ({ status: 'idle' }))
-  // @ts-expect-error missing required `label` (typo `labl`) must be caught on match.handler
+  // @ts-expect-error missing required `label` (typo `labl`) must be caught on matcher
   .with({ status: 'ready' }, ({ label }) => ({ status: 'ready', labl: label }))
   .exhaustive()
 
-match
-  .promise(Promise.resolve(state))
+matchAsync(Promise.resolve(state))
   .returnType<AppView>()
   .with({ status: 'idle' }, () => ({ status: 'idle' }))
-  // @ts-expect-error missing required `label` (typo `labl`) must be caught on match.promise
+  // @ts-expect-error missing required `label` (typo `labl`) must be caught on matchAsync
   .with({ status: 'ready' }, async ({ label }) => ({ status: 'ready', labl: label }))
   .exhaustive()

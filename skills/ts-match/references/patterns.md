@@ -22,7 +22,7 @@ Literal equality uses `Object.is`. Plain objects match structurally (extra keys 
 Composes two or more patterns that must all match the same value. Captures (`P.select` / `P.collect`) commit only when all members succeed.
 
 ```ts
-import { match, P } from '@openwaggle/ts-match'
+import { match, matcher, P } from '@openwaggle/ts-match'
 
 type AuditEvent = { kind: 'create' | 'update' | 'read'; actorId?: string }
 declare const event: AuditEvent
@@ -52,13 +52,12 @@ match(['u1', 42, 'u2']).with(
 
 `P.collect(...)` is not a filter—every item in the container must match the element pattern (use `P.union(...)` for mixed items). Empty matching containers produce `[]`. Collection names cannot collide with named selection names.
 
-## Compiled structural handlers (`match.handler<T>()`)
+## Compiled structural handlers (`matcher<T>()`)
 
 ```ts
 type Item = { type: 'text'; body: string } | { type: 'count'; value: number }
 
-const summarize = match
-  .handler<Item>()
+const summarize = matcher<Item>()
   .returnType<string>()
   .with({ type: 'text', body: P.select() }, (body) => body.trim())
   .with({ type: 'count' }, ({ value }) => `#${String(value)}`)

@@ -1,21 +1,20 @@
 # Promises, boundary assertions, errors, and ESLint plugin reference
 
-Read this reference when using `.promise`, safe terminals, `isMatching` / `assertMatching`, error classes, or `@openwaggle/ts-match/eslint`.
+Read this reference when using `matchAsync` / `matchByAsync`, safe terminals, `isMatching` / `assertMatching`, error classes, or `@openwaggle/ts-match/eslint`.
 
-## Promise builders (`match.promise` & `matchBy.promise`)
+## Promise builders (`matchAsync` & `matchByAsync`)
 
 Use promise builders when the matched **input itself** is `Promise<T>` or `T | PromiseLike<T>`. Pass the promise-producing expression directly instead of awaiting into a temporary variable first.
 
 ```ts
-import { matchBy } from '@openwaggle/ts-match'
+import { matchByAsync } from '@openwaggle/ts-match'
 
 type Order = { state: 'paid'; id: string } | { state: 'pending'; id: string }
 type OrderDecision = { type: 'ship'; id: string } | { type: 'review' }
 declare function fetchOrder(id: string): Promise<Order>
 declare const orderId: string
 
-const outcome = await matchBy
-  .promise(fetchOrder(orderId), 'state')
+const outcome = await matchByAsync(fetchOrder(orderId), 'state')
   .returnType<OrderDecision>()
   .with('paid', (order) => ({ type: 'ship', id: order.id }))
   .otherwise(() => ({ type: 'review' }))
@@ -50,8 +49,8 @@ export default [
 
 Rules:
 
-- `ts-match/require-terminal` (`recommended`: `error`, `strict`: `error`) — flags unfinalized `match` / `matchBy` / `.handler` chains missing `.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, or `.safeOtherwise(...)`.
-- `ts-match/no-inline-cases-in-loop` (`recommended`: `warn`, `strict`: `error`) — flags inline `matchBy(...).cases({...})` / `.partial({...})` inside loops or array callbacks and recommends `matchBy.handler<T>()(path)`.
+- `ts-match/require-terminal` (`recommended`: `error`, `strict`: `error`) — flags unfinalized `match`, `matchAsync`, `matcher`, `matchBy`, `matchByAsync`, or `matcherBy` chains missing `.exhaustive()`, `.otherwise(...)`, `.cases(...)`, `.safeExhaustive()`, or `.safeOtherwise(...)`.
+- `ts-match/no-inline-cases-in-loop` (`recommended`: `warn`, `strict`: `error`) — flags inline `matchBy(...).cases({...})` / `.partial({...})` inside loops or array callbacks and recommends `matcherBy<T>()(path)`.
 - `ts-match/prefer-match-by` (`recommended`: `warn`, `strict`: `error`) — flags exhaustive `match(x).with({ k: 'a' }, ...)` chains where every branch matches one literal discriminant key and recommends `matchBy(x, 'k')`. Pass `{ checkSwitch: true }` to also flag member-expression `switch (x.k)` statements without enabling `no-switch`.
 - `ts-match/no-switch` (`recommended`: `off`, `strict`: `error`) — bans `switch` statements and suggests `matchBy(obj, 'prop')` or `match(value)`.
 

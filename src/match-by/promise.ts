@@ -19,13 +19,13 @@ export class PromiseMatchByBuilderImpl {
   ) {}
 
   with(...args: readonly unknown[]): unknown {
-    const next = normalizeWithArgs(args, 'matchBy.promise(...).with(...)')
+    const next = normalizeWithArgs(args, 'matchByAsync(...).with(...)')
     return new PromiseMatchByBuilderImpl(this.input, this.path, appendCases(this.handled, [next]))
   }
 
   when(predicate: unknown, handler: unknown): unknown {
-    assertPredicate(predicate, 'matchBy.promise(...).when(...) predicate')
-    assertFunction(handler, 'matchBy.promise(...).when(...) handler')
+    assertPredicate(predicate, 'matchByAsync(...).when(...) predicate')
+    assertFunction(handler, 'matchByAsync(...).when(...) handler')
     return new PromiseMatchByBuilderImpl(this.input, this.path, appendCases(this.handled, [{ predicate, handler }]))
   }
 
@@ -55,7 +55,7 @@ export class PromiseMatchByBuilderImpl {
 
   otherwise(handler: unknown): Promise<unknown> {
     return Promise.resolve(this.input).then((value) => {
-      assertFunction(handler, 'matchBy.promise(...).otherwise(...) handler')
+      assertFunction(handler, 'matchByAsync(...).otherwise(...) handler')
       return evaluate(value, this.path, this.handled, false, handler)
     })
   }

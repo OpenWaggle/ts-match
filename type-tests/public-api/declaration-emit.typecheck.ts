@@ -5,7 +5,18 @@
  * result of each public function and each unfinished builder; add a line when a new public
  * function or builder lands.
  */
-import { assertMatching, group, isMatching, match, matchBy, P } from '@openwaggle/ts-match'
+import {
+  assertMatching,
+  group,
+  isMatching,
+  match,
+  matcher,
+  matchAsync,
+  matchBy,
+  matcherBy,
+  matchByAsync,
+  P,
+} from '@openwaggle/ts-match'
 import * as patterns from '@openwaggle/ts-match/patterns'
 
 type Event = { type: 'a'; n: number } | { type: 'b'; s: string }
@@ -49,28 +60,24 @@ export const narrowAssert = (value: Payload) => {
 export const filterUsers = (values: readonly Payload[]) => values.filter(isMatching({ id: P.string }))
 
 // Unfinished and finished builders: their default TExpected is the UnsetReturnType sentinel.
-export const handler = match.handler<Event>()
-export const handlerStage = match.handler<Event>().with({ type: 'a' }, () => 1)
-export const handlerReturnType = match.handler<Event>().returnType<number>()
-export const handlerDone = match
-  .handler<Event>()
+export const handler = matcher<Event>()
+export const handlerStage = matcher<Event>().with({ type: 'a' }, () => 1)
+export const handlerReturnType = matcher<Event>().returnType<number>()
+export const handlerDone = matcher<Event>()
   .with({ type: 'a' }, () => 1)
   .otherwise(() => 2)
 export const matchStart = (event: Event) => match(event)
 export const matchStage = (event: Event) => match(event).with({ type: 'a' }, () => 1)
-export const matchPromise = (event: Promise<Event>) => match.promise(event)
-export const matchPromiseStage = (event: Promise<Event>) => match.promise(event).with({ type: 'a' }, () => 1)
-export const matchByFactory = matchBy.handler<Event>()
-export const matchByHandler = matchBy.handler<Event>()('type')
-export const matchByHandlerStage = matchBy
-  .handler<Event>()('type')
-  .with('a', (value) => value.n)
+export const matchPromise = (event: Promise<Event>) => matchAsync(event)
+export const matchPromiseStage = (event: Promise<Event>) => matchAsync(event).with({ type: 'a' }, () => 1)
+export const matchByFactory = matcherBy<Event>()
+export const matchByHandler = matcherBy<Event>()('type')
+export const matchByHandlerStage = matcherBy<Event>()('type').with('a', (value) => value.n)
 export const matchByStart = (event: Event) => matchBy(event, 'type')
 export const matchByStage = (event: Event) => matchBy(event, 'type').with('a', (value) => value.n)
 export const matchByReturnType = (event: Event) => matchBy(event, 'type').returnType<number>()
-export const matchByPromise = (event: Promise<Event>) => matchBy.promise(event, 'type')
-export const matchByPromiseStage = (event: Promise<Event>) =>
-  matchBy.promise(event, 'type').with('a', (value) => value.n)
+export const matchByPromise = (event: Promise<Event>) => matchByAsync(event, 'type')
+export const matchByPromiseStage = (event: Promise<Event>) => matchByAsync(event, 'type').with('a', (value) => value.n)
 export const groupEntry = group('a', (value: { n: number }) => value.n)
 
 // P and the pattern each P helper returns.

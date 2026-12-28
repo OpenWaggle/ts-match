@@ -1,6 +1,6 @@
 // Type tests for type-guard `.when(...)` after branches that narrowed a member
 // whose discriminant is a union (issue #43).
-import { matchBy } from '../../index.js'
+import { matchBy, matcherBy, matchByAsync } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -23,16 +23,14 @@ const _splitTagGuard = matchBy(splitTagState, 'status')
   .exhaustive()
 type _splitTagGuard = Expect<Equal<typeof _splitTagGuard, 0 | 1 | string | undefined>>
 
-const compiledSplitTagGuard = matchBy
-  .handler<SplitTagState>()('status')
+const compiledSplitTagGuard = matcherBy<SplitTagState>()('status')
   .with('loading', () => 1)
   .when(isBusy, () => 2)
   .with('ready', () => 0)
   .exhaustive()
 void compiledSplitTagGuard
 
-const _splitTagPromiseGuard = matchBy
-  .promise(splitTagState, 'status')
+const _splitTagPromiseGuard = matchByAsync(splitTagState, 'status')
   .with('loading', () => 1)
   .when(isBusy, () => 2)
   .with('ready', () => 0)
@@ -119,16 +117,14 @@ matchBy(goneState, 'status')
   .with('gone', () => 3)
   .exhaustive()
 
-const compiledNotGone = matchBy
-  .handler<GoneState>()('status')
+const compiledNotGone = matcherBy<GoneState>()('status')
   .with('loading', () => 1)
   .when(isNotGone, () => 2)
   .with('gone', () => 3)
   .exhaustive()
 void compiledNotGone
 
-const _promiseNotGone = matchBy
-  .promise(goneState, 'status')
+const _promiseNotGone = matchByAsync(goneState, 'status')
   .with('loading', () => 1)
   .when(isNotGone, () => 2)
   .with('gone', () => 3)

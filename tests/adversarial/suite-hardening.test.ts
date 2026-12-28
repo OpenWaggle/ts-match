@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assertMatching, isMatching, match, P } from '../../src/index.js'
+import { assertMatching, isMatching, match, matchAsync, P } from '../../src/index.js'
 
 describe('suite-inspired hardening', () => {
   it('matches primitive literals and primitive helpers precisely', () => {
@@ -156,8 +156,7 @@ describe('suite-inspired hardening', () => {
     expect(syncSkipped).toBe(false)
 
     await expect(
-      match
-        .promise(Promise.resolve(3 as const))
+      matchAsync(Promise.resolve(3 as const))
         .when(
           (value): value is 3 => value === 3,
           async (value) => value + 1,
@@ -167,8 +166,7 @@ describe('suite-inspired hardening', () => {
 
     const asyncValue: number = 2
     await expect(
-      match
-        .promise(Promise.resolve(asyncValue))
+      matchAsync(Promise.resolve(asyncValue))
         .when(
           (value): value is 3 => value === 3,
           () => 3,
@@ -178,8 +176,7 @@ describe('suite-inspired hardening', () => {
 
     let asyncSkipped = false
     await expect(
-      match
-        .promise(Promise.resolve('done' as const))
+      matchAsync(Promise.resolve('done' as const))
         .with('done', () => 'matched')
         .when(
           () => {

@@ -23,7 +23,7 @@ User-facing docs: [`../README.md`](../README.md), the [guides](guides/getting-st
 - Fluent method: `.with(...)`.
 - Fallback: `.otherwise(...)`.
 - Exhaustive terminal: `.exhaustive()`.
-- Promise normalization is explicit: `match.promise(...)` and `matchBy.promise(...)` resolve value, promise, thenable, and maybe-promise inputs internally; handlers receive `Awaited<TInput>`, terminal values are promise-normalized, normal terminals reject normally, and safe terminals return `MatchPromiseResult<T>`.
+- Promise normalization is explicit: `matchAsync(...)` and `matchByAsync(...)` resolve value, promise, thenable, and maybe-promise inputs internally; handlers receive `Awaited<TInput>`, terminal values are promise-normalized, normal terminals reject normally, and safe terminals return `MatchPromiseResult<T>`.
 - `matchBy(value, path)` is the differentiator for discriminated unions and nested discriminants.
 
 ## v1.x roadmap principle
@@ -167,8 +167,8 @@ Out of scope for the current helper batches:
 - `matchBy(...).partial({...}).otherwise(...)`, `matchBy(...).partial([...]).otherwise(...)`, and `matchBy(...).partial((group) => [...]).otherwise(...)` are partial and fallback-based.
 - `matchBy(...).with(...)` supports multiple tags before the handler.
 - `matchBy(...).when(predicate, handler)` supports value-level predicates (including type guards that narrow the remaining union) without leaving a `matchBy` chain. Predicates should be pure and must not mutate the matched path value; synchronous `matchBy` caches the path value lazily on the first tag check.
-- `.returnType<TExpected>()` is available across `match`, `match.promise`, `match.handler`, `matchBy`, `matchBy.promise`, and `matchBy.handler` to enforce one branch output type directly at each handler. Calling `.returnType<T>()` after earlier branches requires earlier branch outputs to already be assignable to `T`.
-- `match.handler<TValue>()` and `matchBy.handler<TValue>()(path)` compile a reusable `(value: TValue) => Output` function once at terminal time (`.exhaustive()`, `.otherwise(...)`, or `.cases(...)`), eliminating per-call builder allocation while preserving full contextual handler inference. Tag-only `matchBy.handler` chains compile to an O(1) lookup table (with object-map snapshots immune to post-compile mutation).
+- `.returnType<TExpected>()` is available across `match`, `matchAsync`, `matcher`, `matchBy`, `matchByAsync`, and `matcherBy` to enforce one branch output type directly at each handler. Calling `.returnType<T>()` after earlier branches requires earlier branch outputs to already be assignable to `T`.
+- `matcher<TValue>()` and `matcherBy<TValue>()(path)` compile a reusable `(value: TValue) => Output` function once at terminal time (`.exhaustive()`, `.otherwise(...)`, or `.cases(...)`), eliminating per-call builder allocation while preserving full contextual handler inference. Tag-only `matcherBy` chains compile to an O(1) lookup table (with object-map snapshots immune to post-compile mutation).
 - Object-map `.cases({...})` supports string, number, symbol, and boolean tags when representable without collision.
 - Tuple/grouped `.cases([...])` is the universal exact form and supports string, number, symbol, boolean, null, and undefined. Exhaustive coverage only counts statically known tags; broad runtime tag arrays do not prove that every tag is present.
 - Callback `.cases((group) => [...])` and `.partial((group) => [...])` are the preferred grouped forms when handlers need inferred values; the local `group` callback has full `matchBy` context and requires no TypeScript annotations.

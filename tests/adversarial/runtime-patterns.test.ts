@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isMatching,
   match,
+  matchAsync,
   P,
   pAny,
   pArray,
@@ -228,26 +229,22 @@ describe('adversarial runtime coverage', () => {
 
   it('covers promise success, rejection, and sync throws in promise mode', async () => {
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', async () => 'ok')
         .exhaustive(),
     ).resolves.toBe('ok')
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', () => 'sync')
         .exhaustive(),
     ).resolves.toBe('sync')
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', async () => Promise.reject(new Error('rejected')))
         .exhaustive(),
     ).rejects.toThrow('rejected')
     await expect(
-      match
-        .promise(Promise.resolve('x' as const))
+      matchAsync(Promise.resolve('x' as const))
         .with('x', () => {
           throw new Error('sync failed')
         })

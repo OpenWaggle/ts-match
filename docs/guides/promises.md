@@ -1,9 +1,9 @@
 # Promises
 
-`match.promise(valueOrPromise)` and `matchBy.promise(valueOrPromise, path)` match a value that may still be a promise. They await the input, run the same branches as `match` and `matchBy`, and return a promise. Use them only when the input itself is promise-backed: an `async` handler alone does not need them.
+`matchAsync(valueOrPromise)` and `matchByAsync(valueOrPromise, path)` match a value that may still be a promise. They await the input, run the same branches as `match` and `matchBy`, and return a promise. Use them only when the input itself is promise-backed: an `async` handler alone does not need them.
 
 ```ts
-import { match, matchBy, P } from '@openwaggle/ts-match'
+import { match, matchAsync, matchByAsync, P } from '@openwaggle/ts-match'
 ```
 
 ## Match a promised value
@@ -17,8 +17,7 @@ type ProfileResponse =
 
 declare function fetchProfile(id: string): Promise<ProfileResponse>
 
-const profileName = await match
-  .promise(fetchProfile('user-1'))
+const profileName = await matchAsync(fetchProfile('user-1'))
   .with({ ok: true, profile: { name: P.select('name', P.string) } }, ({ name }) => name)
   .with({ ok: false }, ({ status, message }) => `Request failed (${String(status)}): ${message}`)
   .exhaustive()
@@ -32,11 +31,11 @@ Checked example: [`examples/03-match-promise.ts`](../../examples/03-match-promis
 - A rejected input, a throwing handler or predicate, and an invalid pattern all reject the terminal's promise.
 - `.otherwise(...)` is a pattern fallback. It does not catch a rejected input.
 
-`match(promise)` without `.promise` matches the `Promise` object itself. Use it only if that is what you mean.
+`match(promise)` matches the `Promise` object itself. Use it only if that is what you mean; pass promises to `matchAsync(promise)` instead.
 
 ## Dispatch on a promised discriminant
 
-`matchBy.promise(valueOrPromise, path)` awaits the input and then dispatches like `matchBy(value, path)`. Every case shape works: `.with`, `.when`, `.cases(...)`, `.partial(...)` and grouped cases.
+`matchByAsync(valueOrPromise, path)` awaits the input and then dispatches like `matchBy(value, path)`. Every case shape works: `.with`, `.when`, `.cases(...)`, `.partial(...)` and grouped cases.
 
 ```ts
 type Order =
@@ -47,8 +46,7 @@ type Order =
 
 declare function fetchOrder(id: string): Promise<Order>
 
-const orderView = await matchBy
-  .promise(fetchOrder('order-1'), 'state')
+const orderView = await matchByAsync(fetchOrder('order-1'), 'state')
   .with('pending', (order) => ({ screen: 'checkout', orderId: order.id, total: order.total }))
   .with('paid', (order) => ({ screen: 'receipt', orderId: order.id, receiptUrl: order.receiptUrl }))
   .with('shipped', (order) => ({ screen: 'tracking', orderId: order.id, trackingNumber: order.trackingNumber }))
@@ -70,23 +68,21 @@ Promise builders also have safe terminals. They resolve to `{ ok: true, value } 
 - `.safeOtherwise(handler)` needs a fallback handler.
 
 ```ts
-const profileResult = await match
-  .promise(fetchProfile('user-1'))
+const profileResult = await matchAsync(fetchProfile('user-1'))
   .with({ ok: true }, ({ profile }) => profile.name)
   .with({ ok: false }, ({ message }) => message)
   .safeExhaustive()
 
 const profileMessage = profileResult.ok ? profileResult.value : `failed: ${String(profileResult.error)}`
 
-const orderScreen = await matchBy
-  .promise(fetchOrder('order-1'), 'state')
+const orderScreen = await matchByAsync(fetchOrder('order-1'), 'state')
   .with('cancelled', (order) => ({ screen: 'cancelled', reason: order.reason }))
   .safeOtherwise((order) => ({ screen: 'order', orderId: order.id }))
 ```
 
 The result type is exported as `MatchPromiseResult<T>`.
 
-## When not to use `.promise`
+## When not to use `matchAsync` / `matchByAsync`
 
 If you already have the value, match it synchronously and let the handler be `async`:
 
@@ -100,4 +96,4 @@ const saved = await match(resolvedResponse)
   .exhaustive()
 ```
 
-In a loop, await the input first and reuse a hoisted `matchBy.handler<T>()(path)` instead of building `matchBy.promise(...).cases({...})` per item. The `no-inline-cases-in-loop` ESLint rule reports that case ([ESLint guide](eslint-rules.md#no-inline-cases-in-loop)).
+In a loop, await the input first and reuse a hoisted `matcherBy<T>()(path)` instead of building `matchByAsync(...).cases({...})` per item. The `no-inline-cases-in-loop` ESLint rule reports that case ([ESLint guide](eslint-rules.md#no-inline-cases-in-loop)).

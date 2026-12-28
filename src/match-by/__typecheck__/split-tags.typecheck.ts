@@ -1,7 +1,7 @@
 // Type tests for members whose discriminant is itself a union (issue #43).
 // Handling such a member's tags in separate branches narrows it tag by tag, so
 // the member drops out of the remaining union once every tag has been handled.
-import { matchBy } from '../../index.js'
+import { matchBy, matcherBy, matchByAsync } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -81,8 +81,7 @@ const _splitTagReturnType = matchBy(splitTagState, 'status')
 type _splitTagReturnType = Expect<Equal<typeof _splitTagReturnType, string>>
 
 // Handler and promise builders.
-const compiledSplitTag = matchBy
-  .handler<SplitTagState>()('status')
+const compiledSplitTag = matcherBy<SplitTagState>()('status')
   .with('ready', () => 0)
   .with('loading', () => 1)
   .with('live', () => 2)
@@ -90,22 +89,19 @@ const compiledSplitTag = matchBy
 type _compiledSplitTag = Expect<Equal<typeof compiledSplitTag, (value: SplitTagState) => 0 | 1 | 2>>
 void compiledSplitTag
 
-const compiledSplitTagOtherwise = matchBy
-  .handler<SplitTagState>()('status')
+const compiledSplitTagOtherwise = matcherBy<SplitTagState>()('status')
   .with('loading', () => 1)
   .otherwise((value) => takesSplitTagState(value))
 void compiledSplitTagOtherwise
 
-const _splitTagPromise = matchBy
-  .promise(Promise.resolve(splitTagState), 'status')
+const _splitTagPromise = matchByAsync(Promise.resolve(splitTagState), 'status')
   .with('ready', () => 0)
   .with('loading', () => 1)
   .with('live', () => 2)
   .exhaustive()
 type _splitTagPromise = Expect<Equal<typeof _splitTagPromise, Promise<0 | 1 | 2>>>
 
-const _splitTagPromiseOtherwise = matchBy
-  .promise(Promise.resolve(splitTagState), 'status')
+const _splitTagPromiseOtherwise = matchByAsync(Promise.resolve(splitTagState), 'status')
   .with('loading', () => 1)
   .otherwise((value) => takesSplitTagState(value))
 type _splitTagPromiseOtherwise = Expect<Equal<typeof _splitTagPromiseOtherwise, Promise<number>>>

@@ -1,4 +1,4 @@
-import { matchBy } from '../../index.js'
+import { matchBy, matcherBy, matchByAsync } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -7,8 +7,7 @@ type Action = { type: 'add'; amount: number } | { type: 'sub'; amount: number } 
 
 declare const action: Action
 
-export const compiledFromWith = matchBy
-  .handler<Action>()('type')
+export const compiledFromWith = matcherBy<Action>()('type')
   .returnType<number>()
   .with('add', (value) => value.amount)
   .with('sub', (value) => -value.amount)
@@ -17,13 +16,11 @@ export const compiledFromWith = matchBy
 
 type _CompiledWithType = Expect<Equal<typeof compiledFromWith, (value: Action) => number>>
 
-export const compiledFromCases = matchBy
-  .handler<Action>()('type')
-  .cases({
-    add: (value) => value.amount,
-    sub: (value) => -value.amount,
-    reset: () => 0,
-  })
+export const compiledFromCases = matcherBy<Action>()('type').cases({
+  add: (value) => value.amount,
+  sub: (value) => -value.amount,
+  reset: () => 0,
+})
 
 type _CompiledCasesType = Expect<Equal<typeof compiledFromCases, (value: Action) => number>>
 
@@ -90,7 +87,7 @@ const _unknownLockedBy = matchBy(action, 'type')
   .otherwise(() => 0)
 type _UnknownLockedBy = Expect<Equal<typeof _unknownLockedBy, unknown>>
 
-// Required-property / union shape checking under .returnType<T>() across matchBy, matchBy.handler, and matchBy.promise
+// Required-property / union shape checking under .returnType<T>() across matchBy, matcherBy, and matchByAsync
 type ActionResult = { readonly kind: 'ok'; readonly delta: number } | { readonly kind: 'noop' }
 
 matchBy(action, 'type')
@@ -102,8 +99,7 @@ matchBy(action, 'type')
     reset: () => ({ kind: 'noop' }),
   })
 
-matchBy
-  .handler<Action>()('type')
+matcherBy<Action>()('type')
   .returnType<ActionResult>()
   .cases((group) => [
     // @ts-expect-error missing required `delta` (typo `delat`) must be caught in callback group cases
@@ -112,8 +108,7 @@ matchBy
     group('reset', () => ({ kind: 'noop' })),
   ])
 
-matchBy
-  .promise(Promise.resolve(action), 'type')
+matchByAsync(Promise.resolve(action), 'type')
   .returnType<number>()
   .cases({
     // @ts-expect-error promise object-map cases reports return mismatch directly on the handler

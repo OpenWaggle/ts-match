@@ -1,7 +1,7 @@
 import { assertMatching, isMatching } from '../../src/assertions/index.js'
 import { NonExhaustiveMatchError, PatternMismatchError, preview } from '../../src/errors/index.js'
 import { group } from '../../src/group/index.js'
-import { match } from '../../src/match/index.js'
+import { match, matchAsync } from '../../src/match/index.js'
 import type { MatchPromiseResult } from '../../src/match/index.js'
 import { matchBy } from '../../src/match-by/index.js'
 import type { PromiseMatchByBuilder } from '../../src/match-by/index.js'
@@ -107,7 +107,7 @@ const _groupedResult = matchBy(payment, 'kind').cases([
 ])
 type _groupedResult = Expect<Equal<typeof _groupedResult, 'card' | 'coupon' | number>>
 
-const _safeOtherwiseResult = match.promise(paymentPromise).safeOtherwise(() => 1)
+const _safeOtherwiseResult = matchAsync(paymentPromise).safeOtherwise(() => 1)
 const _safeOtherwiseAssignable: Promise<MatchPromiseResult<number>> = _safeOtherwiseResult
 
 declare const safeNumberResult: MatchPromiseResult<number>

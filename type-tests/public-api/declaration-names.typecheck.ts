@@ -5,7 +5,7 @@
  * `declaration-emit*.typecheck.ts` fixtures.
  */
 import * as root from '../../src/index.js'
-import { isMatching, match, matchBy, P } from '../../src/index.js'
+import { isMatching, match, matcher, matcherBy, P } from '../../src/index.js'
 import type {
   EntryMapPattern,
   GroupEntry,
@@ -37,14 +37,14 @@ if (isUser(candidate) && isMatching({ id: P.string }, candidate)) {
   const _id: string = candidate.id
 }
 
-const _handler = match.handler<Event>()
+const _handler = matcher<Event>()
 type _handlerType = Expect<Equal<typeof _handler, SyncMatchHandlerBuilder<Event, Event, never, UnsetReturnType>>>
 
 declare const event: Event
 const _builder = match(event)
 type _builderType = Expect<Equal<typeof _builder, SyncMatchBuilder<Event, Event, never, UnsetReturnType>>>
 
-const _byHandler = matchBy.handler<Event>()('type')
+const _byHandler = matcherBy<Event>()('type')
 type _byHandlerType = Expect<
   Equal<typeof _byHandler, SyncMatchByHandlerBuilder<Event, 'type', Event, never, UnsetReturnType>>
 >

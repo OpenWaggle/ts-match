@@ -1,10 +1,19 @@
-import { match } from '../../src/match/index.js'
-import type { MatchFunction, MatchedValue, PromiseMatchBuilder, SyncMatchBuilder } from '../../src/match/index.js'
-import { matchBy } from '../../src/match-by/index.js'
+import { match, matchAsync, matcher } from '../../src/match/index.js'
 import type {
+  MatchAsyncFunction,
+  MatchedValue,
+  MatcherFunction,
+  MatchFunction,
+  PromiseMatchBuilder,
+  SyncMatchBuilder,
+} from '../../src/match/index.js'
+import { matchBy, matchByAsync, matcherBy } from '../../src/match-by/index.js'
+import type {
+  MatchByAsyncFunction,
   MatchByBuilder,
   MatchByFunction,
   MatchByPath,
+  MatcherByFunction,
   PromiseMatchByBuilder,
   SyncMatchByBuilder,
 } from '../../src/match-by/index.js'
@@ -24,17 +33,25 @@ declare const payment: Payment
 declare const paymentPromise: Promise<Payment>
 
 const matchFunction: MatchFunction = match
+const matchAsyncFunction: MatchAsyncFunction = matchAsync
+const matcherFunction: MatcherFunction = matcher
 const matchByFunction: MatchByFunction = matchBy
+const matchByAsyncFunction: MatchByAsyncFunction = matchByAsync
+const matcherByFunction: MatcherByFunction = matcherBy
 const _syncBuilder: SyncMatchBuilder<Payment, Payment, never> = match(payment)
-const _promiseBuilder: PromiseMatchBuilder<Promise<Payment>, Payment, never> = match.promise(paymentPromise)
+const _promiseBuilder: PromiseMatchBuilder<Promise<Payment>, Payment, never> = matchAsync(paymentPromise)
 const _syncMatchByBuilder: SyncMatchByBuilder<Payment, 'kind', Payment, never> = matchBy(payment, 'kind')
-const _promiseMatchByBuilder: PromiseMatchByBuilder<Promise<Payment>, 'kind', Payment, never> = matchBy.promise(
+const _promiseMatchByBuilder: PromiseMatchByBuilder<Promise<Payment>, 'kind', Payment, never> = matchByAsync(
   paymentPromise,
   'kind',
 )
 const _matchByBuilder: MatchByBuilder<Payment, 'kind', Payment, never, false> = matchBy(payment, 'kind')
 void matchFunction
+void matchAsyncFunction
+void matcherFunction
 void matchByFunction
+void matchByAsyncFunction
+void matcherByFunction
 
 type _paymentPath = Expect<Equal<Extract<MatchByPath<Payment>, string>, 'kind'>>
 const _matchedCard: MatchedValue<Payment, { readonly kind: 'card' }> = {
@@ -44,8 +61,7 @@ const _matchedCard: MatchedValue<Payment, { readonly kind: 'card' }> = {
 }
 const _inferredPattern: InferPattern<{ readonly id: typeof pString }> = { id: 'user-1' }
 
-const _promiseWhenValue = match
-  .promise(paymentPromise)
+const _promiseWhenValue = matchAsync(paymentPromise)
   .when(
     (value): value is Extract<Payment, { kind: 'card' }> => value.kind === 'card',
     (card) => card.last4,
@@ -53,16 +69,16 @@ const _promiseWhenValue = match
   .otherwise((remaining) => (remaining.kind === 'cash' ? remaining.receivedCents : remaining.code.length))
 type _promiseWhen = Expect<Equal<typeof _promiseWhenValue, Promise<string | number>>>
 
-const _promiseMultiPatternValue = match
-  .promise(paymentPromise)
+const _promiseMultiPatternValue = matchAsync(paymentPromise)
   .with({ kind: 'card' }, { kind: 'coupon' }, (value) => (value.kind === 'card' ? value.last4 : value.code))
   .with({ kind: 'cash' }, (value) => value.receivedCents)
   .exhaustive()
 type _promiseMultiPattern = Expect<Equal<typeof _promiseMultiPatternValue, Promise<string | number>>>
 
 type UserProfileResponse = { readonly type: 'user'; readonly profile: { readonly name: string; readonly age: number } }
-const _promiseSelectValue = match
-  .promise(Promise.resolve<UserProfileResponse>({ type: 'user', profile: { name: 'Ada', age: 36 } }))
+const _promiseSelectValue = matchAsync(
+  Promise.resolve<UserProfileResponse>({ type: 'user', profile: { name: 'Ada', age: 36 } }),
+)
   .with(
     { type: 'user', profile: { name: P.select('name', pString), age: P.select('age', pNumber) } },
     ({ age, name }) => `${name}:${String(age)}`,
@@ -70,26 +86,23 @@ const _promiseSelectValue = match
   .exhaustive()
 const _promiseSelectAssignable: Promise<string> = _promiseSelectValue
 
-const _matchByPromiseMultiTagValue = matchBy
-  .promise(paymentPromise, 'kind')
+const _matchByPromiseMultiTagValue = matchByAsync(paymentPromise, 'kind')
   .with('card', 'coupon', (value) => (value.kind === 'card' ? value.last4 : value.code))
   .with('cash', (value) => value.receivedCents)
   .exhaustive()
 type _matchByPromiseMultiTag = Expect<Equal<typeof _matchByPromiseMultiTagValue, Promise<string | number>>>
 
-const _matchByPromiseGroupedArrayValue = matchBy
-  .promise(paymentPromise, 'kind')
-  .cases((group) => [
-    group(['card', 'coupon'], (value) => (value.kind === 'card' ? value.last4 : value.code)),
-    group('cash', (value) => value.receivedCents),
-  ])
+const _matchByPromiseGroupedArrayValue = matchByAsync(paymentPromise, 'kind').cases((group) => [
+  group(['card', 'coupon'], (value) => (value.kind === 'card' ? value.last4 : value.code)),
+  group('cash', (value) => value.receivedCents),
+])
 type _matchByPromiseGroupedArray = Expect<Equal<typeof _matchByPromiseGroupedArrayValue, Promise<string | number>>>
 
 declare const nestedPromise: Promise<
   | { readonly meta: { readonly kind: 'ready'; readonly id: string } }
   | { readonly meta: { readonly kind: 'failed'; readonly reason: string } }
 >
-const _matchByPromiseNestedPathValue = matchBy.promise(nestedPromise, 'meta.kind').cases({
+const _matchByPromiseNestedPathValue = matchByAsync(nestedPromise, 'meta.kind').cases({
   ready: (value) => value.meta.id,
   failed: (value) => value.meta.reason,
 })
@@ -100,7 +113,7 @@ declare const routePromise: Promise<
   | { readonly meta: { readonly [ROUTE_KIND]: 'internal'; readonly service: string } }
   | { readonly meta: { readonly [ROUTE_KIND]: 'external'; readonly host: string } }
 >
-const _matchByPromiseTuplePathValue = matchBy.promise(routePromise, ['meta', ROUTE_KIND]).cases({
+const _matchByPromiseTuplePathValue = matchByAsync(routePromise, ['meta', ROUTE_KIND]).cases({
   internal: (value) => value.meta.service,
   external: (value) => value.meta.host,
 })

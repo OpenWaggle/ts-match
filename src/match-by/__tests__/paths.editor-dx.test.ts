@@ -104,28 +104,28 @@ describe('editor DX', () => {
   )
 
   it(
-    'suggests finite matchBy.promise paths from the resolved input value type',
+    'suggests finite matchByAsync paths from the resolved input value type',
     () => {
       const stringPath = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click'; readonly nested: { readonly kind: 'pointer' } }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit'; readonly nested: { readonly kind: 'form' } }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), '${COMPLETION_MARKER}')
+      matchByAsync(fetchEvent(), '${COMPLETION_MARKER}')
     `)
 
       const tuplePath = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click'; readonly nested: { readonly kind: 'pointer' } }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit'; readonly nested: { readonly kind: 'form' } }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), ['${COMPLETION_MARKER}'])
+      matchByAsync(fetchEvent(), ['${COMPLETION_MARKER}'])
     `)
 
       expect(stringPath.names).toEqual(expect.arrayContaining(['meta.type', 'meta.nested.kind']))
@@ -136,96 +136,96 @@ describe('editor DX', () => {
   )
 
   it(
-    'suggests matchBy.promise tags, remaining tags, maps, partial maps, and grouped callbacks',
+    'suggests matchByAsync tags, remaining tags, maps, partial maps, and grouped callbacks',
     () => {
       const firstTag = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').with('${COMPLETION_MARKER}', (value) => value)
+      matchByAsync(fetchEvent(), 'meta.type').with('${COMPLETION_MARKER}', (value) => value)
     `)
 
       const remainingTag = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type')
+      matchByAsync(fetchEvent(), 'meta.type')
         .with('click', (value) => value.value.x)
         .with('${COMPLETION_MARKER}', (value) => value)
     `)
 
       const casesMap = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').cases({ ${COMPLETION_MARKER} })
+      matchByAsync(fetchEvent(), 'meta.type').cases({ ${COMPLETION_MARKER} })
     `)
 
       const partialMap = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').partial({ ${COMPLETION_MARKER} }).otherwise((value) => value)
+      matchByAsync(fetchEvent(), 'meta.type').partial({ ${COMPLETION_MARKER} }).otherwise((value) => value)
     `)
 
       const partialTupleEntry = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').partial([['${COMPLETION_MARKER}', (value) => value]]).otherwise((value) => value)
+      matchByAsync(fetchEvent(), 'meta.type').partial([['${COMPLETION_MARKER}', (value) => value]]).otherwise((value) => value)
     `)
 
       const groupedPartialTupleEntry = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').partial([[['${COMPLETION_MARKER}'], (value) => value]]).otherwise((value) => value)
+      matchByAsync(fetchEvent(), 'meta.type').partial([[['${COMPLETION_MARKER}'], (value) => value]]).otherwise((value) => value)
     `)
 
       const groupedCallback = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').cases((group) => [group('${COMPLETION_MARKER}', (value) => value)])
+      matchByAsync(fetchEvent(), 'meta.type').cases((group) => [group('${COMPLETION_MARKER}', (value) => value)])
     `)
 
       const variadicGroupedCallback = getCompletionsAtMarker(`
-      import { matchBy } from '../src/index.ts'
+      import { matchByAsync } from '../src/index.ts'
 
       type UiEvent =
         | { readonly meta: { readonly type: 'click' }; readonly value: { readonly x: number } }
         | { readonly meta: { readonly type: 'submit' }; readonly value: { readonly form: string } }
 
       declare function fetchEvent(): Promise<UiEvent>
-      matchBy.promise(fetchEvent(), 'meta.type').cases((group) => [group('click', '${COMPLETION_MARKER}', (value) => value)])
+      matchByAsync(fetchEvent(), 'meta.type').cases((group) => [group('click', '${COMPLETION_MARKER}', (value) => value)])
     `)
 
       expect(firstTag.names).toEqual(expect.arrayContaining(['click', 'submit']))
@@ -245,18 +245,18 @@ describe('editor DX', () => {
     'suggests P namespace helpers in promise builders',
     () => {
       const directPattern = getCompletionsAtMarker(`
-      import { match, P } from '../src/index.ts'
+      import { matchAsync, P } from '../src/index.ts'
 
       declare function fetchValue(): Promise<unknown>
-      match.promise(fetchValue()).with(P.${COMPLETION_MARKER}, (matched) => matched)
+      matchAsync(fetchValue()).with(P.${COMPLETION_MARKER}, (matched) => matched)
     `)
 
       const nestedPattern = getCompletionsAtMarker(`
-      import { match, P } from '../src/index.ts'
+      import { matchAsync, P } from '../src/index.ts'
 
       type User = { readonly type: 'user'; readonly id: string }
       declare function fetchUser(): Promise<User>
-      match.promise(fetchUser()).with({ id: P.${COMPLETION_MARKER} }, (matched) => matched.id)
+      matchAsync(fetchUser()).with({ id: P.${COMPLETION_MARKER} }, (matched) => matched.id)
     `)
 
       for (const result of [directPattern, nestedPattern]) {

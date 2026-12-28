@@ -16,14 +16,27 @@ const TS_MATCH_PACKAGES = new Set([
   '@openwaggle/ts-match/match-by',
 ])
 
+const MATCHER_EXPORT_KINDS: Readonly<Record<string, MatcherKind>> = {
+  match: 'match',
+  matchAsync: 'matchAsync',
+  matcher: 'matcher',
+  matchBy: 'matchBy',
+  matchByAsync: 'matchByAsync',
+  matcherBy: 'matcherBy',
+}
+
+function toMatcherKind(name: string | undefined): MatcherKind | undefined {
+  if (name === undefined || !Object.hasOwn(MATCHER_EXPORT_KINDS, name)) return undefined
+  return MATCHER_EXPORT_KINDS[name]
+}
+
 export interface ImportedMatchers {
-  readonly matchNames: Map<string, Set<TsMatchAstNode>>
-  readonly matchByNames: Map<string, Set<TsMatchAstNode>>
+  readonly directNames: Map<string, Map<MatcherKind, Set<TsMatchAstNode>>>
   readonly namespaceNames: Map<string, Set<TsMatchAstNode>>
 }
 
 export function createImportedMatchers(): ImportedMatchers {
-  return { matchNames: new Map(), matchByNames: new Map(), namespaceNames: new Map() }
+  return { directNames: new Map(), namespaceNames: new Map() }
 }
 
 function addBinding(map: Map<string, Set<TsMatchAstNode>>, name: string, node: TsMatchAstNode) {
@@ -31,6 +44,20 @@ function addBinding(map: Map<string, Set<TsMatchAstNode>>, name: string, node: T
   if (!set) {
     set = new Set()
     map.set(name, set)
+  }
+  set.add(node)
+}
+
+function addDirectBinding(matchers: ImportedMatchers, kind: MatcherKind, localName: string, node: TsMatchAstNode) {
+  let byKind = matchers.directNames.get(localName)
+  if (!byKind) {
+    byKind = new Map()
+    matchers.directNames.set(localName, byKind)
+  }
+  let set = byKind.get(kind)
+  if (!set) {
+    set = new Set()
+    byKind.set(kind, set)
   }
   set.add(node)
 }
@@ -43,13 +70,12 @@ function recordImportSpecifier(specifier: TsMatchAstNode, matchers: ImportedMatc
     return
   }
   if (specifier.type !== 'ImportSpecifier' || getStringProp(specifier, 'importKind') === 'type') return
-  const importedName = getStaticPropertyName(getAstChild(specifier, 'imported'), false)
+  const kind = toMatcherKind(getStaticPropertyName(getAstChild(specifier, 'imported'), false))
   const local = getAstChild(specifier, 'local')
   const localName = local ? getStringProp(local, 'name') : undefined
-  if (!importedName || !localName) return
+  if (!kind || !localName) return
 
-  if (importedName === 'match') addBinding(matchers.matchNames, localName, specifier)
-  if (importedName === 'matchBy') addBinding(matchers.matchByNames, localName, specifier)
+  addDirectBinding(matchers, kind, localName, specifier)
 }
 
 export function recordTsMatchImport(node: TsMatchAstNode, matchers: ImportedMatchers) {
@@ -76,11 +102,10 @@ function extractLocalIdentifierName(node: TsMatchAstNode | undefined) {
 function recordRequireObjectPattern(pattern: TsMatchAstNode, declarator: TsMatchAstNode, matchers: ImportedMatchers) {
   for (const prop of getAstNodeArray(pattern, 'properties')) {
     if (prop.type !== 'Property') continue
-    const importedName = getStaticPropertyName(getAstChild(prop, 'key'), prop.computed === true)
+    const kind = toMatcherKind(getStaticPropertyName(getAstChild(prop, 'key'), prop.computed === true))
     const localName = extractLocalIdentifierName(getAstChild(prop, 'value'))
-    if (!importedName || !localName) continue
-    if (importedName === 'match') addBinding(matchers.matchNames, localName, declarator)
-    if (importedName === 'matchBy') addBinding(matchers.matchByNames, localName, declarator)
+    if (!kind || !localName) continue
+    addDirectBinding(matchers, kind, localName, declarator)
   }
 }
 
@@ -96,13 +121,12 @@ function extractRequireCallSource(node: TsMatchAstNode | undefined) {
 function recordMemberRequire(declarator: TsMatchAstNode, init: TsMatchAstNode, matchers: ImportedMatchers) {
   const sourceValue = extractRequireCallSource(getAstChild(init, 'object'))
   if (!sourceValue || !TS_MATCH_PACKAGES.has(sourceValue)) return
-  const memberName = getMemberCallName(init)
+  const kind = toMatcherKind(getMemberCallName(init))
   const id = getAstChild(declarator, 'id')
   const localName = id?.type === 'Identifier' ? getStringProp(id, 'name') : undefined
-  if (!memberName || !localName) return
+  if (!kind || !localName) return
 
-  if (memberName === 'match') addBinding(matchers.matchNames, localName, declarator)
-  if (memberName === 'matchBy') addBinding(matchers.matchByNames, localName, declarator)
+  addDirectBinding(matchers, kind, localName, declarator)
 }
 
 export function recordTsMatchRequire(node: TsMatchAstNode, matchers: ImportedMatchers) {
@@ -180,43 +204,43 @@ function isBindingMatch(
 function resolveMemberMatcherTarget(member: TsMatchAstNode, matchers: ImportedMatchers, context: TsMatchRuleContext) {
   if (member.optional === true) return undefined
   const object = unwrapTypeExpression(getAstChild(member, 'object'))
-  const propertyName = getMemberCallName(member)
-  if (!object || (propertyName !== 'match' && propertyName !== 'matchBy')) return undefined
+  const kind = toMatcherKind(getMemberCallName(member))
+  if (!object || !kind) return undefined
 
   const inlineRequireSource = extractRequireCallSource(object)
-  if (inlineRequireSource && TS_MATCH_PACKAGES.has(inlineRequireSource)) return propertyName
+  if (inlineRequireSource && TS_MATCH_PACKAGES.has(inlineRequireSource)) return kind
 
   if (object.type !== 'Identifier') return undefined
   const nsName = getStringProp(object, 'name')
   if (!nsName || !isBindingMatch(object, nsName, matchers.namespaceNames.get(nsName), context)) return undefined
-  return propertyName
+  return kind
 }
 
 function resolveMatcherTarget(
   expression: TsMatchAstNode | undefined,
   matchers: ImportedMatchers,
   context: TsMatchRuleContext,
-) {
+): MatcherKind | undefined {
   const unwrapped = unwrapTypeExpression(expression)
   if (!unwrapped) return undefined
 
   if (unwrapped.type === 'Identifier') {
     const name = getStringProp(unwrapped, 'name')
     if (!name) return undefined
-    if (isBindingMatch(unwrapped, name, matchers.matchNames.get(name), context)) return 'match'
-    if (isBindingMatch(unwrapped, name, matchers.matchByNames.get(name), context)) return 'matchBy'
+    const byKind = matchers.directNames.get(name)
+    if (!byKind) return undefined
+    for (const [kind, defNodes] of byKind) {
+      if (isBindingMatch(unwrapped, name, defNodes, context)) return kind
+    }
     return undefined
   }
 
   return unwrapped.type === 'MemberExpression' ? resolveMemberMatcherTarget(unwrapped, matchers, context) : undefined
 }
 
-function isMatchByHandlerFactoryCall(node: TsMatchAstNode, matchers: ImportedMatchers, context: TsMatchRuleContext) {
+function isMatcherByFactoryCall(node: TsMatchAstNode, matchers: ImportedMatchers, context: TsMatchRuleContext) {
   if (node.type !== 'CallExpression') return false
-  const callee = unwrapTypeExpression(getAstChild(node, 'callee'))
-  if (!callee || callee.type !== 'MemberExpression' || callee.optional === true) return false
-  if (getMemberCallName(callee) !== 'handler') return false
-  return resolveMatcherTarget(getAstChild(callee, 'object'), matchers, context) === 'matchBy'
+  return resolveMatcherTarget(getAstChild(node, 'callee'), matchers, context) === 'matcherBy'
 }
 
 export function classifyMatcherRootCall(
@@ -228,18 +252,8 @@ export function classifyMatcherRootCall(
   const callee = unwrapTypeExpression(getAstChild(node, 'callee'))
   if (!callee) return undefined
 
-  if (isMatchByHandlerFactoryCall(callee, matchers, context)) return 'matchBy.handler'
+  if (isMatcherByFactoryCall(callee, matchers, context)) return 'matcherBy'
 
   const direct = resolveMatcherTarget(callee, matchers, context)
-  if (direct) return direct
-
-  if (callee.type !== 'MemberExpression' || callee.optional === true) return undefined
-  const propertyName = getMemberCallName(callee)
-  if (!propertyName) return undefined
-  const target = resolveMatcherTarget(getAstChild(callee, 'object'), matchers, context)
-  if (target === 'match' && (propertyName === 'promise' || propertyName === 'handler')) {
-    return propertyName === 'promise' ? 'match.promise' : 'match.handler'
-  }
-  if (target === 'matchBy' && propertyName === 'promise') return 'matchBy.promise'
-  return undefined
+  return direct === 'matcherBy' ? undefined : direct
 }

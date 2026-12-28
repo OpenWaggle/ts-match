@@ -24,8 +24,8 @@ export const noInlineCasesInLoopRule: TsMatchRuleModule = {
     },
     schema: [],
     messages: {
-      inlineCasesInLoop: `Avoid inline matchBy(...).{{method}}({...}) inside loops or array callbacks. Hoist a compiled handler with matchBy.handler<T>()(path) instead. See ${SKILL_POINTER}.`,
-      inlinePromiseCasesInLoop: `Avoid inline matchBy.promise(...).{{method}}({...}) inside loops or array callbacks. Await the input and reuse a hoisted matchBy.handler<T>()(path), or use chained .with(...) instead. See ${SKILL_POINTER}.`,
+      inlineCasesInLoop: `Avoid inline matchBy(...).{{method}}({...}) inside loops or array callbacks. Hoist a compiled handler with matcherBy<T>()(path) instead. See ${SKILL_POINTER}.`,
+      inlinePromiseCasesInLoop: `Avoid inline matchByAsync(...).{{method}}({...}) inside loops or array callbacks. Await the input and reuse a hoisted matcherBy<T>()(path), or use chained .with(...) instead. See ${SKILL_POINTER}.`,
     },
   },
   create(context) {
@@ -45,7 +45,7 @@ export const noInlineCasesInLoopRule: TsMatchRuleModule = {
       'Program:exit'() {
         for (const node of callNodes) {
           const kind = classifyMatcherRootCall(node, matchers, context)
-          if (kind !== 'matchBy' && kind !== 'matchBy.promise' && kind !== 'matchBy.handler') continue
+          if (kind !== 'matchBy' && kind !== 'matchByAsync' && kind !== 'matcherBy') continue
           if (!isInsideLoopOrIterationCallback(node)) continue
 
           const chain = collectMatcherChain(node, kind)
@@ -56,7 +56,7 @@ export const noInlineCasesInLoopRule: TsMatchRuleModule = {
 
             context.report({
               node: step.callNode,
-              messageId: kind === 'matchBy.promise' ? 'inlinePromiseCasesInLoop' : 'inlineCasesInLoop',
+              messageId: kind === 'matchByAsync' ? 'inlinePromiseCasesInLoop' : 'inlineCasesInLoop',
               data: { method: step.methodName },
             })
             break

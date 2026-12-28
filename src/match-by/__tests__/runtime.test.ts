@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchBy } from '../../index.js'
+import { matchBy, matchByAsync } from '../../index.js'
 
 describe('matchBy behavior', () => {
   it('matches direct keys, nested dot paths, tuple paths, numeric tags, boolean tags, and symbols', () => {
@@ -78,7 +78,7 @@ describe('matchBy behavior', () => {
     }).toThrow('group(...) requires at least one tag.')
   })
 
-  it('resolves matchBy.promise input values and normalizes handler outputs', async () => {
+  it('resolves matchByAsync input values and normalizes handler outputs', async () => {
     type Event = { readonly type: 'a'; readonly value: number } | { readonly type: 'b'; readonly value: number }
     const event = ((): Event => ({ type: 'a', value: 1 }))()
     const eventPromise: Promise<Event> = Promise.resolve(event)
@@ -105,77 +105,72 @@ describe('matchBy behavior', () => {
       }
     }
 
-    const terminal = matchBy.promise(eventPromise, 'type').cases({ a: () => Promise.resolve(1), b: () => 2 })
+    const terminal = matchByAsync(eventPromise, 'type').cases({ a: () => Promise.resolve(1), b: () => 2 })
 
     expect(terminal).toBeInstanceOf(Promise)
     await expect(terminal).resolves.toBe(1)
 
     const nestedEvent = new Promise<Promise<Event>>((resolve) => resolve(Promise.resolve(event)))
     await expect(
-      matchBy
-        .promise(nestedEvent, 'type')
+      matchByAsync(nestedEvent, 'type')
         .with('a', (value) => value.value + 3)
         .otherwise((value) => value.value),
     ).resolves.toBe(4)
 
     await expect(
-      matchBy
-        .promise(Promise.resolve(event), 'type')
-        .cases((group) => [
-          group('a', (value) => Promise.resolve(value.value + 4)),
-          group('b', (value) => value.value),
-        ]),
+      matchByAsync(Promise.resolve(event), 'type').cases((group) => [
+        group('a', (value) => Promise.resolve(value.value + 4)),
+        group('b', (value) => value.value),
+      ]),
     ).resolves.toBe(5)
 
     await expect(
-      matchBy.promise(Promise.resolve(event), 'type').cases([
+      matchByAsync(Promise.resolve(event), 'type').cases([
         ['a', (value) => Promise.resolve(value.value + 5)],
         [['b'] as const, (value) => value.value],
       ]),
     ).resolves.toBe(6)
 
     await expect(
-      matchBy
-        .promise(Promise.resolve(event), 'type')
+      matchByAsync(Promise.resolve(event), 'type')
         .partial([['a', (value) => Promise.resolve(value.value + 6)]])
         .otherwise((value) => value.value),
     ).resolves.toBe(7)
 
     const maybeEvent: Event | PromiseLike<Event> = event
     await expect(
-      matchBy
-        .promise(maybeEvent, 'type')
+      matchByAsync(maybeEvent, 'type')
         .with('a', (value) => value.value + 1)
         .otherwise((value) => value.value + 2),
     ).resolves.toBe(2)
 
     await expect(
-      matchBy.promise(new EventThenable(event), 'type').cases({ a: (value) => value.value + 2, b: () => 0 }),
+      matchByAsync(new EventThenable(event), 'type').cases({ a: (value) => value.value + 2, b: () => 0 }),
     ).resolves.toBe(3)
 
     const thenableError = new Error('thenable failed')
     await expect(
-      matchBy.promise(new RejectedEventThenable(thenableError), 'type').safeOtherwise(() => 0),
+      matchByAsync(new RejectedEventThenable(thenableError), 'type').safeOtherwise(() => 0),
     ).resolves.toEqual({ ok: false, error: thenableError })
   })
 
-  it('reports matchBy.promise-specific .with(...) validation labels', () => {
+  it('reports matchByAsync-specific .with(...) validation labels', () => {
     expect(() => {
       // @ts-expect-error runtime validation for missing promise .with(...) handler
-      matchBy.promise(Promise.resolve({ type: 'a' as const }), 'type').with('a')
-    }).toThrow('matchBy.promise(...).with(...) requires at least one tag and a handler.')
+      matchByAsync(Promise.resolve({ type: 'a' as const }), 'type').with('a')
+    }).toThrow('matchByAsync(...).with(...) requires at least one tag and a handler.')
 
     expect(() => {
       // @ts-expect-error runtime validation rejects non-function promise .with(...) handlers
-      matchBy.promise(Promise.resolve({ type: 'a' as const }), 'type').with('a', 'not a handler')
-    }).toThrow('matchBy.promise(...).with(...) handler must be a function.')
+      matchByAsync(Promise.resolve({ type: 'a' as const }), 'type').with('a', 'not a handler')
+    }).toThrow('matchByAsync(...).with(...) handler must be a function.')
   })
 
-  it('rejects invalid matchBy.promise fallback handlers through the returned promise', async () => {
+  it('rejects invalid matchByAsync fallback handlers through the returned promise', async () => {
     // @ts-expect-error runtime validation rejects non-function promise fallback handlers
-    const terminal = matchBy.promise(Promise.resolve({ type: 'a' as const }), 'type').otherwise('not a handler')
+    const terminal = matchByAsync(Promise.resolve({ type: 'a' as const }), 'type').otherwise('not a handler')
 
     expect(terminal).toBeInstanceOf(Promise)
-    await expect(terminal).rejects.toThrow('matchBy.promise(...).otherwise(...) handler must be a function.')
+    await expect(terminal).rejects.toThrow('matchByAsync(...).otherwise(...) handler must be a function.')
   })
 })

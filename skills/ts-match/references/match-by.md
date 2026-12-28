@@ -1,6 +1,6 @@
 # `matchBy` & compiled discriminant dispatch reference
 
-Read this reference when using nested/tuple property paths, `.cases(...)`, `group(...)`, `.partial(...)`, `.when(...)`, or `matchBy.handler`.
+Read this reference when using nested/tuple property paths, `.cases(...)`, `group(...)`, `.partial(...)`, `.when(...)`, or `matcherBy`.
 
 ## Property paths
 
@@ -17,17 +17,17 @@ A tag that is not `undefined` makes optional or nullish properties along the pat
 - **`.with(...tags, handler)`**: default style for application code; evaluates eagerly with short-circuiting. Use variadic `.with('start', 'resume', handler)` to share one handler across a few tags. A member whose tag is a union (`{ status: 'live' | 'loading' }`) can have its tags handled in separate `.with` calls; it is narrowed tag by tag and drops out once every tag is handled.
 - **`.when(predicate, handler)`**: add an extra runtime predicate inside `matchBy` without dropping into `match`. Type-guard predicates narrow the remaining union.
 - **`.returnType<T>()`**: constrain every subsequent branch handler return type directly at the branch site.
-- **`.cases({...})`**: compact exhaustive object map for finite, non-nullish, collision-free tags. Avoid inline `.cases({...})` inside loops—use `matchBy.handler<T>()(path).cases({...})` instead.
+- **`.cases({...})`**: compact exhaustive object map for finite, non-nullish, collision-free tags. Avoid inline `.cases({...})` inside loops—use `matcherBy<T>()(path).cases({...})` instead.
 - **`.cases((group) => [...])`**: grouped cases with full contextual inference and universal tag support (`null`, `undefined`, boolean/number/string collisions). Prefer variadic `group('a', 'b', handler)` for best tag autocomplete.
 - **`.cases([...])`**: tuple/grouped entries (`[tag, handler]`, `[[tag1, tag2], handler]`, `group(...)`).
 - **`.partial(...).otherwise(fallback)`**: handle a subset of tags before a fallback.
 
-## Compiled handlers (`matchBy.handler<TValue>()(path)`)
+## Compiled handlers (`matcherBy<TValue>()(path)`)
 
-Use `matchBy.handler` for loops, `.map(...)`, reducers, and event listeners:
+Use `matcherBy` for loops, `.map(...)`, reducers, and event listeners:
 
 ```ts
-import { matchBy } from '@openwaggle/ts-match'
+import { matchBy, matcherBy } from '@openwaggle/ts-match'
 
 type CartAction =
   | { type: 'addItem'; sku: string; quantity: number }
@@ -39,8 +39,7 @@ type CartEffect =
   | { type: 'cartCleared'; reason: string }
 declare const actions: readonly CartAction[]
 
-const routeAction = matchBy
-  .handler<CartAction>()('type')
+const routeAction = matcherBy<CartAction>()('type')
   .returnType<CartEffect>()
   .with('addItem', (a) => ({ type: 'lineItemAdded', sku: a.sku, quantity: a.quantity }))
   .with('applyCoupon', (a) => ({ type: 'discountApplied', code: a.code }))

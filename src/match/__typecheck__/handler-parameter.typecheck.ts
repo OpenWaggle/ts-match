@@ -1,4 +1,4 @@
-import { match, P } from '../../index.js'
+import { match, matcher, matchAsync, P } from '../../index.js'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Expect<T extends true> = T
@@ -57,14 +57,12 @@ match(shape)
   .with({ kind: 'square' }, { kind: 'label' }, (value: Circle) => value.radius)
   .otherwise(() => 0)
 
-match
-  .promise(Promise.resolve(shape))
+matchAsync(Promise.resolve(shape))
   // @ts-expect-error the promise handler receives a circle, not a square
   .with({ kind: 'circle' }, (value: Square) => value.side)
   .otherwise(() => 0)
 
-match
-  .handler<Shape>()
+matcher<Shape>()
   // @ts-expect-error the compiled handler receives a circle, not a square
   .with({ kind: 'circle' }, (value: Square) => value.side)
   .otherwise(() => 0)

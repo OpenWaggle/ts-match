@@ -2,8 +2,8 @@
  * Discriminant/path dispatch subpath (`@openwaggle/ts-match/match-by`).
  *
  * Use `matchBy(value, 'type')` for exhaustive discriminated-union dispatch,
- * `matchBy.handler<T>()('type')` for compiled O(1) hot-path dispatchers, and
- * `matchBy.promise(source, path)` for promise-backed inputs.
+ * `matcherBy<T>()('type')` for compiled O(1) hot-path dispatchers, and
+ * `matchByAsync(source, path)` for promise-backed inputs.
  * Full guide: `node_modules/@openwaggle/ts-match/skills/ts-match/references/match-by.md`.
  *
  * @packageDocumentation
@@ -24,7 +24,7 @@ import type {
 } from '../types/index.js'
 
 /**
- * Curried path selector returned by `matchBy.handler<TValue>()`.
+ * Curried path selector returned by `matcherBy<TValue>()`.
  */
 export interface MatchByHandlerFactory<TValue> {
   <const TPath extends MatchByPath<TValue>>(
@@ -43,15 +43,15 @@ export interface MatchByHandlerFactory<TValue> {
  *
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/match-by.md
  */
-function matchBySync<const TValue, const TPath extends MatchByPath<TValue>>(
+export function matchBy<const TValue, const TPath extends MatchByPath<TValue>>(
   value: TValue,
   path: TPath & MatchByPathArgument<TValue, TPath>,
 ): SyncMatchByBuilder<TValue, TPath, TValue, never>
-function matchBySync<const TValue, const TPath extends PropertyPath>(
+export function matchBy<const TValue, const TPath extends PropertyPath>(
   value: TValue,
   path: TPath & MatchByPathArgument<TValue, TPath>,
 ): SyncMatchByBuilder<TValue, TPath, TValue, never>
-function matchBySync(value: unknown, path: PropertyPath): unknown {
+export function matchBy(value: unknown, path: PropertyPath): unknown {
   return new SyncMatchByBuilderImpl(value, path)
 }
 
@@ -62,15 +62,15 @@ function matchBySync(value: unknown, path: PropertyPath): unknown {
  *
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/guides/promises.md#dispatch-on-a-promised-discriminant
  */
-function matchByPromise<const TInput, const TPath extends MatchByPath<Awaited<TInput>>>(
+export function matchByAsync<const TInput, const TPath extends MatchByPath<Awaited<TInput>>>(
   value: TInput,
   path: TPath & MatchByPathArgument<Awaited<TInput>, TPath>,
 ): PromiseMatchByBuilder<TInput, TPath, Awaited<TInput>, never>
-function matchByPromise<const TInput, const TPath extends PropertyPath>(
+export function matchByAsync<const TInput, const TPath extends PropertyPath>(
   value: TInput,
   path: TPath & MatchByPathArgument<Awaited<TInput>, TPath>,
 ): PromiseMatchByBuilder<TInput, TPath, Awaited<TInput>, never>
-function matchByPromise(value: unknown, path: PropertyPath): unknown {
+export function matchByAsync(value: unknown, path: PropertyPath): unknown {
   return new PromiseMatchByBuilderImpl(value, path, [])
 }
 
@@ -81,22 +81,18 @@ function createMatchByHandlerForPath(path: PropertyPath): unknown {
 /**
  * Starts a reusable compiled discriminant matcher builder for `TValue`.
  *
- * Call `matchBy.handler<Action>()('type')`, attach `.with(...)` or `.cases({...})`,
+ * Call `matcherBy<Action>()('type')`, attach `.with(...)` or `.cases({...})`,
  * and receive a reusable `(value: Action) => Output` function with full
  * contextual handler inference and zero per-call builder allocation.
  */
-function matchByHandler<TValue>(): MatchByHandlerFactory<TValue>
-function matchByHandler(): unknown {
+export function matcherBy<TValue>(): MatchByHandlerFactory<TValue>
+export function matcherBy(): unknown {
   return createMatchByHandlerForPath
 }
 
-const matchByValue = Object.assign(matchBySync, {
-  promise: matchByPromise,
-  handler: matchByHandler,
-})
-
-export { matchByValue as matchBy }
-export type MatchByFunction = typeof matchByValue
+export type MatchByFunction = typeof matchBy
+export type MatchByAsyncFunction = typeof matchByAsync
+export type MatcherByFunction = typeof matcherBy
 export type { MatchByPath, MatchPromiseResult, UnsetReturnType }
 export type { MatchByBuilder } from './types.js'
 export type { PromiseMatchByBuilder } from './promise-builder.js'

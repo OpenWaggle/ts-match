@@ -5,7 +5,7 @@
 ## Language
 
 **Matcher**:
-A fluent builder created by `match(value)`, `match.promise(value)`, `matchBy(value, path)`, or `matchBy.promise(value, path)`.
+A fluent builder created by `match(value)`, `matchAsync(value)`, `matchBy(value, path)`, or `matchByAsync(value, path)`.
 _Avoid_: router, switch wrapper, matcher object when referring to the fluent API generally
 
 **Value**:
@@ -61,11 +61,11 @@ _Avoid_: aggregate select, repeated selection, extraction
 _Avoid_: parser, decoder
 
 **Promise builder**:
-A matcher created by `match.promise(...)` or `matchBy.promise(...)` that resolves maybe-promise input and promise-normalizes terminal output.
-_Avoid_: async matcher; the public API name is promise, not async
+A matcher created by `matchAsync(...)` or `matchByAsync(...)` that resolves maybe-promise input and promise-normalizes terminal output.
+_Avoid_: promise-only terminology that drops the `matchAsync` / `matchByAsync` entry-point names
 
 **Compiled handler**:
-A reusable matcher function built once with `match.handler<T>()` or `matchBy.handler<T>()(path)` and finalized with a **Terminal**.
+A reusable matcher function built once with `matcher<T>()` or `matcherBy<T>()(path)` and finalized with a **Terminal**.
 _Avoid_: cached matcher, factory matcher
 
 **Terminal**:
@@ -108,5 +108,5 @@ _Avoid_: negative test when referring to published diagnostic examples
 
 - "case" and "branch" are easy to blur — resolved: **Branch** means a structural `match(...).with/when` clause; **Case** means a `matchBy(...).cases/partial` entry.
 - "tag" and "key" are easy to blur — resolved: **Tag** is the selected runtime discriminant value; **key** is an object property name or case-map property key.
-- "async matcher" was superseded by **Promise builder** — use `match.promise(...)` and `matchBy.promise(...)` terminology.
+- v1 attached `.promise` and `.handler` onto `match` and `matchBy`; v2 (ADR 0008) splits them into standalone `matchAsync`, `matchByAsync`, `matcher`, and `matcherBy` entry points so sync bundles tree-shake promise and compiled-handler code.
 - "selection" and "collection capture" are easy to blur — resolved: **Selection** means one `P.select(...)` capture; **Collection capture** means many values captured by `P.collect(...)`.
