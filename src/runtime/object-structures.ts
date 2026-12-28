@@ -11,9 +11,8 @@ import {
   readProperty,
   repeatedOptions,
 } from './core.js'
+import { getCaptureEngine } from './capture-hook.js'
 import type { SelectionState } from './selection.js'
-import { captureUndefinedSelections } from './undefined-captures.js'
-import { ensureCollectedArrays } from './selection-rules.js'
 
 export type { PatternMatcher }
 
@@ -40,7 +39,7 @@ function restTupleMatches(
   for (let valueIndex = startIndex; valueIndex < value.length; valueIndex += 1) {
     if (!matcher(value[valueIndex], restPattern, selection, options)) return false
   }
-  ensureCollectedArrays(selection, restPattern)
+  if (selection) getCaptureEngine()?.ensureCollected(selection, restPattern)
   return true
 }
 
@@ -102,13 +101,13 @@ function optionalPropertyMatches(
   options: MatchOptions,
 ) {
   if (!(key in value)) {
-    if (selection) captureUndefinedSelections(propertyPattern.pattern, selection, options)
+    if (selection) getCaptureEngine()?.captureUndefined(propertyPattern.pattern, selection, options)
     return true
   }
 
   const propertyValue = readProperty(value, key)
   if (propertyValue === undefined) {
-    if (selection) captureUndefinedSelections(propertyPattern.pattern, selection, options)
+    if (selection) getCaptureEngine()?.captureUndefined(propertyPattern.pattern, selection, options)
     return true
   }
 
@@ -276,8 +275,9 @@ export function recordMatches(
   }
 
   if (selection) {
-    ensureCollectedArrays(selection, keyPattern)
-    ensureCollectedArrays(selection, valuePattern)
+    const engine = getCaptureEngine()
+    engine?.ensureCollected(selection, keyPattern)
+    engine?.ensureCollected(selection, valuePattern)
   }
   return true
 }

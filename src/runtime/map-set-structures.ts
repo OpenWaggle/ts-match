@@ -1,7 +1,7 @@
 import type { MapEntryPattern } from '../types/index.js'
+import { getCaptureEngine } from './capture-hook.js'
 import { type MatchOptions, repeatedOptions } from './core.js'
-import { cloneSelection, commitSelection, type SelectionState } from './selection.js'
-import { ensureCollectedArrays } from './selection-rules.js'
+import type { SelectionState } from './selection.js'
 import type { PatternMatcher } from './object-structures.js'
 
 /**
@@ -21,13 +21,14 @@ function mapEntryMatches(
 ) {
   const [keyPattern, valuePattern] = clause
 
-  if (selection) {
-    const entrySelection = cloneSelection(selection)
+  const engine = selection ? getCaptureEngine() : undefined
+  if (selection && engine) {
+    const entrySelection = engine.clone(selection)
     if (
       matcher(entry[0], keyPattern, entrySelection, repeatedOptions(options)) &&
       matcher(entry[1], valuePattern, entrySelection, repeatedOptions(options))
     ) {
-      commitSelection(selection, entrySelection)
+      engine.commit(selection, entrySelection)
       return true
     }
     return false
@@ -66,8 +67,9 @@ export function homogeneousMapMatches(
   }
 
   if (selection) {
-    ensureCollectedArrays(selection, keyPattern)
-    ensureCollectedArrays(selection, valuePattern)
+    const engine = getCaptureEngine()
+    engine?.ensureCollected(selection, keyPattern)
+    engine?.ensureCollected(selection, valuePattern)
   }
   return true
 }
@@ -112,7 +114,7 @@ export function requiredMapEntriesMatch(
     usedIndexes.add(consumedIndex)
   }
 
-  if (selection) ensureCollectedArrays(selection, entries)
+  if (selection) getCaptureEngine()?.ensureCollected(selection, entries)
   return true
 }
 
@@ -138,7 +140,7 @@ export function homogeneousSetMatches(
     if (!matcher(setValue, valuePattern, selection, itemOptions)) return false
   }
 
-  if (selection) ensureCollectedArrays(selection, valuePattern)
+  if (selection) getCaptureEngine()?.ensureCollected(selection, valuePattern)
   return true
 }
 
@@ -153,6 +155,23 @@ export function homogeneousSetMatches(
  * @param options - Structural matching options for nested checks.
  * @returns `true` when every required clause consumes one distinct Set value.
  */
+function setValueMatches(
+  matcher: PatternMatcher,
+  runtimeValue: unknown,
+  valuePattern: unknown,
+  selection: SelectionState | undefined,
+  options: MatchOptions,
+) {
+  const engine = selection ? getCaptureEngine() : undefined
+  if (selection && engine) {
+    const valueSelection = engine.clone(selection)
+    if (!matcher(runtimeValue, valuePattern, valueSelection, options)) return false
+    engine.commit(selection, valueSelection)
+    return true
+  }
+  return matcher(runtimeValue, valuePattern, undefined, options)
+}
+
 export function requiredSetValuesMatch(
   matcher: PatternMatcher,
   value: unknown,
@@ -172,13 +191,7 @@ export function requiredSetValuesMatch(
     let consumedIndex: number | undefined
     for (let index = 0; index < runtimeValues.length; index += 1) {
       if (usedIndexes.has(index)) continue
-      if (selection) {
-        const valueSelection = cloneSelection(selection)
-        if (!matcher(runtimeValues[index], valuePattern, valueSelection, itemOptions)) continue
-        commitSelection(selection, valueSelection)
-      } else if (!matcher(runtimeValues[index], valuePattern, undefined, itemOptions)) {
-        continue
-      }
+      if (!setValueMatches(matcher, runtimeValues[index], valuePattern, selection, itemOptions)) continue
       consumedIndex = index
       break
     }
@@ -187,6 +200,6 @@ export function requiredSetValuesMatch(
     usedIndexes.add(consumedIndex)
   }
 
-  if (selection) ensureCollectedArrays(selection, patterns)
+  if (selection) getCaptureEngine()?.ensureCollected(selection, patterns)
   return true
 }

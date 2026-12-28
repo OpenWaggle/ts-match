@@ -1,20 +1,8 @@
 import { freezePattern } from './base.js'
 import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import { getCaptureEngine } from '../runtime/capture-hook.js'
 import { repeatedOptions, type MatchOptions, type PatternMatcher, type PatternMatchFn } from '../runtime/core.js'
-import {
-  checkpointSelection,
-  cloneSelection,
-  commitSelection,
-  restoreSelection,
-  type SelectionState,
-} from '../runtime/selection.js'
-import {
-  ensureCollectedArrays,
-  isValidatedContainer,
-  markValidatedContainer,
-  validateContainerPattern,
-} from '../runtime/selection-rules.js'
-import { captureUndefinedSelections } from '../runtime/undefined-captures.js'
+import type { SelectionState } from '../runtime/selection.js'
 import type {
   ArrayPattern,
   BuiltInPattern,
@@ -32,16 +20,17 @@ import type { PatternListArgument } from './arguments.js'
 
 const matchUnionPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'union') return false
+  const engine = selection ? getCaptureEngine() : undefined
   for (let index = 0; index < pattern.patterns.length; index += 1) {
     const option = pattern.patterns[index]
-    if (!selection) {
+    if (!selection || !engine) {
       if (matcher(value, option, undefined, options)) return true
       continue
     }
 
-    const branchSelection = cloneSelection(selection)
+    const branchSelection = engine.clone(selection)
     if (matcher(value, option, branchSelection, options)) {
-      commitSelection(selection, branchSelection)
+      engine.commit(selection, branchSelection)
       return true
     }
   }
@@ -50,36 +39,34 @@ const matchUnionPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPatte
 
 const matchIntersectionPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'intersection') return false
-  if (!selection) {
+  const engine = selection ? getCaptureEngine() : undefined
+  if (!selection || !engine) {
     for (let index = 0; index < pattern.patterns.length; index += 1) {
       if (!matcher(value, pattern.patterns[index], undefined, options)) return false
     }
     return true
   }
 
-  const checkpoint = checkpointSelection(selection)
+  const checkpoint = engine.checkpoint(selection)
   for (let index = 0; index < pattern.patterns.length; index += 1) {
     if (!matcher(value, pattern.patterns[index], selection, options)) {
-      restoreSelection(selection, checkpoint)
+      engine.restore(selection, checkpoint)
       return false
     }
   }
   return true
 }
 
-const matchExcludePattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, _selection, options) => {
+const matchExcludePattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'exclude') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   return !matcher(value, pattern.pattern, undefined, options)
 }
 
 const matchOptionalPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'optional') return false
   if (value !== undefined) return matcher(value, pattern.pattern, selection, options)
-  if (selection) captureUndefinedSelections(pattern.pattern, selection, options)
+  if (selection) getCaptureEngine()?.captureUndefined(pattern.pattern, selection, options)
   return true
 }
 
@@ -96,25 +83,19 @@ function matchArrayItems(
   for (let index = 0; index < value.length; index += 1) {
     if (!matcher(value[index], itemPattern, selection, itemOptions)) return false
   }
-  if (selection) ensureCollectedArrays(selection, itemPattern)
+  if (selection) getCaptureEngine()?.ensureCollected(selection, itemPattern)
   return true
 }
 
 const matchArrayPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'array') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   return matchArrayItems(matcher, value, pattern.item, false, selection, options)
 }
 
 const matchNonEmptyArrayPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'non-empty-array') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   return matchArrayItems(matcher, value, pattern.item, true, selection, options)
 }
 

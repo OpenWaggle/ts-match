@@ -1,5 +1,6 @@
 import { freezePattern, PAIR_ARITY } from './base.js'
 import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import { getCaptureEngine } from '../runtime/capture-hook.js'
 import type { PatternMatchFn } from '../runtime/core.js'
 import {
   homogeneousMapMatches,
@@ -7,7 +8,6 @@ import {
   requiredMapEntriesMatch,
   requiredSetValuesMatch,
 } from '../runtime/map-set-structures.js'
-import { isValidatedContainer, markValidatedContainer, validateContainerPattern } from '../runtime/selection-rules.js'
 import type {
   BuiltInPattern,
   EntryMapPattern,
@@ -19,10 +19,7 @@ import type { MapPatternArgument, MapPatternFromArgs, SetPatternArgument, SetPat
 
 const matchMapPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'map') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   if (pattern.mode === 'homogeneous') {
     return homogeneousMapMatches(matcher, value, pattern.key, pattern.value, selection, options)
   }
@@ -31,10 +28,7 @@ const matchMapPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern
 
 const matchSetPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
   if (pattern[PATTERN_TOKEN] !== 'set') return false
-  if (!isValidatedContainer(pattern)) {
-    validateContainerPattern(pattern)
-    markValidatedContainer(pattern)
-  }
+  if (selection) getCaptureEngine()?.validateContainer(pattern)
   if (pattern.mode === 'homogeneous') {
     return homogeneousSetMatches(matcher, value, pattern.values[0], selection, options)
   }
