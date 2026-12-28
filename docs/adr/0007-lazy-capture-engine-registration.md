@@ -14,7 +14,7 @@ Introduce a tiny hook module (`src/runtime/capture-hook.ts`, ~60 B minified) hol
 
 - `src/runtime/index.ts`, `object-structures.ts`, `map-set-structures.ts`, and all non-capture `P.*` helpers read `getCaptureEngine()` instead of importing `selection.ts`, `selection-rules.ts`, `undefined-captures.ts`, or `pattern-cache.ts` directly.
 - `pSelect(...)` and `pCollect(...)` call `registerCaptureEngine(CAPTURE_ENGINE)` inside their function bodies (no module-level side effects, preserving `sideEffects: false` tree-shaking).
-- Because a pattern cannot contain a `P.select(...)` or `P.collect(...)` instance until one of those functions has been called, `getCaptureEngine()` is always defined before any capture pattern is matched, and remains `undefined` in programs that never call `P.select` or `P.collect`.
+- Because a pattern cannot contain a `P.select(...)` or `P.collect(...)` instance until one of those functions has been called, `getCaptureEngine()` is normally defined before any capture pattern is matched. If a process's very first `P.select(...)` or `P.collect(...)` call happens lazily inside an object-pattern accessor getter during a match, `matchesPatternWithSelectionValidation` and `attemptSingleMatch` re-check `getCaptureEngine()` after evaluation and replay through the newly registered engine. An unvisited lazy getter (for example under an absent `P.optional(...)` or empty container before any capture helper has ever run) cannot register the engine until invoked.
 - Match-time placement validation and error messages stay identical (`selection` is defined for every pattern containing captures, so container validation runs at the exact same point as before).
 
 ## Consequences

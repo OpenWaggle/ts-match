@@ -40,14 +40,18 @@ export function matchesPattern(
 export function matchesPatternWithSelectionValidation(value: unknown, pattern: unknown): boolean {
   const engine = getCaptureEngine()
   if (engine !== undefined) return engine.matches(matchesPattern, value, pattern)
-  return matchesPattern(value, pattern)
+  const matched = matchesPattern(value, pattern)
+  const lateEngine = getCaptureEngine()
+  if (lateEngine !== undefined) return lateEngine.matches(matchesPattern, value, pattern)
+  return matched
 }
 
 /**
  * Creates a pre-analyzed reusable predicate for curried `isMatching(pattern)`.
  *
  * Transitively immutable built-in `P.*` patterns without captures avoid per-call
- * capture analysis and selection-state allocation on every invocation.
+ * capture analysis and selection-state allocation on every invocation, including
+ * guards created before `P.select`/`P.collect` registers the capture engine.
  */
 export function createPatternMatcher(pattern: unknown) {
   if (!isObject(pattern)) {
@@ -55,7 +59,16 @@ export function createPatternMatcher(pattern: unknown) {
   }
   const engine = getCaptureEngine()
   if (engine !== undefined) return engine.createMatcher(matchesPattern, pattern)
-  return (candidate: unknown) => matchesPatternWithSelectionValidation(candidate, pattern)
+  let compiled: ((candidate: unknown) => boolean) | undefined
+  return (candidate: unknown) => {
+    if (compiled !== undefined) return compiled(candidate)
+    const activeEngine = getCaptureEngine()
+    if (activeEngine !== undefined) {
+      compiled = activeEngine.createMatcher(matchesPattern, pattern)
+      return compiled(candidate)
+    }
+    return matchesPatternWithSelectionValidation(candidate, pattern)
+  }
 }
 
 /**
@@ -64,7 +77,10 @@ export function createPatternMatcher(pattern: unknown) {
 export function attemptSingleMatch(value: unknown, pattern: unknown): MatchAttempt {
   const engine = getCaptureEngine()
   if (engine !== undefined) return engine.attempt(matchesPattern, value, pattern)
-  return matchesPattern(value, pattern) ? { matched: true, payload: value } : UNMATCHED_ATTEMPT
+  const matched = matchesPattern(value, pattern)
+  const lateEngine = getCaptureEngine()
+  if (lateEngine !== undefined) return lateEngine.attempt(matchesPattern, value, pattern)
+  return matched ? { matched: true, payload: value } : UNMATCHED_ATTEMPT
 }
 
 /**

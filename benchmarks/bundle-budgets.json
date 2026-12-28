@@ -23,9 +23,9 @@
       "brotli": 1647
     },
     "{ assertMatching }": {
-      "minified": 11188,
-      "gzip": 3547,
-      "brotli": 3228
+      "minified": 11240,
+      "gzip": 3558,
+      "brotli": 3233
     },
     "{ group }": {
       "minified": 820,
@@ -33,14 +33,14 @@
       "brotli": 312
     },
     "{ isMatching }": {
-      "minified": 2468,
-      "gzip": 935,
-      "brotli": 829
+      "minified": 2620,
+      "gzip": 966,
+      "brotli": 861
     },
     "{ match }": {
-      "minified": 8605,
-      "gzip": 2842,
-      "brotli": 2606
+      "minified": 8657,
+      "gzip": 2852,
+      "brotli": 2611
     },
     "{ matchBy }": {
       "minified": 14962,
@@ -278,9 +278,9 @@
       "brotli": 134
     },
     "{ match, P }": {
-      "minified": 30657,
-      "gzip": 8645,
-      "brotli": 7913
+      "minified": 30709,
+      "gzip": 8659,
+      "brotli": 7922
     },
     "{ matchBy, P }": {
       "minified": 37877,
@@ -288,34 +288,34 @@
       "brotli": 9287
     },
     "{ match, matchBy, P }": {
-      "minified": 42238,
-      "gzip": 11025,
-      "brotli": 10047
+      "minified": 42289,
+      "gzip": 11034,
+      "brotli": 10063
     },
     "{ isMatching, P }": {
-      "minified": 24482,
-      "gzip": 6852,
-      "brotli": 6233
+      "minified": 24634,
+      "gzip": 6878,
+      "brotli": 6267
     },
     "{ assertMatching, P }": {
-      "minified": 32522,
-      "gzip": 9075,
-      "brotli": 8276
+      "minified": 32574,
+      "gzip": 9087,
+      "brotli": 8290
     },
     "{ match, matchBy, P, isMatching, assertMatching }": {
-      "minified": 48221,
-      "gzip": 12573,
-      "brotli": 11411
+      "minified": 48425,
+      "gzip": 12611,
+      "brotli": 11437
     },
     "everything": {
-      "minified": 49812,
-      "gzip": 12999,
-      "brotli": 11790
+      "minified": 50016,
+      "gzip": 13027,
+      "brotli": 11812
     },
     "subpath ./match": {
-      "minified": 8605,
-      "gzip": 2844,
-      "brotli": 2612
+      "minified": 8657,
+      "gzip": 2857,
+      "brotli": 2621
     },
     "subpath ./match-by": {
       "minified": 14962,
@@ -328,9 +328,9 @@
       "brotli": 6154
     },
     "subpath ./assertions": {
-      "minified": 11393,
-      "gzip": 3618,
-      "brotli": 3282
+      "minified": 11545,
+      "gzip": 3648,
+      "brotli": 3329
     },
     "subpath ./errors": {
       "minified": 5183,
@@ -343,54 +343,20 @@
       "brotli": 309
     },
     "subpath ./eslint": {
-      "minified": 18626,
-      "gzip": 5472,
-      "brotli": 4967
+      "minified": 18625,
+      "gzip": 5450,
+      "brotli": 4944
     },
     "require()": {
-      "minified": 75509,
-      "gzip": 17302,
-      "brotli": 15439
+      "minified": 75773,
+      "gzip": 17345,
+      "brotli": 15491
     }
   },
   "budgetReasons": {
     "budgets.{ P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ PatternMismatchError }": "Issue #61 (ADR 0006): Object.hasOwn pattern-token check and PATTERN_MATCHER export in shared token.ts.",
-    "budgets.{ pAny }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pBigint }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pBoolean }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.{ pCollect }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ pDate }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pError }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pExact }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pFalsy }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pFinite }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pInstanceOf }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pInteger }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pLiteral }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pNan }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pNull }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pNullish }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pNumber }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pRegex }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pRegexp }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pRest }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.{ pSelect }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.{ pString }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pSymbol }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporal }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalDuration }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalInstant }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalPlainDate }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalPlainDateTime }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalPlainMonthDay }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalPlainTime }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalPlainYearMonth }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTemporalZonedDateTime }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pTruthy }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pUndefined }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pWhen }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
-    "budgets.{ pWildcard }": "Issue #61 (ADR 0006): moved P.* runtime matchers from core match/isMatching/assertMatching onto pattern helpers, shifting matcher code into P.* bundles while shrinking core matcher bundles by 1.5-1.8 kB gzip.",
     "budgets.{ match, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
     "budgets.{ matchBy, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
     "budgets.{ match, matchBy, P }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
@@ -399,7 +365,6 @@
     "budgets.{ match, matchBy, P, isMatching, assertMatching }": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
     "budgets.everything": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
     "budgets.subpath ./patterns": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles.",
-    "budgets.subpath ./errors": "Issue #61 (ADR 0006): Object.hasOwn pattern-token check and PATTERN_MATCHER export in shared token.ts.",
     "budgets.require()": "Issue #62 (ADR 0007): lazy capture-engine registration via P.select/P.collect shifts capture bookkeeping out of core match/isMatching/assertMatching and non-capture P.* helpers (-2.4 to -2.6 kB gzip from core matchers) into pSelect/pCollect/P bundles."
   }
 }
