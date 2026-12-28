@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { assertMatching, P } from 'ts-match-stable'
-import { proposeBudget } from './budgets.js'
+import { proposeBudget, validateBudgetReasons } from './budgets.js'
 import { exitWithFailures, flagValue, hasFlag, readJsonFile } from './cli.js'
 import { CLI_ARGUMENT_OFFSET, JSON_INDENT_SPACES } from '../script-utils.js'
 import { runRuntimeBenchmark } from './runtime-run.js'
@@ -18,6 +18,7 @@ const runtimeBudgetsPattern = {
   policy: P.string,
   maxSlowdownVsTsPattern: P.number,
   lowerHintRatio: P.number,
+  budgetReasons: P.optional(P.record(P.string, P.string)),
   budgets: P.record(P.string, P.number),
 }
 const exceptionsPattern = {
@@ -45,10 +46,16 @@ function printSummaries(summaries: readonly RuntimeSummary[], budgets: Readonly<
   }
 }
 
-function gate(summaries: readonly RuntimeSummary[], budgets: RuntimeBudgets, reportOnly: boolean) {
+function gate(
+  summaries: readonly RuntimeSummary[],
+  budgets: RuntimeBudgets & { readonly budgetReasons?: Readonly<Record<string, string>> | undefined },
+  reportOnly: boolean,
+) {
   const exceptionsFile = readJsonFile(EXCEPTIONS_FILE)
   assertMatching(exceptionsPattern, exceptionsFile)
-  const { failures, hints } = evaluateRuntime(summaries, budgets, exceptionsFile.exceptions)
+  const { failures: runtimeFailures, hints } = evaluateRuntime(summaries, budgets, exceptionsFile.exceptions)
+  const validReasonKeys = new Set(Object.keys(budgets.budgets).map((scenario) => `budgets.${scenario}`))
+  const failures = [...runtimeFailures, ...validateBudgetReasons(budgets.budgetReasons, validReasonKeys, 'runtime')]
   for (const hint of hints) console.log(`hint: ${hint}`)
   if (reportOnly) {
     for (const failure of failures) console.log(`report-only: ${failure}`)

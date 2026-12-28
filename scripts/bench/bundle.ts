@@ -1,5 +1,5 @@
 import { assertMatching, P } from 'ts-match-stable'
-import { evaluateCeilings, type CeilingMeasurement } from './budgets.js'
+import { evaluateCeilings, validateBudgetReasons, type CeilingMeasurement } from './budgets.js'
 import { measureBundles, type BundleMeasurement, type BundleSizes } from './bundle-measure.js'
 import { exitWithFailures, flagValue, hasFlag, readJsonFile } from './cli.js'
 import { CLI_ARGUMENT_OFFSET, JSON_INDENT_SPACES } from '../script-utils.js'
@@ -11,7 +11,12 @@ const SIZE_WIDTH = 10
 const METRICS: readonly (keyof BundleSizes)[] = ['minified', 'gzip', 'brotli']
 
 const sizesPattern = { minified: P.number, gzip: P.number, brotli: P.number }
-const bundleBudgetsPattern = { policy: P.string, lowerHintRatio: P.number, budgets: P.record(P.string, sizesPattern) }
+const bundleBudgetsPattern = {
+  policy: P.string,
+  lowerHintRatio: P.number,
+  budgetReasons: P.optional(P.record(P.string, P.string)),
+  budgets: P.record(P.string, sizesPattern),
+}
 
 const bytes = (value: number) => `${value.toLocaleString('en-US')} B`
 
@@ -62,7 +67,10 @@ function checkBudgets(measurements: readonly BundleMeasurement[]): readonly stri
     formatValue: bytes,
   })
   for (const hint of report.hints) console.log(`hint: ${hint}`)
-  return report.failures
+  const validReasonKeys = new Set(
+    Object.keys(file.budgets).flatMap((id) => [`budgets.${id}`, ...METRICS.map((metric) => `budgets.${id}.${metric}`)]),
+  )
+  return [...report.failures, ...validateBudgetReasons(file.budgetReasons, validReasonKeys, 'bundle')]
 }
 
 function proposeBudgets(measurements: readonly BundleMeasurement[]) {

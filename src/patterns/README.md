@@ -1,17 +1,18 @@
 # Patterns Module
 
-Owns the `P` namespace, named `p*` Pattern helpers, and Pattern helper object construction.
+Owns the `P` namespace, named `p*` Pattern helpers, Pattern helper object construction, and each helper's pattern-owned runtime matcher (ADR 0006).
 
 Start here:
 
 - `index.ts` exposes the public Pattern helper surface.
-- `token.ts` owns the Pattern helper runtime token.
+- `token.ts` owns the global `PATTERN_TOKEN` and `PATTERN_MATCHER` runtime symbols.
 - `base.ts` owns Pattern freezing and small helper constants.
-- `primitives.ts` owns primitive, literal, regex, date, error, and Temporal Pattern helpers.
-- `combinators.ts` owns union, exclude, optional, and repeated array helpers.
-- `collections.ts` owns map and set Pattern helpers.
-- `selection.ts` owns guards, instance checks, Selection, Collection capture, records, and non-empty records.
-- `tuple-exact.ts` owns tuple, rest, and exact Pattern helpers.
+- `primitive-matchers.ts` owns standalone runtime matcher functions for primitive, literal, regex, date, error, and Temporal helpers.
+- `primitives.ts` owns primitive, literal, regex, date, error, and Temporal Pattern helpers (`/* @__PURE__ */` so unused `p*` helpers tree-shake).
+- `combinators.ts` owns union, intersection, exclude, optional, and repeated array helpers and their matchers.
+- `collections.ts` owns Map and Set Pattern helpers and their matchers.
+- `selection.ts` owns guards, instance checks, Selection, Collection capture, records, and non-empty records and their matchers.
+- `tuple-exact.ts` owns tuple, rest, and exact Pattern helpers and their matchers.
 - `arguments.ts` owns helper argument types.
 
-Do not put runtime matching semantics here; use `src/runtime/`.
+Keep shared structural/capture primitives in `src/runtime/`; attach each `P.*` helper's matcher to the pattern object via `PATTERN_MATCHER`.

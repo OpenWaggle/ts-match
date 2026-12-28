@@ -1,7 +1,23 @@
 import { freezePattern } from './base.js'
-import { PATTERN_TOKEN } from './token.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import { repeatedOptions, type MatchOptions, type PatternMatcher, type PatternMatchFn } from '../runtime/core.js'
+import {
+  checkpointSelection,
+  cloneSelection,
+  commitSelection,
+  restoreSelection,
+  type SelectionState,
+} from '../runtime/selection.js'
+import {
+  ensureCollectedArrays,
+  isValidatedContainer,
+  markValidatedContainer,
+  validateContainerPattern,
+} from '../runtime/selection-rules.js'
+import { captureUndefinedSelections } from '../runtime/undefined-captures.js'
 import type {
   ArrayPattern,
+  BuiltInPattern,
   ExcludePattern,
   ExcludePatternArgument,
   IntersectionPattern,
@@ -13,6 +29,94 @@ import type {
   UnionPattern,
 } from '../types/index.js'
 import type { PatternListArgument } from './arguments.js'
+
+const matchUnionPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'union') return false
+  for (let index = 0; index < pattern.patterns.length; index += 1) {
+    const option = pattern.patterns[index]
+    if (!selection) {
+      if (matcher(value, option, undefined, options)) return true
+      continue
+    }
+
+    const branchSelection = cloneSelection(selection)
+    if (matcher(value, option, branchSelection, options)) {
+      commitSelection(selection, branchSelection)
+      return true
+    }
+  }
+  return false
+}
+
+const matchIntersectionPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'intersection') return false
+  if (!selection) {
+    for (let index = 0; index < pattern.patterns.length; index += 1) {
+      if (!matcher(value, pattern.patterns[index], undefined, options)) return false
+    }
+    return true
+  }
+
+  const checkpoint = checkpointSelection(selection)
+  for (let index = 0; index < pattern.patterns.length; index += 1) {
+    if (!matcher(value, pattern.patterns[index], selection, options)) {
+      restoreSelection(selection, checkpoint)
+      return false
+    }
+  }
+  return true
+}
+
+const matchExcludePattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, _selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'exclude') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  return !matcher(value, pattern.pattern, undefined, options)
+}
+
+const matchOptionalPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'optional') return false
+  if (value !== undefined) return matcher(value, pattern.pattern, selection, options)
+  if (selection) captureUndefinedSelections(pattern.pattern, selection, options)
+  return true
+}
+
+function matchArrayItems(
+  matcher: PatternMatcher,
+  value: unknown,
+  itemPattern: unknown,
+  requireNonEmpty: boolean,
+  selection: SelectionState | undefined,
+  options: MatchOptions,
+) {
+  if (!Array.isArray(value) || (requireNonEmpty && value.length === 0)) return false
+  const itemOptions = repeatedOptions(options)
+  for (let index = 0; index < value.length; index += 1) {
+    if (!matcher(value[index], itemPattern, selection, itemOptions)) return false
+  }
+  if (selection) ensureCollectedArrays(selection, itemPattern)
+  return true
+}
+
+const matchArrayPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'array') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  return matchArrayItems(matcher, value, pattern.item, false, selection, options)
+}
+
+const matchNonEmptyArrayPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'non-empty-array') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  return matchArrayItems(matcher, value, pattern.item, true, selection, options)
+}
 
 /**
  * Matches when any supplied pattern matches.
@@ -39,7 +143,11 @@ export function pUnion<const TPatterns extends readonly [unknown, ...unknown[]]>
 ): UnionPattern<TPatterns>
 export function pUnion(...patterns: readonly [unknown, ...unknown[]]): UnionPattern<readonly [unknown, ...unknown[]]> {
   if (patterns.length === 0) throw new TypeError('P.union(...) requires at least one pattern.')
-  return freezePattern({ [PATTERN_TOKEN]: 'union', patterns: Object.freeze([...patterns]) })
+  return freezePattern({
+    [PATTERN_TOKEN]: 'union',
+    [PATTERN_MATCHER]: matchUnionPattern,
+    patterns: Object.freeze([...patterns]),
+  })
 }
 
 /**
@@ -67,7 +175,11 @@ export function pIntersection(
   ...patterns: readonly [unknown, ...unknown[]]
 ): IntersectionPattern<readonly [unknown, ...unknown[]]> {
   if (patterns.length === 0) throw new TypeError('P.intersection(...) requires at least one pattern.')
-  return freezePattern({ [PATTERN_TOKEN]: 'intersection', patterns: Object.freeze([...patterns]) })
+  return freezePattern({
+    [PATTERN_TOKEN]: 'intersection',
+    [PATTERN_MATCHER]: matchIntersectionPattern,
+    patterns: Object.freeze([...patterns]),
+  })
 }
 
 /**
@@ -89,7 +201,7 @@ export function pIntersection(
 export function pExclude<const TPattern>(
   pattern: TPattern & ExcludePatternArgument<TPattern>,
 ): ExcludePattern<TPattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'exclude', pattern })
+  return freezePattern({ [PATTERN_TOKEN]: 'exclude', [PATTERN_MATCHER]: matchExcludePattern, pattern })
 }
 
 /**
@@ -111,7 +223,7 @@ export function pExclude<const TPattern>(
 export function pOptional<const TPattern>(
   pattern: TPattern & PatternStructureArgument<TPattern, true>,
 ): OptionalPattern<TPattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'optional', pattern })
+  return freezePattern({ [PATTERN_TOKEN]: 'optional', [PATTERN_MATCHER]: matchOptionalPattern, pattern })
 }
 
 /**
@@ -133,7 +245,7 @@ export function pOptional<const TPattern>(
 export function pArray<const TPattern>(
   item: TPattern & RepeatedPatternArgument<TPattern, 'P.array'>,
 ): ArrayPattern<TPattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'array', item })
+  return freezePattern({ [PATTERN_TOKEN]: 'array', [PATTERN_MATCHER]: matchArrayPattern, item })
 }
 
 /**
@@ -154,5 +266,5 @@ export function pArray<const TPattern>(
 export function pNonEmptyArray<const TPattern>(
   item: TPattern & RepeatedPatternArgument<TPattern, 'P.nonEmptyArray'>,
 ): NonEmptyArrayPattern<TPattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'non-empty-array', item })
+  return freezePattern({ [PATTERN_TOKEN]: 'non-empty-array', [PATTERN_MATCHER]: matchNonEmptyArrayPattern, item })
 }

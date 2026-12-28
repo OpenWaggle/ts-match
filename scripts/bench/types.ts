@@ -1,5 +1,5 @@
 import { assertMatching, P } from 'ts-match-stable'
-import { evaluateCeilings, proposeBudget } from './budgets.js'
+import { evaluateCeilings, proposeBudget, validateBudgetReasons } from './budgets.js'
 import { exitWithFailures, flagValue, hasFlag, readJsonFile } from './cli.js'
 import { CLI_ARGUMENT_OFFSET, JSON_INDENT_SPACES } from '../script-utils.js'
 import {
@@ -21,6 +21,7 @@ const COLUMN_WIDTHS = [24, 10, 9, 12, 9, 9, 7] as const
 const typeBudgetsPattern = {
   policy: P.string,
   lowerHintRatio: P.number,
+  budgetReasons: P.optional(P.record(P.string, P.string)),
   '6': P.record(P.string, P.number),
   '7': P.record(P.string, P.number),
 }
@@ -69,6 +70,11 @@ function checkBudgets(measurements: readonly TypeMeasurement[], compilers: reado
     for (const hint of report.hints) console.log(`hint: ${hint}`)
     failures.push(...report.failures)
   }
+  const validReasonKeys = new Set([
+    ...Object.keys(budgets['6']).map((scenario) => `6.${scenario}`),
+    ...Object.keys(budgets['7']).map((scenario) => `7.${scenario}`),
+  ])
+  failures.push(...validateBudgetReasons(budgets.budgetReasons, validReasonKeys, 'types'))
   return failures
 }
 

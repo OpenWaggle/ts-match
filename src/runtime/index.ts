@@ -1,4 +1,5 @@
-import { NORMAL_OPTIONS, isObject, isPattern, type MatchOptions } from './core.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from '../patterns/token.js'
+import { NORMAL_OPTIONS, isMatchablePattern, isObject, isPattern, type MatchOptions } from './core.js'
 import { selectedPayload, type SelectionState } from './selection.js'
 import {
   COLLECT_FLAG,
@@ -9,7 +10,6 @@ import {
   openAttemptSummaries,
 } from './pattern-cache.js'
 import { validatePatternCaptureUsage } from './selection-rules.js'
-import { matchBuiltInPattern } from './built-ins.js'
 import { matchTuple, objectPatternMatches } from './object-structures.js'
 import { describePatternMismatchWithMatcher, type MismatchDetail } from './mismatch.js'
 
@@ -25,9 +25,12 @@ export function matchesPattern(
   selection: SelectionState | undefined = undefined,
   options: MatchOptions = NORMAL_OPTIONS,
 ): boolean {
-  if (isPattern(pattern)) return matchBuiltInPattern(matchesPattern, value, pattern, selection, options)
-  if (Array.isArray(pattern)) return matchTuple(matchesPattern, value, pattern, selection, options)
-  if (isObject(pattern)) return objectPatternMatches(matchesPattern, value, pattern, selection, options)
+  if (isObject(pattern)) {
+    if (isMatchablePattern(pattern)) return pattern[PATTERN_MATCHER](matchesPattern, value, pattern, selection, options)
+    if (Array.isArray(pattern)) return matchTuple(matchesPattern, value, pattern, selection, options)
+    if (pattern[PATTERN_TOKEN] !== undefined && Object.hasOwn(pattern, PATTERN_TOKEN)) return false
+    return objectPatternMatches(matchesPattern, value, pattern, selection, options)
+  }
   return Object.is(value, pattern)
 }
 

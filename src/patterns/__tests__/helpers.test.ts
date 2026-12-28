@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isMatching, match, P } from '../../index.js'
+import { assertMatching, isMatching, match, P } from '../../index.js'
 
 describe('pattern helpers', () => {
   it('matches wildcard, literals, primitive helpers, null, undefined, booleans, symbols, and bigint', () => {
@@ -182,5 +182,33 @@ describe('pattern helpers', () => {
         .with(P.record(P.string, P.number), () => true)
         .otherwise(() => false),
     ).toBe(false)
+  })
+
+  it('dispatches built-in patterns through PATTERN_MATCHER and ignores token-only or inherited fakes', () => {
+    const patternToken = Symbol.for('@openwaggle/ts-match.pattern')
+    const matcherToken = Symbol.for('@openwaggle/ts-match.matcher')
+    expect(typeof Reflect.get(P.string, matcherToken)).toBe('function')
+
+    const forgedTokenOnly = Object.freeze({ [patternToken]: 'primitive', primitive: 'string' })
+    expect(isMatching(forgedTokenOnly, 'hello')).toBe(false)
+    expect(isMatching(forgedTokenOnly, { primitive: 'string' })).toBe(false)
+    expect(() => assertMatching(forgedTokenOnly, 'hello')).toThrow(/pattern is missing a runtime matcher/u)
+
+    const forgedOptional = Object.freeze({ [patternToken]: 'optional', pattern: P.number })
+    expect(isMatching({ a: forgedOptional }, {})).toBe(false)
+    expect(isMatching({ a: forgedOptional }, { a: 1 })).toBe(false)
+
+    const forgedRest = Object.freeze({ [patternToken]: 'rest', pattern: P.number })
+    expect(isMatching([forgedRest], [1, 2])).toBe(false)
+    expect(isMatching([forgedRest], [])).toBe(false)
+
+    const forgedCollect = Object.freeze({ [patternToken]: 'collect', name: 'x', pattern: P.string })
+    expect(isMatching(forgedCollect, 'hello')).toBe(false)
+
+    const inheritedTokenOnly = Object.assign(Object.create({ [patternToken]: 'primitive', primitive: 'string' }), {
+      role: 'admin',
+    })
+    expect(isMatching(inheritedTokenOnly, 'hello')).toBe(false)
+    expect(isMatching(inheritedTokenOnly, { role: 'admin' })).toBe(true)
   })
 })

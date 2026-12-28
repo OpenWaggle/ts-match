@@ -1,12 +1,25 @@
 import { freezePattern } from './base.js'
-import { PATTERN_TOKEN } from './token.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import { exactOptions, type PatternMatchFn } from '../runtime/core.js'
+import { matchTuple } from '../runtime/object-structures.js'
 import type {
+  BuiltInPattern,
   ExactPattern,
   PatternStructureArgument,
   RestPattern,
   TuplePattern,
   TuplePatternArgument,
 } from '../types/index.js'
+
+const matchTuplePattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) =>
+  pattern[PATTERN_TOKEN] === 'tuple' && matchTuple(matcher, value, pattern.items, selection, options)
+
+const matchRestPattern: PatternMatchFn = () => {
+  throw new TypeError('P.rest(pattern) can only be used inside tuple patterns.')
+}
+
+const matchExactPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) =>
+  pattern[PATTERN_TOKEN] === 'exact' && matcher(value, pattern.pattern, selection, exactOptions(options))
 
 /**
  * Matches arrays against positional tuple item patterns.
@@ -28,7 +41,11 @@ export function pTuple<const TPatterns extends readonly unknown[]>(
   items: TPatterns & TuplePatternArgument<TPatterns>,
 ): TuplePattern<Readonly<TPatterns>>
 export function pTuple(items: readonly unknown[]): TuplePattern<readonly unknown[]> {
-  return freezePattern({ [PATTERN_TOKEN]: 'tuple', items: Object.freeze([...items]) })
+  return freezePattern({
+    [PATTERN_TOKEN]: 'tuple',
+    [PATTERN_MATCHER]: matchTuplePattern,
+    items: Object.freeze([...items]),
+  })
 }
 
 /**
@@ -50,7 +67,7 @@ export function pTuple(items: readonly unknown[]): TuplePattern<readonly unknown
 export function pRest<const TPattern>(
   item: TPattern & PatternStructureArgument<TPattern, true>,
 ): RestPattern<TPattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'rest', item })
+  return freezePattern({ [PATTERN_TOKEN]: 'rest', [PATTERN_MATCHER]: matchRestPattern, item })
 }
 
 /**
@@ -75,5 +92,5 @@ export function pRest<const TPattern>(
 export function pExact<const TPattern>(
   pattern: TPattern & PatternStructureArgument<TPattern, true>,
 ): ExactPattern<TPattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'exact', pattern })
+  return freezePattern({ [PATTERN_TOKEN]: 'exact', [PATTERN_MATCHER]: matchExactPattern, pattern })
 }

@@ -11,19 +11,19 @@ Measured minified and tree-shaken with `Bun.build`, gzip, when the bundle budget
 | `{ match }`            | 8.0 KB   | 1.8 KB     |
 | Everything in the root | 13.2 KB  | 2.8 KB     |
 
-ts-match is about four times bigger for `match` alone. ADR 0004 freezes the current sizes as budgets that only go down. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
+ts-match started about four times bigger for `match` alone; after #63 and #61 (ADR 0006), `{ match }` is ~5.4 kB gzip (~3.0x ts-pattern). ADR 0004 freezes the current sizes as budgets that only go down unless an intentional shift records a `budgetReasons` entry. `bun run bench:bundle` prints the current numbers, and `bun run bench:bundle -- --modules '{ match }'` lists a bundle's modules with their minified bytes.
 
 ## What `match` is made of
 
 ADR 0004 asked for this investigation (#53) before a size target is set; the target is still open. Each part's size is what `{ match }` loses when that part is stubbed out of a copy of `dist/` and rebuilt the way `bench:bundle` builds the `{ match }` entry (`Bun.build`, ESM, browser target, minified; gzip level 9). The last row is not a loss: it is what stays when all four parts are stubbed. Parts share code, so the rows do not add up to the total exactly, and a row can be larger or smaller than the sum of its modules in `--modules`. A stub also drops code outside the part's modules that only the part reaches (built-in kinds: 7.7 kB against 6.1 kB of modules), and keeps the bits of the part's modules that another part still calls (`P.select` bookkeeping: 12.1 kB against 12.2 kB, about 0.1 kB kept). Gzip compresses across modules and Bun's metafile gives minified bytes only, so `--modules` cannot split gzip. After the cuts of #53, `{ match }` was 28.7 kB minified, 7.6 kB gzip, and #54's capture scanning then took it to 27.6 kB and 7.6 kB. The table was measured before #54:
 
-| Part                                                        | Modules                                                                                      | Minified | Gzip   | Follow-up                      |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------ | ------------------------------ |
-| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`                | 12.1 kB  | 2.9 kB | #62                            |
-| Built-in `P.*` kinds, an if-chain over every kind           | `runtime/built-ins`, `primitive-built-ins`, `map-set-structures`, `record-built-ins`, `core` | 7.7 kB   | 1.8 kB | #61                            |
-| `NonExhaustiveMatchError` preview                           | `errors/preview` (`previewValue` drops `P.*` pattern printer in #63)                         | 3.5 kB   | 1.1 kB | #63 (done: value-only preview) |
-| `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                           | 2.3 kB   | 0.5 kB | #64                            |
-| Sync builder, object, tuple and literal matching, the error | the rest                                                                                     | 2.9 kB   | 1.1 kB |                                |
+| Part                                                        | Modules                                                                                  | Minified | Gzip   | Follow-up                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- | ------ | ------------------------------ |
+| `P.select` / `P.collect` bookkeeping                        | `runtime/selection`, `selection-rules`, `undefined-captures`, `pattern-cache`            | 12.1 kB  | 2.9 kB | #62                            |
+| Built-in `P.*` kinds, pattern-owned matchers (ADR 0006)     | moved to `patterns/` via `PATTERN_MATCHER` (-7.6 kB min / -1.7 kB gzip from `{ match }`) | 7.7 kB   | 1.8 kB | #61 (done: ADR 0006)           |
+| `NonExhaustiveMatchError` preview                           | `errors/preview` (`previewValue` drops `P.*` pattern printer in #63)                     | 3.5 kB   | 1.1 kB | #63 (done: value-only preview) |
+| `match.promise` and `match.handler`                         | part of `match/runtime`, `promise`                                                       | 2.3 kB   | 0.5 kB | #64                            |
+| Sync builder, object, tuple and literal matching, the error | the rest                                                                                 | 2.9 kB   | 1.1 kB |                                |
 
 ts-pattern's `match` is small because each `P.*` object carries its own matcher, so `match` only knows literals, objects and arrays. Each follow-up needs a product, API or dispatch-speed decision. #53 itself took only cuts without one: promise terminals reuse the sync clause loop (inside `.then` a throwing handler already rejects), the preview prints patterns from a table instead of an if-chain, and one container validator replaces six copies.
 
@@ -31,10 +31,11 @@ ts-pattern's `match` is small because each `P.*` object carries its own matcher,
 
 ## Named `p*` helpers tree-shake
 
-A single named helper bundles to its own code: 130-290 B minified for most, `pCollect` about 410 B and `pMap` about 860 B for their argument checks (`bun run bench:bundle`, rows `{ pString }` and so on). `{ P }` still pulls in every helper. Two things keep it so in `src/patterns/`:
+A single named helper bundles only its own constructor and matcher (`pString`/`pNumber` ~250 B min; container helpers still pull capture validation until #62). `{ P }` still pulls in every helper. Two things keep it so in `src/patterns/`:
 
-- Every module-level call is marked `/* @__PURE__ */`: the `P` object's `Object.freeze` and each helper constant (`primitive('string')`, `temporal('Instant')`, `kindPattern('nan')`). Without it the bundler keeps the call, and `P` keeps every helper it references.
-- Pure calls take literal arguments only. `freezePattern({ [PATTERN_TOKEN]: 'nan' })` stays in every bundle even when marked pure: Bun cannot prove the computed key is side-effect free (rolldown, checked by hand for #52, behaves the same). Use `kindPattern(...)` or another wrapper that takes the literal.
+- Every module-level call is marked `/* @__PURE__ */`: the `P` object's `Object.freeze` and each helper constant (`primitive('string', matchString)`, `temporal('Instant')`, `kindPattern('nan', matchNan)`). Without it the bundler keeps the call, and `P` keeps every helper it references.
+- Pure calls take literal or function-identifier arguments only. `freezePattern({ [PATTERN_TOKEN]: 'nan' })` stays in every bundle even when marked pure: Bun cannot prove the computed key is side-effect free (rolldown, checked by hand for #52, behaves the same). Use `kindPattern(...)` or another wrapper that takes the literal.
+- Intentional budget shifts (such as moving code from `{ match }` into `{ P }`/`{ p* }`) record an entry under `budgetReasons` in `benchmarks/*-budgets.json`; `scripts/no-cheating/ratchets.ts` blocks any unreasoned or stale-reasoned raise.
 
 `freezePattern` is `Object.freeze` itself, typed to keep the pattern type, so bundles carry no wrapper function.
 

@@ -28,7 +28,7 @@ function isObjectRecord(value: unknown): value is Record<PropertyKey, unknown> {
 }
 
 function isBuiltInPattern(value: object): value is BuiltInPattern {
-  return PATTERN_TOKEN in value
+  return Object.hasOwn(value, PATTERN_TOKEN)
 }
 
 function formatKey(key: PropertyKey) {

@@ -117,4 +117,71 @@ describe('budgets', () => {
   it('leaves a new budget file to review', () => {
     expect(ratchetFindings('benchmarks/bundle-budgets.json', undefined, '{ "match": 1 }')).toEqual([])
   })
+
+  it('allows a raised JSON budget only when a new or updated budgetReasons entry explains it', () => {
+    const before = JSON.stringify({
+      budgets: { '{ P }': { minified: 100, gzip: 50 }, '{ match }': { minified: 200, gzip: 100 } },
+    })
+    const unreasoned = JSON.stringify({
+      budgets: { '{ P }': { minified: 150, gzip: 70 }, '{ match }': { minified: 120, gzip: 60 } },
+    })
+    expect(ratchetFindings('benchmarks/bundle-budgets.json', before, unreasoned)).toHaveLength(2)
+
+    const emptyReason = JSON.stringify({
+      budgetReasons: { 'budgets.{ P }': '   ' },
+      budgets: { '{ P }': { minified: 150, gzip: 70 }, '{ match }': { minified: 120, gzip: 60 } },
+    })
+    expect(ratchetFindings('benchmarks/bundle-budgets.json', before, emptyReason)).toHaveLength(2)
+
+    const reasoned = JSON.stringify({
+      budgetReasons: { 'budgets.{ P }': 'PR #61: moved P.* matchers from match into P helpers' },
+      budgets: { '{ P }': { minified: 150, gzip: 70 }, '{ match }': { minified: 120, gzip: 60 } },
+    })
+    expect(ratchetFindings('benchmarks/bundle-budgets.json', before, reasoned)).toEqual([])
+
+    // Reusing an unchanged old reason does not excuse a later budget increase.
+    const staleReason = JSON.stringify({
+      budgetReasons: { 'budgets.{ P }': 'PR #61: moved P.* matchers from match into P helpers' },
+      budgets: { '{ P }': { minified: 180, gzip: 70 }, '{ match }': { minified: 120, gzip: 60 } },
+    })
+    expect(ratchetFindings('benchmarks/bundle-budgets.json', reasoned, staleReason)).toHaveLength(1)
+
+    // Updating the reason for the new increase passes.
+    const updatedReason = JSON.stringify({
+      budgetReasons: { 'budgets.{ P }': 'PR #62: moved capture bookkeeping into P.select/P.collect' },
+      budgets: { '{ P }': { minified: 180, gzip: 70 }, '{ match }': { minified: 120, gzip: 60 } },
+    })
+    expect(ratchetFindings('benchmarks/bundle-budgets.json', reasoned, updatedReason)).toEqual([])
+
+    // A top-level "budgets" catch-all key or dotted prefix cannot excuse flat scenario budgets.
+    const runtimeBefore = JSON.stringify({
+      maxSlowdownVsTsPattern: 1.05,
+      lowerHintRatio: 0.4,
+      budgets: { 'match.promise': 10, 'match.handler': 20 },
+    })
+    const runtimeCatchAll = JSON.stringify({
+      budgetReasons: { budgets: 'catch-all', 'budgets.match': 'prefix should not match' },
+      maxSlowdownVsTsPattern: 1.05,
+      lowerHintRatio: 0.4,
+      budgets: { 'match.promise': 12, 'match.handler': 22 },
+    })
+    expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, runtimeCatchAll)).toHaveLength(2)
+
+    // Policy fields (maxSlowdownVsTsPattern raised, lowerHintRatio lowered) are never excused by budgetReasons.
+    const policyRelaxed = JSON.stringify({
+      budgetReasons: { maxSlowdownVsTsPattern: 'relax', lowerHintRatio: 'silence hints' },
+      maxSlowdownVsTsPattern: 1.2,
+      lowerHintRatio: 0.1,
+      budgets: { 'match.promise': 10, 'match.handler': 20 },
+    })
+    expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, policyRelaxed)).toHaveLength(2)
+
+    const runtimeSpecific = JSON.stringify({
+      budgetReasons: { 'budgets.match.promise': 'explicit scenario reason' },
+      maxSlowdownVsTsPattern: 1.05,
+      lowerHintRatio: 0.4,
+      budgets: { 'match.promise': 12, 'match.handler': 20 },
+    })
+    expect(ratchetFindings('benchmarks/runtime-budgets.json', runtimeBefore, runtimeSpecific)).toEqual([])
+  })
 })

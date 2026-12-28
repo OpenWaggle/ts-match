@@ -7,6 +7,7 @@ import {
   isPlainRecord,
   type IndexableObject,
   type MatchOptions,
+  type PatternMatcher,
   readProperty,
   repeatedOptions,
 } from './core.js'
@@ -14,12 +15,7 @@ import type { SelectionState } from './selection.js'
 import { captureUndefinedSelections } from './undefined-captures.js'
 import { ensureCollectedArrays } from './selection-rules.js'
 
-export type PatternMatcher = (
-  value: unknown,
-  pattern: unknown,
-  selection: SelectionState | undefined,
-  options: MatchOptions,
-) => boolean
+export type { PatternMatcher }
 
 /**
  * Checks the suffix of an array against a tuple rest pattern.
