@@ -11,3 +11,10 @@
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export const PATTERN_TOKEN: unique symbol = Symbol.for('@openwaggle/ts-match.pattern')
+
+/**
+ * Internal symbol storing the runtime matcher function owned by each `P.*`
+ * helper object. Uses the global symbol registry so ESM and CommonJS copies
+ * share matcher dispatch when both are loaded in one process.
+ */
+export const PATTERN_MATCHER: unique symbol = Symbol.for('@openwaggle/ts-match.matcher')

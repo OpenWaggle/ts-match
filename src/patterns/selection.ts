@@ -1,9 +1,14 @@
 import { freezePattern, PAIR_ARITY } from './base.js'
 import { pWildcard } from './primitives.js'
-import { PATTERN_TOKEN } from './token.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import type { PatternMatchFn } from '../runtime/core.js'
+import { recordMatches } from '../runtime/object-structures.js'
+import { captureAnonymous, captureCollected, captureNamed } from '../runtime/selection.js'
+import { isValidatedContainer, markValidatedContainer, validateContainerPattern } from '../runtime/selection-rules.js'
 import type {
   AbstractConstructor,
   AnonymousSelectPattern,
+  BuiltInPattern,
   CollectPattern,
   GuardPattern,
   InstanceOfPattern,
@@ -16,6 +21,49 @@ import type {
   SelectPattern,
   WildcardPattern,
 } from '../types/index.js'
+
+const matchWhenPattern: PatternMatchFn = (_matcher, value, pattern: BuiltInPattern) =>
+  pattern[PATTERN_TOKEN] === 'when' && pattern.predicate(value)
+
+const matchInstanceOfPattern: PatternMatchFn = (_matcher, value, pattern: BuiltInPattern) =>
+  pattern[PATTERN_TOKEN] === 'instance-of' && value instanceof pattern.constructor
+
+const matchSelectPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'select') return false
+  if (!matcher(value, pattern.pattern, selection, options)) return false
+  if (!selection) return true
+  if (pattern.name === undefined) captureAnonymous(selection, value)
+  else captureNamed(selection, pattern.name, value)
+  return true
+}
+
+const matchCollectPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'collect') return false
+  if (!options.allowCollect) {
+    throw new TypeError('P.collect(name, pattern) can only be used inside repeated containers.')
+  }
+  if (!matcher(value, pattern.pattern, selection, options)) return false
+  if (selection) captureCollected(selection, pattern.name, value)
+  return true
+}
+
+const matchRecordPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'record') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  return recordMatches(matcher, value, pattern.key, pattern.value, false, selection, options)
+}
+
+const matchNonEmptyRecordPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'non-empty-record') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  return recordMatches(matcher, value, pattern.key, pattern.value, true, selection, options)
+}
 
 /**
  * Matches values accepted by a predicate or type guard.
@@ -54,7 +102,7 @@ export function pWhen<TInput>(predicate: (value: TInput) => boolean): GuardPatte
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pWhen(predicate: (value: unknown) => boolean): GuardPattern<unknown, boolean> {
-  return freezePattern({ [PATTERN_TOKEN]: 'when', predicate, narrows: false })
+  return freezePattern({ [PATTERN_TOKEN]: 'when', [PATTERN_MATCHER]: matchWhenPattern, predicate, narrows: false })
 }
 
 /**
@@ -74,7 +122,7 @@ export function pWhen(predicate: (value: unknown) => boolean): GuardPattern<unkn
 export function pInstanceOf<TConstructor extends AbstractConstructor>(
   constructor: TConstructor,
 ): InstanceOfPattern<TConstructor> {
-  return freezePattern({ [PATTERN_TOKEN]: 'instance-of', constructor })
+  return freezePattern({ [PATTERN_TOKEN]: 'instance-of', [PATTERN_MATCHER]: matchInstanceOfPattern, constructor })
 }
 
 /**
@@ -130,7 +178,7 @@ export function pSelect(
   name?: PropertyKey,
   pattern: unknown = pWildcard,
 ): SelectPattern<PropertyKey | undefined, unknown> {
-  return freezePattern({ [PATTERN_TOKEN]: 'select', name, pattern })
+  return freezePattern({ [PATTERN_TOKEN]: 'select', [PATTERN_MATCHER]: matchSelectPattern, name, pattern })
 }
 
 /**
@@ -159,7 +207,7 @@ export function pCollect(name: PropertyKey, pattern: unknown): CollectPattern<Pr
   if (nameType !== 'string' && nameType !== 'number' && nameType !== 'symbol') {
     throw new TypeError('P.collect(name, pattern) requires a string, number, or symbol capture name.')
   }
-  return freezePattern({ [PATTERN_TOKEN]: 'collect', name, pattern })
+  return freezePattern({ [PATTERN_TOKEN]: 'collect', [PATTERN_MATCHER]: matchCollectPattern, name, pattern })
 }
 
 /**
@@ -183,7 +231,7 @@ export function pRecord<const TKeyPattern, const TValuePattern>(
   key: TKeyPattern & RecordKeyPatternArgument<TKeyPattern, 'P.record'>,
   value: TValuePattern & RecordValuePatternArgument<TValuePattern, 'P.record'>,
 ): RecordPattern<TKeyPattern, TValuePattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'record', key, value })
+  return freezePattern({ [PATTERN_TOKEN]: 'record', [PATTERN_MATCHER]: matchRecordPattern, key, value })
 }
 
 /**
@@ -206,5 +254,10 @@ export function pNonEmptyRecord<const TKeyPattern, const TValuePattern>(
   key: TKeyPattern & RecordKeyPatternArgument<TKeyPattern, 'P.nonEmptyRecord'>,
   value: TValuePattern & RecordValuePatternArgument<TValuePattern, 'P.nonEmptyRecord'>,
 ): NonEmptyRecordPattern<TKeyPattern, TValuePattern> {
-  return freezePattern({ [PATTERN_TOKEN]: 'non-empty-record', key, value })
+  return freezePattern({
+    [PATTERN_TOKEN]: 'non-empty-record',
+    [PATTERN_MATCHER]: matchNonEmptyRecordPattern,
+    key,
+    value,
+  })
 }

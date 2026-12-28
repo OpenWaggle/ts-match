@@ -1,5 +1,6 @@
-import { PATTERN_TOKEN } from '../patterns/token.js'
-import type { BuiltInPattern, TemporalPatternKind } from '../types/index.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from '../patterns/token.js'
+import type { BuiltInPattern } from '../types/index.js'
+import type { SelectionState } from './selection.js'
 
 /**
  * Object shape that can be read by string and symbol keys during pattern checks.
@@ -28,7 +29,25 @@ export interface MatchOptions {
   readonly allowCollect: boolean
 }
 
-type TemporalConstructor = abstract new (...args: never[]) => object
+export type PatternMatcher = (
+  value: unknown,
+  pattern: unknown,
+  selection: SelectionState | undefined,
+  options: MatchOptions,
+) => boolean
+
+/** Runtime matcher function attached to a `P.*` helper via `PATTERN_MATCHER`. */
+export type PatternMatchFn = (
+  matcher: PatternMatcher,
+  value: unknown,
+  pattern: BuiltInPattern,
+  selection: SelectionState | undefined,
+  options: MatchOptions,
+) => boolean
+
+interface PatternWithMatcher {
+  readonly [PATTERN_MATCHER]: PatternMatchFn
+}
 
 export const NORMAL_OPTIONS: MatchOptions = { exact: false, allowCollect: false }
 const EXACT_OPTIONS: MatchOptions = { exact: true, allowCollect: false }
@@ -81,6 +100,13 @@ export function isPattern(value: unknown): value is BuiltInPattern {
   return isObject(value) && PATTERN_TOKEN in value
 }
 
+/** Detects built-in pattern helper objects carrying a pattern-owned runtime matcher. */
+export function isMatchablePattern(
+  value: IndexableObject,
+): value is IndexableObject & BuiltInPattern & PatternWithMatcher {
+  return typeof value[PATTERN_MATCHER] === 'function' && PATTERN_TOKEN in value
+}
+
 /**
  * Reads all own keys from an object pattern, including non-enumerable and symbol keys.
  *
@@ -115,99 +141,4 @@ export function ownPatternKeys(pattern: object): PropertyKey[] {
  */
 export function readProperty(value: IndexableObject, key: PropertyKey): unknown {
   return value[key]
-}
-
-/**
- * Checks a value against a primitive pattern kind.
- *
- * Primitive helper objects map to JavaScript `typeof` checks, plus exact checks
- * for `null` and `undefined`.
- *
- * @param value - Candidate runtime value.
- * @param primitive - Primitive helper name stored in the pattern.
- * @returns `true` when the value satisfies the primitive helper.
- * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
- */
-export function primitiveMatches(value: unknown, primitive: string) {
-  if (primitive === 'string') return typeof value === 'string'
-  if (primitive === 'number') return typeof value === 'number'
-  if (primitive === 'boolean') return typeof value === 'boolean'
-  if (primitive === 'bigint') return typeof value === 'bigint'
-  if (primitive === 'symbol') return typeof value === 'symbol'
-  if (primitive === 'null') return value === null
-  if (primitive === 'undefined') return value === undefined
-  return false
-}
-
-/**
- * Matches a string with a regular expression without leaking `lastIndex` changes.
- *
- * @param value - Candidate value.
- * @param regex - Regular expression supplied to `P.regex(...)`.
- * @returns `true` when the candidate is a string accepted by `regex`.
- */
-export function regexMatches(value: unknown, regex: RegExp) {
-  if (typeof value !== 'string') return false
-  const lastIndexDescriptor = Object.getOwnPropertyDescriptor(regex, 'lastIndex')
-  if (lastIndexDescriptor?.writable !== true) return new RegExp(regex.source, regex.flags).test(value)
-
-  const originalLastIndex = regex.lastIndex
-  regex.lastIndex = 0
-  try {
-    return regex.test(value)
-  } finally {
-    regex.lastIndex = originalLastIndex
-  }
-}
-
-const TEMPORAL_KINDS: readonly Exclude<TemporalPatternKind, 'any'>[] = [
-  'Instant',
-  'PlainDate',
-  'PlainTime',
-  'PlainDateTime',
-  'ZonedDateTime',
-  'Duration',
-  'PlainYearMonth',
-  'PlainMonthDay',
-]
-
-function isTemporalConstructor(value: unknown): value is TemporalConstructor {
-  return typeof value === 'function'
-}
-
-/**
- * Reads a Temporal constructor from `globalThis.Temporal` when available.
- *
- * @param temporalKind - Temporal constructor name to read.
- * @returns Constructor function, or `undefined` when Temporal is unavailable.
- */
-function getTemporalConstructor(temporalKind: Exclude<TemporalPatternKind, 'any'>): TemporalConstructor | undefined {
-  const temporal: unknown = Reflect.get(globalThis, 'Temporal')
-  if (!isObject(temporal)) return undefined
-  const constructor = readProperty(temporal, temporalKind)
-  return isTemporalConstructor(constructor) ? constructor : undefined
-}
-
-function temporalInstanceOf(value: unknown, constructor: TemporalConstructor) {
-  try {
-    return value instanceof constructor
-  } catch {
-    return false
-  }
-}
-
-/**
- * Matches Temporal values by constructor identity without requiring Temporal at import time.
- *
- * @param value - Candidate value.
- * @param temporalKind - Specific Temporal kind, or `any` for all supported kinds.
- * @returns `true` when the candidate is an instance of the requested Temporal constructor.
- */
-export function temporalMatches(value: unknown, temporalKind: TemporalPatternKind): boolean {
-  if (temporalKind === 'any') {
-    return TEMPORAL_KINDS.some((kind) => temporalMatches(value, kind))
-  }
-
-  const constructor = getTemporalConstructor(temporalKind)
-  return constructor === undefined ? false : temporalInstanceOf(value, constructor)
 }

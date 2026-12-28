@@ -183,4 +183,14 @@ describe('pattern helpers', () => {
         .otherwise(() => false),
     ).toBe(false)
   })
+
+  it('dispatches built-in patterns through PATTERN_MATCHER and ignores token-only fakes', () => {
+    const patternToken = Symbol.for('@openwaggle/ts-match.pattern')
+    const matcherToken = Symbol.for('@openwaggle/ts-match.matcher')
+    expect(typeof Reflect.get(P.string, matcherToken)).toBe('function')
+
+    const forgedTokenOnly = Object.freeze({ [patternToken]: 'primitive', primitive: 'string' })
+    expect(isMatching(forgedTokenOnly, 'hello')).toBe(false)
+    expect(isMatching(forgedTokenOnly, { primitive: 'string' })).toBe(false)
+  })
 })

@@ -1,7 +1,45 @@
 import { freezePattern, PAIR_ARITY } from './base.js'
-import { PATTERN_TOKEN } from './token.js'
-import type { EntryMapPattern, HomogeneousMapPattern, MapEntryPattern, SetPattern } from '../types/index.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
+import type { PatternMatchFn } from '../runtime/core.js'
+import {
+  homogeneousMapMatches,
+  homogeneousSetMatches,
+  requiredMapEntriesMatch,
+  requiredSetValuesMatch,
+} from '../runtime/map-set-structures.js'
+import { isValidatedContainer, markValidatedContainer, validateContainerPattern } from '../runtime/selection-rules.js'
+import type {
+  BuiltInPattern,
+  EntryMapPattern,
+  HomogeneousMapPattern,
+  MapEntryPattern,
+  SetPattern,
+} from '../types/index.js'
 import type { MapPatternArgument, MapPatternFromArgs, SetPatternArgument, SetPatternFromArgs } from './arguments.js'
+
+const matchMapPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'map') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  if (pattern.mode === 'homogeneous') {
+    return homogeneousMapMatches(matcher, value, pattern.key, pattern.value, selection, options)
+  }
+  return requiredMapEntriesMatch(matcher, value, pattern.entries, selection, options)
+}
+
+const matchSetPattern: PatternMatchFn = (matcher, value, pattern: BuiltInPattern, selection, options) => {
+  if (pattern[PATTERN_TOKEN] !== 'set') return false
+  if (!isValidatedContainer(pattern)) {
+    validateContainerPattern(pattern)
+    markValidatedContainer(pattern)
+  }
+  if (pattern.mode === 'homogeneous') {
+    return homogeneousSetMatches(matcher, value, pattern.values[0], selection, options)
+  }
+  return requiredSetValuesMatch(matcher, value, pattern.values, selection, options)
+}
 
 /**
  * Matches actual `Map` instances.
@@ -30,6 +68,7 @@ export function pMap(
     const frozenEntries = Object.freeze(entryClauses.map((entry) => Object.freeze([entry[0], entry[1]] as const)))
     return freezePattern({
       [PATTERN_TOKEN]: 'map',
+      [PATTERN_MATCHER]: matchMapPattern,
       mode: 'entries',
       key: undefined,
       value: undefined,
@@ -53,6 +92,7 @@ export function pMap(
 
   return freezePattern({
     [PATTERN_TOKEN]: 'map',
+    [PATTERN_MATCHER]: matchMapPattern,
     mode: 'homogeneous',
     key: args[0],
     value: args[1],
@@ -86,6 +126,7 @@ export function pSet(...values: readonly unknown[]): SetPattern<readonly unknown
   // One object with a ternary `mode` keeps the gzip and brotli bundle budgets (memory: packaging).
   return freezePattern({
     [PATTERN_TOKEN]: 'set',
+    [PATTERN_MATCHER]: matchSetPattern,
     mode: frozenValues.length === 1 ? 'homogeneous' : 'values',
     values: frozenValues,
   })

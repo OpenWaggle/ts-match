@@ -1,5 +1,29 @@
-import { PATTERN_TOKEN } from './token.js'
+import { PATTERN_MATCHER, PATTERN_TOKEN } from './token.js'
 import { freezePattern } from './base.js'
+import type { PatternMatchFn } from '../runtime/core.js'
+import {
+  matchAnyTemporal,
+  matchBigint,
+  matchBoolean,
+  matchDate,
+  matchError,
+  matchFalsy,
+  matchFinite,
+  matchInteger,
+  matchLiteralPattern,
+  matchNan,
+  matchNull,
+  matchNullish,
+  matchNumber,
+  matchRegexPattern,
+  matchRegexp,
+  matchSpecificTemporal,
+  matchString,
+  matchSymbol,
+  matchTruthy,
+  matchUndefined,
+  matchWildcard,
+} from './primitive-matchers.js'
 import type {
   DatePattern,
   ErrorPattern,
@@ -21,9 +45,13 @@ import type {
   WildcardPattern,
 } from '../types/index.js'
 
-function primitive<TPrimitive extends Primitive>(name: PrimitiveName<TPrimitive>): PrimitivePattern<TPrimitive> {
+function primitive<TPrimitive extends Primitive>(
+  name: PrimitiveName<TPrimitive>,
+  match: PatternMatchFn,
+): PrimitivePattern<TPrimitive> {
   return freezePattern({
     [PATTERN_TOKEN]: 'primitive',
+    [PATTERN_MATCHER]: match,
     primitive: name,
   })
 }
@@ -41,7 +69,7 @@ function primitive<TPrimitive extends Primitive>(name: PrimitiveName<TPrimitive>
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pWildcard: WildcardPattern = /* @__PURE__ */ kindPattern('wildcard')
+export const pWildcard: WildcardPattern = /* @__PURE__ */ kindPattern('wildcard', matchWildcard)
 
 /**
  * Alias for {@link pWildcard}.
@@ -69,7 +97,7 @@ export const pAny: WildcardPattern = pWildcard
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pString: PrimitivePattern<string> = /* @__PURE__ */ primitive('string')
+export const pString: PrimitivePattern<string> = /* @__PURE__ */ primitive('string', matchString)
 
 /**
  * Matches values whose JavaScript type is `number`.
@@ -83,7 +111,7 @@ export const pString: PrimitivePattern<string> = /* @__PURE__ */ primitive('stri
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pNumber: PrimitivePattern<number> = /* @__PURE__ */ primitive('number')
+export const pNumber: PrimitivePattern<number> = /* @__PURE__ */ primitive('number', matchNumber)
 
 /**
  * Matches values whose JavaScript type is `boolean`.
@@ -97,7 +125,7 @@ export const pNumber: PrimitivePattern<number> = /* @__PURE__ */ primitive('numb
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pBoolean: PrimitivePattern<boolean> = /* @__PURE__ */ primitive('boolean')
+export const pBoolean: PrimitivePattern<boolean> = /* @__PURE__ */ primitive('boolean', matchBoolean)
 
 /**
  * Matches values whose JavaScript type is `bigint`.
@@ -111,7 +139,7 @@ export const pBoolean: PrimitivePattern<boolean> = /* @__PURE__ */ primitive('bo
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pBigint: PrimitivePattern<bigint> = /* @__PURE__ */ primitive('bigint')
+export const pBigint: PrimitivePattern<bigint> = /* @__PURE__ */ primitive('bigint', matchBigint)
 
 /**
  * Matches values whose JavaScript type is `symbol`.
@@ -124,7 +152,7 @@ export const pBigint: PrimitivePattern<bigint> = /* @__PURE__ */ primitive('bigi
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pSymbol: PrimitivePattern<symbol> = /* @__PURE__ */ primitive('symbol')
+export const pSymbol: PrimitivePattern<symbol> = /* @__PURE__ */ primitive('symbol', matchSymbol)
 
 /**
  * Matches exactly `null`.
@@ -138,7 +166,7 @@ export const pSymbol: PrimitivePattern<symbol> = /* @__PURE__ */ primitive('symb
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pNull: PrimitivePattern<null> = /* @__PURE__ */ primitive('null')
+export const pNull: PrimitivePattern<null> = /* @__PURE__ */ primitive('null', matchNull)
 
 /**
  * Matches exactly `undefined`.
@@ -152,7 +180,7 @@ export const pNull: PrimitivePattern<null> = /* @__PURE__ */ primitive('null')
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pUndefined: PrimitivePattern<undefined> = /* @__PURE__ */ primitive('undefined')
+export const pUndefined: PrimitivePattern<undefined> = /* @__PURE__ */ primitive('undefined', matchUndefined)
 
 /**
  * Matches `NaN` using `Number.isNaN`.
@@ -166,7 +194,7 @@ export const pUndefined: PrimitivePattern<undefined> = /* @__PURE__ */ primitive
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pNan: NanPattern = /* @__PURE__ */ kindPattern('nan')
+export const pNan: NanPattern = /* @__PURE__ */ kindPattern('nan', matchNan)
 
 /**
  * Matches finite numbers using `Number.isFinite`.
@@ -180,7 +208,7 @@ export const pNan: NanPattern = /* @__PURE__ */ kindPattern('nan')
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pFinite: FinitePattern = /* @__PURE__ */ kindPattern('finite')
+export const pFinite: FinitePattern = /* @__PURE__ */ kindPattern('finite', matchFinite)
 
 /**
  * Matches integer numbers using `Number.isInteger`.
@@ -194,7 +222,7 @@ export const pFinite: FinitePattern = /* @__PURE__ */ kindPattern('finite')
  * ```
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
-export const pInteger: IntegerPattern = /* @__PURE__ */ kindPattern('integer')
+export const pInteger: IntegerPattern = /* @__PURE__ */ kindPattern('integer', matchInteger)
 
 /**
  * Matches strings accepted by a regular expression.
@@ -210,42 +238,46 @@ export const pInteger: IntegerPattern = /* @__PURE__ */ kindPattern('integer')
  */
 export function pRegex(regex: RegExp): RegexPattern {
   if (!(regex instanceof RegExp)) throw new TypeError('P.regex(...) requires a RegExp instance.')
-  return freezePattern({ [PATTERN_TOKEN]: 'regex', regex })
+  return freezePattern({ [PATTERN_TOKEN]: 'regex', [PATTERN_MATCHER]: matchRegexPattern, regex })
 }
 
 /** Matches valid `Date` instances. */
-export const pDate: DatePattern = /* @__PURE__ */ kindPattern('date')
+export const pDate: DatePattern = /* @__PURE__ */ kindPattern('date', matchDate)
 
 /** Matches `Error` instances, including subclasses. */
-export const pError: ErrorPattern = /* @__PURE__ */ kindPattern('error')
+export const pError: ErrorPattern = /* @__PURE__ */ kindPattern('error', matchError)
 
 /** Matches `RegExp` instances. */
-export const pRegexp: RegexpPattern = /* @__PURE__ */ kindPattern('regexp')
+export const pRegexp: RegexpPattern = /* @__PURE__ */ kindPattern('regexp', matchRegexp)
 
 /** Matches exactly `null | undefined`. */
-export const pNullish: NullishPattern = /* @__PURE__ */ kindPattern('nullish')
+export const pNullish: NullishPattern = /* @__PURE__ */ kindPattern('nullish', matchNullish)
 
 /** Matches values where JavaScript truthiness is false. */
-export const pFalsy: FalsyPattern = /* @__PURE__ */ kindPattern('falsy')
+export const pFalsy: FalsyPattern = /* @__PURE__ */ kindPattern('falsy', matchFalsy)
 
 /** Matches values where JavaScript truthiness is true. */
-export const pTruthy: TruthyPattern = /* @__PURE__ */ kindPattern('truthy')
+export const pTruthy: TruthyPattern = /* @__PURE__ */ kindPattern('truthy', matchTruthy)
 
 // Helper constants are built by `/* @__PURE__ */` calls with literal arguments, so bundlers
 // drop the ones a consumer does not import. An inline `freezePattern({ [PATTERN_TOKEN]: ... })`
 // would stay in every bundle: bundlers cannot prove the computed key is side-effect free.
-function kindPattern<TKind extends PatternKind>(kind: TKind): { readonly [PATTERN_TOKEN]: TKind } {
-  return freezePattern({ [PATTERN_TOKEN]: kind })
+function kindPattern<TKind extends PatternKind>(
+  kind: TKind,
+  match: PatternMatchFn,
+): { readonly [PATTERN_TOKEN]: TKind } {
+  return freezePattern({ [PATTERN_TOKEN]: kind, [PATTERN_MATCHER]: match })
 }
 
 function temporal<TTemporalKind extends TemporalPatternKind>(
   temporalKind: TTemporalKind,
+  match: PatternMatchFn = matchSpecificTemporal,
 ): TemporalPattern<TTemporalKind> {
-  return freezePattern({ [PATTERN_TOKEN]: 'temporal', temporal: temporalKind })
+  return freezePattern({ [PATTERN_TOKEN]: 'temporal', [PATTERN_MATCHER]: match, temporal: temporalKind })
 }
 
 /** Matches any recognized Temporal value object when Temporal is available. */
-export const pTemporal: TemporalPattern<'any'> = /* @__PURE__ */ temporal('any')
+export const pTemporal: TemporalPattern<'any'> = /* @__PURE__ */ temporal('any', matchAnyTemporal)
 /** Matches `Temporal.Instant` instances when Temporal is available. */
 export const pTemporalInstant: TemporalPattern<'Instant'> = /* @__PURE__ */ temporal('Instant')
 /** Matches `Temporal.PlainDate` instances when Temporal is available. */
@@ -279,5 +311,5 @@ export const pTemporalPlainMonthDay: TemporalPattern<'PlainMonthDay'> = /* @__PU
  * @see https://github.com/OpenWaggle/ts-match/blob/main/docs/reference/patterns.md
  */
 export function pLiteral<const TLiteral>(literal: TLiteral): LiteralPattern<TLiteral> {
-  return freezePattern({ [PATTERN_TOKEN]: 'literal', literal })
+  return freezePattern({ [PATTERN_TOKEN]: 'literal', [PATTERN_MATCHER]: matchLiteralPattern, literal })
 }
